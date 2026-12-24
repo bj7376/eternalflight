@@ -134,7 +134,26 @@ section.s:first-child{border-top:0;padding-top:72px}
 #c-mark{display:grid;grid-template-columns:1fr 1fr}
 .give{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start;margin-top:90px;padding-top:30px;border-top:1px solid var(--hard);margin-bottom:40px}
 .voucher{margin-top:28px;border:1px dashed var(--hard);padding:22px 24px;max-width:460px}
+a.textlink{color:var(--ink)}
 .voucher h3{margin:6px 0}
+.bar39{margin:18px 0 14px}
+.bar39 canvas{display:block;width:100%;max-width:340px;height:auto;image-rendering:pixelated}
+.bar39 span{display:block;margin-top:6px;font-size:11px;color:var(--mute);letter-spacing:.06em}
+.studios{margin-top:64px;scroll-margin-top:90px}
+.stu-bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.stu-bar input{flex:1;min-width:200px;max-width:320px;background:transparent;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:10px 12px;border-radius:0}
+.stu-bar input:focus{outline:0;border-color:var(--ink)}
+.stu-chips{display:flex;gap:6px;flex-wrap:wrap}
+.stu-chips button{background:none;border:1px solid var(--line);color:var(--mute);font:inherit;font-size:12px;padding:8px 12px;cursor:pointer}
+.stu-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stu-list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stu-list li{display:flex;gap:14px;border:1px solid var(--line);padding:16px}
+.stu-list svg{width:36px;height:36px;flex:none;fill:var(--ink);margin-top:3px}
+.stu-list h3{margin:0 0 4px}
+.stu-list p{font-size:12px;color:var(--mute);margin:0}
+.stu-list p.stu-city{color:var(--ink);margin-top:8px}
+.stu-list li.stu-none{grid-column:1/-1;color:var(--mute);font-size:13px}
+@media(max-width:860px){.stu-list{grid-template-columns:1fr}}
 .opts.four{grid-template-columns:repeat(4,1fr)}
 @media(max-width:860px){.give{grid-template-columns:1fr;gap:20px}}
 @media(max-width:560px){.opts.four{grid-template-columns:1fr}}
@@ -637,6 +656,15 @@ body.landing .toast{display:none}
       <span class="label">In your donor pack</span>
       <h3>The dot is yours. The feather is on us.</h3>
       <p class="mute small">Every donor gets one. If you’d like a tattoo, take it to a partner tattoo studio once the dot has healed. We don’t tattoo anyone at the clinic, and you can simply keep the dot.</p>
+      <div class="bar39"><canvas id="v-bar" role="img" aria-label="Barcode of the sample voucher number EF-2034-00413"></canvas><span>EF-2034-00413, sample voucher</span></div>
+      <p class="small"><a class="textlink" href="#studios">Find a partner studio</a></p>
+    </div>
+
+    <div class="studios" id="studios">
+      <h2 class="h2b">Where your voucher works</h2>
+      <p class="mute small">Partner tattoo brands, by city. All of them are invented for this artwork.</p>
+      <div class="stu-bar"><input id="stuq" type="search" placeholder="Search a city or studio" aria-label="Search partner studios"><div id="stuc" class="stu-chips" role="group" aria-label="Country"></div></div>
+      <ul id="stul" class="stu-list" aria-live="polite"></ul>
     </div>
 
   </section>
@@ -688,6 +716,7 @@ body.landing .toast{display:none}
 <details><summary>Does it hurt?</summary><p>Less than most people expect. A clinician numbs the spot first, so what you feel during sampling is mostly pressure. It can be sore for a day or two afterwards, much like after a vaccination.</p></details>
 <details><summary>How much of me do you actually take?</summary><p>About 20 milligrams of skeletal muscle, roughly the size of a grain of rice. Your body replaces it within a few weeks and you will not notice any difference in strength or movement.</p></details>
 <details><summary>Will it leave a mark?</summary><p>A dot about the size of a pinhead. It is red for a week or so and then fades. You can keep it as it is, or, once it has healed, take your voucher to a partner tattoo studio and have a design put over it.</p></details>
+<details><summary>Where can I use my tattoo voucher?</summary><p>At any partner studio, once your dot has healed. Show the barcode on your donor card or voucher. <a class="textlink" href="#studios">Find a partner studio</a></p></details>
 <details><summary>Is it still me after it's grown?</summary><p>That depends on what you think makes something yours. In strict physical terms, almost none of it is. Your sample is multiplied into about 160 kilograms, so in any single batch less than one thousandth of a percent was ever inside your body. But every one of those cells grew from yours and carries your DNA. We keep your donor number on every pack because we think that connection matters, even if it's hard to measure.</p></details>
 <details><summary>Will the vulture know my name?</summary><p>No. A vulture recognises food, other vultures and the shape of the place where it is usually fed. It will never know that a person was involved. Your name lives only in your notices. The relationship is real, but it only runs in one direction, and we think it's important to be honest about that.</p></details>
 <details><summary>Is it safe for the birds?</summary><p>That's the whole reason for the screening and the testing. Every batch is checked for anti-inflammatory drugs, antibiotics and heavy metals before it leaves the lab, and nothing is released if any residue is found. Cultivated tissue is also free of the bone fragments and lead shot that sometimes end up in donated carcasses. We adjust fat and calcium levels so the food matches what a wild vulture would get from a normal meal.</p></details>
@@ -1020,8 +1049,9 @@ function sheet(){
     for(const[k,v]of[['Clinic',`${B.clinic.n}, ${B.clinic.km} km away`],['When',B.slot.replace(',',' 2034,')],['Feeding station',`${B.st.n}, ${B.st.c}`]]){text(k,M,y,30,soft);y=wrap(v,M,y+54,40)+30}
     rule(y-20);y+=50;text('Before you come',M,y,40);y+=68;
     for(const s of['No anti-inflammatory painkillers for 14 days.','No antibiotics for 30 days.','Tell us if you work with lead.'])y=wrap('· '+s,M,y,30)+10;
-    y+=20;g.setLineDash([18,12]);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(M,y,W-M*2,240);g.setLineDash([]);
-    text('Tattoo voucher',M+40,y+76,40);wrap('One design at a partner tattoo studio, once your dot has healed. Or keep the dot.',M+40,y+136,28,ink,W-M*2-80);
+    y+=20;g.setLineDash([18,12]);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(M,y,W-M*2,350);g.setLineDash([]);
+    text('Tattoo voucher',M+40,y+66,40);wrap('One design at a partner tattoo studio, once your dot has healed. Or keep the dot.',M+40,y+116,27,ink,W-M*2-80);
+    code39(g,B.no,(W-code39Width(B.no,4))/2,y+198,4,86,ink);g.textAlign='center';text(`${B.no}. Part of an artwork, not redeemable.`,W/2,y+322,25,soft);g.textAlign='left';
     y=wrap('Eternal Flight is a speculative design project by Byoungjae Kim. No tissue is taken or grown.',M,1470,27,soft);
     wrap('To fold: top half back, then left half back.',M,y+12,27,soft)});
   g.strokeStyle='#ccc';g.lineWidth=2;g.setLineDash([6,14]);g.beginPath();g.moveTo(W,0);g.lineTo(W,3300);g.moveTo(0,H);g.lineTo(2550,H);g.stroke();g.setLineDash([]);
@@ -1061,6 +1091,28 @@ $('[data-close]').onclick=closeModal;modal.onclick=e=>{if(e.target===modal)close
 document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
   if(e.key==='Escape')return closeModal();
   const k=e.key.toLowerCase();if((k==='y'||k==='n')&&e.target.tagName!=='INPUT'){const b=main.querySelector(`[data-a="${k==='y'?1:0}"]`);if(b)b.click()}});
+
+/* ---------- tattoo voucher: Code 39, so a scanner really does read the donor number ---------- */
+const C39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',E:'wnnnwwnnn',F:'nnwnwwnnn','-':'nwnnnnwnw','*':'nwnnwnwnn'};
+function code39Width(no,m){return((no.length+2)*16-1)*m}
+function code39(g,no,x,y,m,h,ink){g.fillStyle=ink;for(const ch of `*${no}*`){[...C39[ch]].forEach((e,i)=>{const w=(e==='w'?3:1)*m;if(i%2===0)g.fillRect(x,y,w,h);x+=w});x+=m}}
+{const cv=$('#v-bar'),no='EF-2034-00413';cv.width=code39Width(no,2)+40;cv.height=80;const g=cv.getContext('2d');g.fillStyle='#f0f0ec';g.fillRect(0,0,cv.width,cv.height);code39(g,no,20,12,2,56,'#000')}
+
+/* ---------- partner studios (all invented) ---------- */
+const LAND={Seoul:'Korea',Daejeon:'Korea',Busan:'Korea',Goseong:'Korea',Ulaanbaatar:'Mongolia',Kathmandu:'Nepal',Bharatpur:'Nepal',Madrid:'Spain','Cáceres':'Spain'};
+const STUDIOS=[['Kinfeather','Single-line feathers',['Seoul','Daejeon','Busan']],['Updraft Ink','Wings in dotwork',['Seoul','Goseong','Madrid']],['Quill and Dot','Tiny marks around the dot',['Daejeon','Ulaanbaatar']],
+  ['Thermal Line','Donor numbers in fine lettering',['Busan','Kathmandu','Bharatpur']],['Slow Soar Atelier','Large wing pieces',['Madrid','Cáceres']],['Primary Nine','Flight feathers, black work',['Seoul','Ulaanbaatar','Kathmandu']]];
+let stuLand='All';
+function logo(name){let seed=[...name].reduce((h,c)=>h*31+c.charCodeAt(0)>>>0,7)%2147483646+1,d='';const r=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
+  for(let y=0;y<5;y++)for(let x=0;x<3;x++)if(r()>.45)for(const cx of new Set([x,4-x]))d+=`<circle cx="${cx*8+4}" cy="${y*8+4}" r="3"/>`;
+  return`<svg viewBox="0 0 40 40" aria-hidden="true">${d}</svg>`}
+function studios(){const q=$('#stuq').value.trim().toLowerCase();
+  const hit=STUDIOS.map(([n,style,cities])=>{const here=cities.filter(c=>(stuLand==='All'||LAND[c]===stuLand));
+    const named=(n+' '+style).toLowerCase().includes(q),match=here.filter(c=>!q||named||(c+' '+LAND[c]).toLowerCase().includes(q));return{n,style,match}}).filter(x=>x.match.length);
+  $('#stul').innerHTML=hit.length?hit.map(x=>`<li>${logo(x.n)}<div><h3>${x.n}</h3><p>${x.style}</p><p class="stu-city">${x.match.join(', ')}</p></div></li>`).join(''):'<li class="stu-none">No partner studio there yet. Try another city, or keep the dot.</li>'}
+$('#stuc').innerHTML=['All','Korea','Mongolia','Nepal','Spain'].map(c=>`<button type="button"${c==='All'?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${c}</button>`).join('');
+$$('#stuc button').forEach(b=>b.onclick=()=>{stuLand=b.textContent;$$('#stuc button').forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});studios()});
+$('#stuq').oninput=studios;studios();
 
 /* ---------- track ---------- */
 $('#try').onclick=()=>{$('#tid').value='EF-2034-00413';$('#trackf').requestSubmit()};
