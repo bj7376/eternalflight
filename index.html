@@ -290,6 +290,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 
 /* ---------- toast ---------- */
 .toast,.bk-push{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);padding:12px 16px;font-size:var(--t2);opacity:0;pointer-events:none;transition:transform var(--slow) var(--out),opacity var(--slow)}
+.gfx-lost{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;gap:18px;align-items:baseline;padding:12px 18px;background:#0b0b0b;border:1px solid var(--hard);font-size:var(--t2);color:var(--soft);max-width:calc(100vw - 32px)}
 .toast{position:fixed;left:24px;bottom:24px;z-index:40;max-width:340px;transform:translateY(20px)}
 .toast.on,.bk-push.on{transform:none;opacity:1}
 .toast small{display:block;color:var(--mute);font-size:var(--t1)}

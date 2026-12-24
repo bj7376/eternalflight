@@ -7,7 +7,7 @@ import {Flora,makeGrass,MODELS} from './flora.js';
 import {makeSolids} from './solid.js';
 import {Crowd,walk as walkPose,idle,gaze,smitten,still} from './people.js';
 import * as VU from './vulture.js';
-import {quality,Governor,Post,makeEnv} from './gfx.js';
+import {quality,Governor,Post,makeEnv,guard} from './gfx.js';
 
 export async function start({screen,isActive,canFly=()=>true,onBook}){
 const $q=s=>screen.querySelector(s);
@@ -640,6 +640,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k&&keys[k]){keys[k]=0;lit()}});
 
 quality.on(apply);
+guard(renderer,()=>[scene],()=>{post.sets.clear();renderer.shadowMap.needsUpdate=true;camSnap=true;size()});
 new ResizeObserver(()=>size()).observe(view);apply();
 folk(0,0);economy(0);
 /* build every shader before the screen switches on, so the first seconds do not stutter */
@@ -649,8 +650,8 @@ let last=performance.now();
 (function loop(now){requestAnimationFrame(loop);
   if(!canFly()&&quality.tier<2&&(half^=1))return;
   const dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;
-  if(!isActive()){leave();return}
-  if(document.hidden||document.documentElement.style.overflow==='hidden')return;
+  if(!isActive()){leave();if(post.sets.size)post.sweep(2500);return}
+  if(document.hidden||document.documentElement.style.overflow==='hidden'||renderer.getContext().isContextLost())return;
   if(!W0)size();
   blob.position.set(B.x,Math.max(height(B.x,B.z),WATER)+.35,B.z);frame(dt);gov.tick(now)})(last);
 screen.classList.add('ready');

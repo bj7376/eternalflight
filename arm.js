@@ -52,18 +52,19 @@ const h2=(x,y)=>{const t=Math.sin(x*127.1+y*311.7)*43758.5453;return t-Math.floo
 /* ------------------------------------------------ skin, with the mark drawn into it */
 const armG=sheet(NS+1,NA,(i,a,o)=>{const s=lerp(A0,A1,i/NS);place(s,a,quickAt(s,a)+(n2(a*2.2+9,s*1.9)-.5)*.012,o)});
 {const n=(NS+1)*(NA+1),m=new Float32Array(n*3);for(let i=0;i<=NS;i++){const s=lerp(A0,A1,i/NS);let c=0,l=null;const v=V(),w=V();for(let j=0;j<=40;j++){place(s,j/40*TAU-Math.PI,quickAt(s,j/40*TAU-Math.PI),v);if(l)c+=v.distanceTo(w);w.copy(v);l=1}for(let j=0;j<=NA;j++){const k=(i*(NA+1)+j)*3;m[k]=-Math.PI+j/NA*TAU;m[k+1]=s;m[k+2]=c/TAU}}armG.setAttribute('aArm',new THREE.BufferAttribute(m,3))}
-const dc=document.createElement('canvas');dc.width=dc.height=quality.tier?2048:1024;const g=dc.getContext('2d'),decal=new THREE.CanvasTexture(dc);decal.anisotropy=8;
-const U={uTex:{value:decal},uAt:{value:new THREE.Vector2(0,1.36)},uSize:{value:1.15},uHeal:{value:0},uInk:{value:0},uAge:{value:0}};
+/* Each design is drawn once, by the processor, into a one-channel picture. Moving, resizing or ageing it only changes numbers in the shader. */
+const DN=quality.tier>1?2048:1024,decal=new THREE.DataTexture(new Uint8Array(DN*DN),DN,DN,THREE.RedFormat,THREE.UnsignedByteType);Object.assign(decal,{anisotropy:quality.tier>1?8:4,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,unpackAlignment:1,needsUpdate:true});
+const U={uTex:{value:decal},uAt:{value:new THREE.Vector2(0,1.36)},uSize:{value:1.15},uHeal:{value:0},uInk:{value:0},uAge:{value:0},uSoft:{value:0}};
 const FADE='{float fy=smoothstep(-2.05,-.95,vY)*smoothstep(3.75,2.7,vY);outgoingLight*=fy;}\n#include <opaque_fragment>';
 const skin=grain(new THREE.MeshStandardMaterial({color:0xb08a6c,roughness:.52,envMapIntensity:.95}),'skin',{ss:[.34,.105,.06],scale:.86,bump:.9}),was=skin.onBeforeCompile;
 skin.onBeforeCompile=s=>{was(s);Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aArm;varying vec3 vArm;varying float vY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvArm=aArm;vY=position.y;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vArm;varying float vY;uniform sampler2D uTex;uniform vec2 uAt;uniform float uSize,uHeal,uInk,uAge;').replace('#include <opaque_fragment>',FADE)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vArm;varying float vY;uniform sampler2D uTex;uniform vec2 uAt;uniform float uSize,uHeal,uInk,uAge,uSoft;').replace('#include <opaque_fragment>',FADE)
    .replace('#include <lights_physical_fragment>',`{ /* warmer at the elbow, paler inside, a little uneven everywhere */
      float bl=fb(vO2*1.5+4.),el=exp(-pow((vArm.y+.35)/.42,2.));diffuseColor.rgb*=mix(vec3(1.05,1.02,1.),vec3(.95,.90,.88),smoothstep(.35,.7,bl));diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.84,.78),el*.65*smoothstep(-.2,1.,sin(vArm.x)+.6));
      float vn=smoothstep(.62,.70,fb(vec3(vArm.x*3.2,vArm.y*.9,2.)))*smoothstep(-.3,-1.2,vArm.x);diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.95,1.02),vn*.5);
      vec2 q=vec2((vArm.x-uAt.x)*vArm.z,vArm.y-uAt.y);
      /* the design: ink sits under the skin, so skin texture and shine stay on top of it */
-     vec2 t=q/uSize+.5;if(uInk>0.&&t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){float k=pow(texture2D(uTex,t).r,.72);float sp=n3(vO2*170.)*.5+n3(vO2*60.)*.5;k*=uInk*(.90+.16*sp-uAge*.10*smoothstep(.45,.8,sp));vec3 ink=mix(vec3(.018,.019,.024),vec3(.035,.060,.068),uAge*.7);diffuseColor.rgb=mix(diffuseColor.rgb,mix(ink,diffuseColor.rgb*.16,.35),clamp(k,0.,1.));}
+     vec2 t=q/uSize+.5;if(uInk>0.&&t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){float k=pow(mix(texture2D(uTex,t).r,texture2D(uTex,t,1.5).r,uSoft),.72);float sp=n3(vO2*170.)*.5+n3(vO2*60.)*.5;k*=uInk*(.90+.16*sp-uAge*.10*smoothstep(.45,.8,sp));vec3 ink=mix(vec3(.018,.019,.024),vec3(.035,.060,.068),uAge*.7);diffuseColor.rgb=mix(diffuseColor.rgb,mix(ink,diffuseColor.rgb*.16,.35),clamp(k,0.,1.));}
      /* the dot */
      float r=length(q*vec2(1.,1.06))+(n3(vO2*70.)-.5)*.0045,h=uHeal;float R=mix(.0235,.0140,h);float halo=smoothstep(.155,.02,r)*pow(1.-h,1.6);
      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,.50,.45),halo*.74);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,.86,.80),smoothstep(R*2.1,R,r)*h*.8);
@@ -109,9 +110,14 @@ const DRAW={feather(c){c.save();c.translate(-150,300);c.rotate(.50);plume(c,690,
       for(let i=0;i<26;i++){const y=-64+i*5,w=20*Math.sin((i+3)/30*Math.PI);c.lineWidth=1.4;c.beginPath();c.moveTo(w*.75,y);c.lineTo(w*.55,y+9);c.moveTo(w*.35,y+2);c.lineTo(w*.25,y+10);c.stroke()}c.restore()}
     c.beginPath();c.ellipse(0,-116,8,12,0,0,7);c.fill();c.beginPath();c.moveTo(-5,-122);c.quadraticCurveTo(0,-146,3,-134);c.lineTo(5,-122);c.fill()},
   number(c){c.font='500 104px "IBM Plex Mono", monospace';c.textAlign='center';c.textBaseline='middle';const t=st.num.toUpperCase().slice(0,16),w=c.measureText(t).width,k=Math.min(1,900/w);c.scale(k,k);c.fillText(t,0,96)}};
-function draw(){const S=STAGES[st.t],n=dc.width,k=n/1024;U.uAt.value.set(st.u*TAU,-.2+3*st.v);U.uSize.value=1.15*st.s*(st.mark==='number'?1.1:st.mark==='wings'?1.12:.98);U.uHeal.value=S.heal;U.uAge.value=S.age;U.uInk.value=st.mark==='dot'?0:S.ink;
+let inked='';const drawn=new Map();
+function ink(){const id=st.mark==='number'?'number:'+st.num:st.mark;if(st.mark==='dot'||id===inked)return;inked=id;let px=drawn.get(id);
+  if(!px){const c=document.createElement('canvas');c.width=c.height=DN;const g=c.getContext('2d',{willReadFrequently:true}),k=DN/1024;g.fillStyle='#000';g.fillRect(0,0,DN,DN);g.setTransform(k,0,0,k,DN/2,DN/2);g.fillStyle=g.strokeStyle='#fff';DRAW[st.mark](g);
+    const d=g.getImageData(0,0,DN,DN).data;px=new Uint8Array(DN*DN);for(let y=0;y<DN;y++){const o=(DN-1-y)*DN,q=y*DN*4;for(let x=0;x<DN;x++)px[o+x]=d[q+x*4]}c.width=c.height=0;if(st.mark!=='number')drawn.set(id,px)}
+  decal.image.data=px;decal.needsUpdate=true}
+function draw(){const S=STAGES[st.t];U.uAt.value.set(st.u*TAU,-.2+3*st.v);U.uSize.value=1.15*st.s*(st.mark==='number'?1.1:st.mark==='wings'?1.12:.98);U.uHeal.value=S.heal;U.uAge.value=S.age;U.uInk.value=st.mark==='dot'?0:S.ink;
   const sc=new THREE.Color(st.skin);skin.color.copy(sc).multiplyScalar(.66);hair.material.color.copy(sc).multiplyScalar(.30);
-  g.setTransform(1,0,0,1,0,0);g.filter='none';g.fillStyle='#000';g.fillRect(0,0,n,n);if(st.mark!=='dot'){g.setTransform(k,0,0,k,n/2,n/2);if(S.blur)g.filter=`blur(${S.blur*k}px)`;g.fillStyle=g.strokeStyle='#fff';DRAW[st.mark](g);g.setTransform(1,0,0,1,0,0);g.filter='none'}decal.needsUpdate=true;
+  U.uSoft.value=S.blur/1.4;ink();
   const d=$('#cfgday');if(d.textContent!==S.d){d.textContent=S.d;d.classList.remove('tick');void d.offsetWidth;d.classList.add('tick')}$('#c-tl').textContent=S.l}
 
 /* ------------------------------------------------ view */
@@ -133,7 +139,7 @@ function turnToMark(d){const a=clamp(U.uAt.value.x,-1.3,1.3),p=place(U.uAt.value
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));f(b)});
 pick('#c-mark',b=>{st.mark=b.dataset.v;$('#c-num').hidden=st.mark!=='number';if(st.mark!=='dot'&&st.t<2){st.t=2;$('#c-t').value=2;window.efFill&&window.efFill($('#c-t'))}draw();turnToMark(st.mark==='dot'?3.6:4.4)});
 pick('#c-skin',b=>{st.skin=getComputedStyle(b).getPropertyValue('--c').trim();draw()});
-$('#c-num').addEventListener('input',e=>{st.num=e.target.value||' ';draw()});
+let typing=0;$('#c-num').addEventListener('input',e=>{st.num=e.target.value||' ';clearTimeout(typing);typing=setTimeout(draw,140)});
 for(const[id,k]of[['#c-v','v'],['#c-u','u'],['#c-s','s'],['#c-t','t']])$(id).addEventListener('input',e=>{st[k]=+e.target.value;draw();if(k==='u'||k==='v')turnToMark()});
 $('#c-reset').onclick=()=>{goal={p:HOME.p.clone(),t:HOME.t.clone()};poke()};
 $('#c-save').onclick=()=>{drawView(vw,performance.now());const a=document.createElement('a');a.download='eternal-flight-mark.png';a.href=vw.c.toDataURL('image/png');a.click();const b=$('#c-save');b.textContent='Saved';setTimeout(()=>b.textContent='Save a picture',1600)};

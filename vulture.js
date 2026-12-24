@@ -21,7 +21,7 @@ for(let i=0;i<NS;i++){const u=i/(NS-1),tert=i>=14;
   FL.push({k:tert?1-(i-13)/7.2:1-(i+.35)/14,a:lerp(-1.47,-1.58,smooth(0,.35,u))+(tert?(i-13)*.02:0),f:lerp(-1.36,-1.66,Math.pow(u,.85)),len:tert?lerp(.435,.30,(i-13)/6):.425+.03*Math.sin(u*3.4),on:tert?'hum':'fore',i})}
 
 export const BIND={pitch:0,fold:0,lift:0,mid:0,tip:0,sweep:0,twist:0,flexWrist:0,fan:1,tailFan:.5,tailPitch:0,tailTwist:0,neck:[.72,.85,.80,.62],neckYaw:0,headPitch:0,headYaw:0,headRoll:0,jaw:0,tuck:0,
-  foot:[[.075,-.37,.01],[-.075,-.37,.01]],toe:[0,0],flex:0,breath:0,y:0};
+  foot:[[.075,-.37,.01],[-.075,-.37,.01]],toe:[0,0],flex:0,breath:0,y:0,hock:.28,tar:1,thi:1,hip:0};
 
 const _q=Q(),_q2=Q(),_q3=Q(),_p=V(),_p2=V(),_p3=V(),_m=M(),_s=V(),_a=V(),_b=V(),_c=V(),_mb=M();
 const rot=(axis,a)=>_q3.setFromAxisAngle(axis,a);
@@ -70,17 +70,18 @@ export function solve(P,out){
       _q.multiply(rot(Y,-a)).multiply(rot(Z,up)).multiply(rot(X,roll));_s.set(pri?1-ff*.2:1,1,pri?1-ff*.15:1);put(out,fo+i,_p,_q,mir,_s);
       if(i===NP-1){_p.set(.03,.008,.012).applyQuaternion(qd).add(WR);_q.copy(W2).multiply(rot(Y,-lerp(-.18+(P.alula||0)*.5,-1.5,ff))).multiply(rot(Z,.05));put(out,fo+B.alula,_p,_q,mir)}}
     /* legs: standing legs reach for a foot position, flying legs lie back under the tail */
-    HIP.set(...DIM.hip).applyQuaternion(bodyQ);HIP.y+=by;
+    HIP.set(DIM.hip[0]-.008*P.hip,DIM.hip[1]+.034*P.hip,DIM.hip[2]-.040*P.hip).applyQuaternion(bodyQ);/* the thigh stays inside the body feathers */HIP.y+=by;
     const tk=P.tuck,ft=P.foot[sd];FO.set(ft[0]*sg,ft[1],ft[2]);
-    const lean=(P.shin||[0,0])[sd];AN.set(0,DIM.tarsus*Math.cos(.28+lean),-DIM.tarsus*Math.sin(.28+lean)).add(FO);
-    if(tk>0){_p.set(.052,-.085,-.245).applyQuaternion(bodyQ);_p.y+=by;AN.lerp(_p,tk);_p.set(.045,-.075,-.345).applyQuaternion(bodyQ);_p.y+=by;FO.lerp(_p,tk);_p.copy(FO).sub(AN).setLength(DIM.tarsus);FO.copy(AN).add(_p)}
-    dir.copy(AN).sub(HIP);let L=dir.length();const a=DIM.thigh,b=DIM.shank,mx=(a+b)*.995;if(L>mx){_p.copy(AN);dir.multiplyScalar(mx/L);AN.copy(HIP).add(dir);L=mx;FO.add(AN).sub(_p)}if(L<b-a+.004)L=b-a+.004;
+    /* a bird stands on its toes: what looks like a backward knee is the ankle, well behind the foot. The real knee hides in the belly feathers */
+    const TA=DIM.tarsus*P.tar,lean=P.hock+(P.shin||[0,0])[sd];AN.set(0,TA*Math.cos(lean),-TA*Math.sin(lean)).add(FO);
+    if(tk>0){_p.set(.052,-.085,-.245).applyQuaternion(bodyQ);_p.y+=by;AN.lerp(_p,tk);_p.set(.045,-.075,-.345).applyQuaternion(bodyQ);_p.y+=by;FO.lerp(_p,tk);_p.copy(FO).sub(AN).setLength(TA);FO.copy(AN).add(_p)}
+    dir.copy(AN).sub(HIP);let L=dir.length();const a=DIM.thigh*P.thi,b=DIM.shank,mx=(a+b)*.995;if(L>mx){_p.copy(AN);dir.multiplyScalar(mx/L);AN.copy(HIP).add(dir);L=mx;FO.add(AN).sub(_p)}if(L<b-a+.004)L=b-a+.004;
     const ca=(a*a+L*L-b*b)/(2*a*L),k=a*ca,hh=a*Math.sqrt(Math.max(0,1-ca*ca));
     pole.set(.12,0,1).applyQuaternion(bodyQ);dir.normalize();pole.addScaledVector(dir,-pole.dot(dir)).normalize();
     KN.copy(HIP).addScaledVector(dir,k).addScaledVector(pole,hh);
-    _p2.copy(KN).sub(HIP);aim(_p2,pole,_q);put(out,o+B.thigh,HIP,_q,mir);
+    _p2.copy(KN).sub(HIP);aim(_p2,pole,_q);_s.set(P.thi,lerp(1,.80,P.hip),lerp(1,.80,P.hip));put(out,o+B.thigh,HIP,_q,mir,_s);
     _p2.copy(AN).sub(KN);aim(_p2,pole,_q);put(out,o+B.shank,KN,_q,mir);
-    _p2.copy(FO).sub(AN);_p3.set(0,0,1).applyQuaternion(bodyQ);if(tk>.5)_p3.set(0,1,0);aim(_p2,_p3,_q);put(out,o+B.tarsus,AN,_q,mir);
+    _p2.copy(FO).sub(AN);_p3.set(0,0,1).applyQuaternion(bodyQ);if(tk>.5)_p3.set(0,1,0);aim(_p2,_p3,_q);_s.set(P.tar,1,1);put(out,o+B.tarsus,AN,_q,mir,_s);
     _q2.setFromAxisAngle(Y,.12+(P.toeOut||0)).multiply(rot(X,P.toe[sd]));if(tk>0){_q3.copy(bodyQ).multiply(_q.setFromAxisAngle(X,1.9));_q2.slerp(_q3,tk)}put(out,o+B.toes,FO,_q2,mir)}
   return out}
 let PATLEN=1;
@@ -92,7 +93,7 @@ export const bindMatrices=BM;
 const INV=Array.from({length:NB},(_,i)=>M().fromArray(BM,i*16).invert());
 
 /* ------------------------------------------------ poses ------------------------------------------------ */
-export const pose=(o={})=>{const p={...BIND,...o};p.neck=[...(o.neck||BIND.neck)];p.foot=(o.foot||BIND.foot).map(f=>[...f]);p.toe=[...(o.toe||BIND.toe)];p.shin=[...(o.shin||[0,0])];p.liftBias=o.liftBias||0;p.alula=o.alula||0;p.toeOut=o.toeOut||0;return p};
+export const pose=(o={})=>{const p={...BIND,...o};p.neck=[...(o.neck||BIND.neck)];p.foot=(o.foot||BIND.foot).map(f=>[...f]);p.toe=[...(o.toe||BIND.toe)];p.shin=[...(o.shin||[0,0])];p.liftBias=o.liftBias||0;p.alula=o.alula||0;p.toeOut=o.toeOut||0;p.hock=o.hock??.70;p.tar=o.tar??1.34;p.thi=o.thi??.74;p.hip=o.hip??1;return p};
 export function mixPose(a,b,k,out=pose()){
   for(const key in out){const u=a[key],v=b[key];if(typeof u==='number')out[key]=typeof v==='number'?lerp(u,v,k):lerp(u,v[0],k);
     else if(key==='foot')for(let i=0;i<2;i++)for(let j=0;j<3;j++)out.foot[i][j]=lerp(u[i][j],v[i][j],k);
@@ -102,7 +103,7 @@ export const SOAR=pose({pitch:.03,lift:.10,mid:.03,tip:.10,sweep:.05,twist:.03,f
 export const STAND=pose({pitch:.60,fold:1,tailFan:.10,tailPitch:.20,neck:[1.05,1.42,1.12,.55],headPitch:-.10,tuck:0,foot:[[.078,-.355,.03],[-.074,-.355,.055]],y:0});
 export const FEED=pose({pitch:.02,fold:.93,lift:.1,tailFan:.15,tailPitch:.12,neck:[-.25,-.62,-.95,-1.1],headPitch:-1.25,tuck:0,foot:[[.085,-.33,.03],[-.085,-.33,.08]],y:-.0});
 export const MANTLE=pose({pitch:.12,fold:.32,lift:.40,mid:-.30,tip:-.16,sweep:.15,twist:.2,fan:.7,tailFan:.7,tailPitch:.05,neck:[.35,.05,-.45,-.8],headPitch:-.95,tuck:0,foot:[[.1,-.33,.03],[-.1,-.33,.08]]});
-export const FLARE=pose({pitch:.82,lift:.42,mid:-.05,tip:-.10,sweep:.30,twist:.42,fan:1,tailFan:1,tailPitch:.45,neck:[.55,.35,.1,-.1],headPitch:-.35,tuck:0,foot:[[.09,-.36,.2],[-.09,-.36,.22]],toe:[-.35,-.35],flex:.9,alula:1});
+export const FLARE=pose({hock:.42,pitch:.82,lift:.42,mid:-.05,tip:-.10,sweep:.30,twist:.42,fan:1,tailFan:1,tailPitch:.45,neck:[.55,.35,.1,-.1],headPitch:-.35,tuck:0,foot:[[.09,-.36,.2],[-.09,-.36,.22]],toe:[-.35,-.35],flex:.9,alula:1});
 /** One wing beat added to a pose. ph runs 0..2pi, amp is about 0..1. */
 export function beat(p,ph,amp){const s=Math.sin(ph),c=Math.cos(ph),up=Math.max(0,c);
   p.lift+=amp*(s*.52+.05);p.mid+=amp*(Math.sin(ph-.55)*.24-.03);p.tip+=amp*(Math.sin(ph-1.05)*.34);p.flexWrist+=amp*up*.62;p.twist+=amp*(-c*.22);p.sweep+=amp*(-s*.10);p.flex+=amp*(-c*.95);p.fan*=1-amp*up*.25;p.y+=amp*(-s*.035);p.tailPitch+=amp*(-c*.05);return p}

@@ -38,7 +38,11 @@ export class Governor{constructor(){this.t=[];this.wait=0;this.good=0;this.fail=
 
 /* ------------------------------------------------ light from everywhere ------------------------------------------------ */
 /** A small procedural sky or studio, blurred into an environment map. lights: [direction, colour, power, sharpness] */
-export function makeEnv(renderer,{top=0x22262e,mid=0x101114,low=0x080706,lights=[],k=1}){
+const ENVS=[];
+export function makeEnv(renderer,o){const tex=bakeEnv(renderer,o);ENVS.push({renderer,o,tex,old:[]});return tex}
+/** The current version of a light map, if the graphics card has been restarted since it was made. */
+export const fresh=t=>{const e=ENVS.find(e=>e.old.includes(t));return e?e.tex:t};
+function bakeEnv(renderer,{top=0x22262e,mid=0x101114,low=0x080706,lights=[],k=1}){
   const n=Math.max(1,lights.length),c=x=>new THREE.Color(x),s=new THREE.Scene();
   const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{a:{value:c(top)},b:{value:c(mid)},d:{value:c(low)},k:{value:k},D:{value:Array.from({length:n},(_,i)=>lights[i]?new THREE.Vector3(...lights[i][0]).normalize():new THREE.Vector3(0,1,0))},
       C:{value:Array.from({length:n},(_,i)=>lights[i]?c(lights[i][1]).multiplyScalar(lights[i][2]):c(0))},S:{value:Array.from({length:n},(_,i)=>lights[i]?lights[i][3]:1)}},
@@ -90,8 +94,10 @@ export class Post{
       {cut:{value:0},mb:v2(),t:T(),tB:T(),tA:T(),tR:T(),tF:T(),dof:{value:0},dF:{value:5},dK:{value:.5},tD:T(),I:{value:new THREE.Matrix4()},px:v2(),bloom:{value:0},ao:{value:0},rays:{value:0},expo:{value:1},vig:{value:0},sat:{value:1},con:{value:0},sharp:{value:0},seed:{value:0},fade:{value:1},ca:{value:0},lift:{value:new THREE.Color(0,0,0)},gain:{value:new THREE.Color(1,1,1)},aoc:{value:new THREE.Color(0,0,0)}});
     const b=new Uint8Array([0,0,0,255]);this.black=new THREE.DataTexture(b,1,1);this.black.needsUpdate=true;this.sv=new THREE.Vector3()}
   run(m,rt){this.quad.material=m;this.r.setRenderTarget(rt);this.r.render(this.sc,this.cam)}
-  set(key,w,h,T=quality.tier){let s=this.sets.get(key);const smp=T?4:2;if(s&&s.w===w&&s.h===h&&s.smp===smp&&s.tier===T)return s;if(s)this.drop(key);
-    const d=new THREE.DepthTexture(w,h);d.type=THREE.UnsignedIntType;s={w,h,smp,tier:T,main:new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:smp,depthTexture:d,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}),b:[]};
+  /** Let go of buffers nobody has drawn into for a while: they are by far the largest thing on the graphics card. */
+  sweep(ms=1200){const n=performance.now();this.sets.forEach((s,k)=>{if(n-s.used>ms)this.drop(k)})}
+  set(key,w,h,T=quality.tier){let s=this.sets.get(key);const smp=T?(w*h>2.1e6?2:4):2;if(s)s.used=performance.now();if(s&&s.w===w&&s.h===h&&s.smp===smp&&s.tier===T)return s;if(s)this.drop(key);
+    const d=new THREE.DepthTexture(w,h);d.type=THREE.UnsignedIntType;s={w,h,smp,tier:T,used:performance.now(),main:new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:smp,depthTexture:d,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}),b:[]};
     if(T>=1){const aw=Math.ceil(w/2),ah=Math.ceil(h/2);s.a=[0,1].map(()=>new THREE.WebGLRenderTarget(aw,ah,{...RTO}));let bw=w,bh=h;const n=T>1?5:4;for(let i=0;i<n;i++){bw=Math.max(2,bw>>1);bh=Math.max(2,bh>>1);s.b.push(new THREE.WebGLRenderTarget(bw,bh,{...RTO}))}if(T>1)s.f=[0,1].map(()=>new THREE.WebGLRenderTarget(aw,ah,{...RTO}));if(T>1)s.r=new THREE.WebGLRenderTarget(Math.max(2,w>>2),Math.max(2,h>>2),{...RTO})}
     this.sets.set(key,s);return s}
   drop(key){const s=this.sets.get(key);if(!s)return;s.main.depthTexture.dispose();s.main.dispose();(s.a||[]).forEach(x=>x.dispose());(s.f||[]).forEach(x=>x.dispose());s.b.forEach(x=>x.dispose());s.r&&s.r.dispose();this.sets.delete(key)}
@@ -128,7 +134,14 @@ export class Mirror{constructor(y=0){this.y=y;this.rt=new THREE.WebGLRenderTarge
 
 /* ------------------------------------------------ many small scenes, one context ------------------------------------------------ */
 let R=null,P=null,gov=null;export const views=[];let raf=0,order=0,prev=0;
-export function shared(){if(R)return R;R=new THREE.WebGLRenderer({antialias:false,alpha:true,stencil:false,powerPreference:'high-performance'});R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.setClearColor(0x000000,1);P=new Post(R);gov=new Governor();return R}
+export function shared(){if(R)return R;R=new THREE.WebGLRenderer({antialias:false,alpha:true,stencil:false,powerPreference:'high-performance'});R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.setClearColor(0x000000,1);P=new Post(R);gov=new Governor();
+  guard(R,()=>views.map(v=>v.o.scene),()=>{P=new Post(R);views.forEach(v=>{v.hi=false;v.n=0;v.fade=0;v.old=null;v.done=false;v.o.scene.traverse(o=>{const m=o.material;if(m&&m.userData&&m.userData.full){m.userData.lite=true;m.userData.full=false}})});line.length=0;busy=false;if(!raf&&views.some(v=>v.on)){prev=0;raf=requestAnimationFrame(loop)}});return R}
+/** If the graphics card gives up, step down in quality, wait for it to come back, and put everything in place again. */
+export function guard(r,scenes,again){const c=r.domElement;let timer=0;
+  c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(quality.tier>0)quality.tier--;quality.scale=Math.min(quality.scale,.85);if(quality.mode==='high')quality.mode='auto';try{localStorage.setItem(KEY,JSON.stringify({m:quality.mode,t:quality.tier,s:quality.scale,g:quality.gpu}))}catch(e){}
+    clearTimeout(timer);timer=setTimeout(()=>{if(document.querySelector('.gfx-lost'))return;const n=document.createElement('div');n.className='gfx-lost';n.innerHTML='<span>The 3D graphics stopped. Reload to bring them back in a lighter version.</span><button type="button" class="textlink">Reload</button>';n.lastChild.onclick=()=>location.reload();document.body.appendChild(n)},5000)});
+  c.addEventListener('webglcontextrestored',()=>{clearTimeout(timer);const n=document.querySelector('.gfx-lost');n&&n.remove();
+    ENVS.forEach(e=>{if(e.renderer!==r)return;const was=e.tex;e.old.push(was);e.tex=bakeEnv(r,e.o);scenes().forEach(s=>{if(s.environment===was)s.environment=e.tex})});again();quality.emit()})}
 /** view(box,{scene,cam,size(w,h),frame(seconds,dt),post,still}). Draws only while it is on screen. */
 export function view(box,o){shared();const c=document.createElement('canvas');c.className='v3d';box.prepend(c);const v={box,c,g:c.getContext('2d',{alpha:!!(o.post&&o.post.cut)}),o,on:false,hi:false,n:0,fade:0,key:'v'+views.length,w:0,h:0,done:false,t:null};views.push(v);
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;v.w=w;v.h=h;v.done=false;o.cam.aspect=w/h;o.size&&o.size(w,h);o.cam.updateProjectionMatrix()};
@@ -136,22 +149,22 @@ export function view(box,o){shared();const c=document.createElement('canvas');c.
   new IntersectionObserver(e=>{v.on=e[e.length-1].isIntersecting;v.done=false;if(v.on&&!raf){prev=0;raf=requestAnimationFrame(loop)}},{rootMargin:'60px'}).observe(box);return v}
 quality.on(()=>views.forEach(v=>v.done=false));
 let paused=false;export const pauseViews=p=>{paused=p;if(!p&&!raf&&views.some(v=>v.on))raf=requestAnimationFrame(loop)};
-export function drawView(v,now){const T=v.hi?quality.tier:0,k=v.hi||!quality.tier?quality.dpr():Math.min(1,quality.dpr()),w=Math.max(2,Math.round(v.w*k)),h=Math.max(2,Math.round(v.h*k));if(!v.w)return;
+export function drawView(v,now){if(R.getContext().isContextLost())return;const T=v.hi?quality.tier:0,k=v.hi||!quality.tier?quality.dpr():Math.min(1,quality.dpr()),w=Math.max(2,Math.round(v.w*k)),h=Math.max(2,Math.round(v.h*k));if(!v.w)return;
   const need=R.domElement;if(need.width<w||need.height<h)R.setSize(Math.max(need.width,w),Math.max(need.height,h),false);
-  const t=now/1000,dt=v.t===null?0:Math.min(.1,t-v.t);v.t=t;v.o.frame(CALM?(v.o.still??3):t,dt);
+  const t=now/1000,dt=v.t===null?0:clamp(t-v.t,0,.1);v.t=t;v.o.frame(CALM?(v.o.still??3):t,dt);
   if(v.o.mirror&&v.hi){v.o.scene.updateMatrixWorld();v.o.mirror.update(R,v.o.scene,v.o.cam,w,h)}
-  const am=v.hi&&v.o.mirror&&v.o.mirror.on.value;if(am)R.shadowMap.autoUpdate=false;P.render(v.o.scene,v.o.cam,w,h,v.o.post||{},v.key,[0,0,w,h],T);R.shadowMap.autoUpdate=true;
+  const am=v.hi&&v.o.mirror&&v.o.mirror.on.value;if(am)R.shadowMap.autoUpdate=false;P.render(v.o.scene,v.o.cam,w,h,v.o.post||{},w+'x'+h+'t'+T,[0,0,w,h],T);R.shadowMap.autoUpdate=true;
   if(v.c.width!==w||v.c.height!==h){v.c.width=w;v.c.height=h}if(v.o.post&&v.o.post.cut)v.g.clearRect(0,0,w,h);v.g.drawImage(need,0,need.height-h,w,h,0,0,w,h);
   if(v.fade>0){v.g.globalAlpha=v.fade;v.g.drawImage(v.old,0,0,w,h);v.g.globalAlpha=1;v.fade-=dt/.6;if(v.fade<=0)v.old=null}
   if(!v.hi&&quality.tier&&++v.n===4)raise(v)}
 /** Compiles the full materials in the background while the simple picture keeps moving, then fades over to it. */
 const line=[];let busy=false;
-export async function raise(v){if(v&&!v.hi&&!line.includes(v))line.push(v);if(busy||!line.length)return;busy=true;v=line.shift();
+export async function raise(v){if(R.getContext().isContextLost())return;if(v&&!v.hi&&!line.includes(v))line.push(v);if(busy||!line.length)return;busy=true;v=line.shift();
   try{const seen=new Map(),L=[];v.o.scene.traverse(o=>{const m=o.material;if(!m||!m.userData||!m.userData.lite)return;let c=seen.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;seen.set(m,c)}L.push(Object.create(o,{material:{value:c}}))});
     const s=P.set(v.key+'hi',4,4,quality.tier),fx=T=>[P.ao,P.blur,P.down,P.up,...(T>1?[P.coc,P.bokeh]:[])].map(m=>Object.create(P.quad,{material:{value:m}})),bag=L=>({traverse:f=>L.forEach(f),traverseVisible(){}});
     FULL.on=true;R.setRenderTarget(s.main);const w=[];if(L.length)w.push(R.compileAsync(bag(L),v.o.cam,v.o.scene));if(!P.warm){P.warm=true;R.setRenderTarget(s.b[0]||s.main);w.push(R.compileAsync(bag(fx(quality.tier)),P.cam,P.sc))}R.setRenderTarget(null);FULL.on=false;
     await Promise.race([Promise.all(w),new Promise(r=>setTimeout(r,15000))]);P.drop(v.key+'hi');
-    seen.forEach((c,m)=>{m.userData.lite=false;m.needsUpdate=true});setTimeout(()=>seen.forEach(c=>c.dispose()),4000);
+    seen.forEach((c,m)=>{m.userData.lite=false;m.userData.full=true;m.needsUpdate=true});setTimeout(()=>seen.forEach(c=>c.dispose()),4000);
     if(v.c.width>1){v.old=document.createElement('canvas');v.old.width=v.c.width;v.old.height=v.c.height;v.old.getContext('2d').drawImage(v.c,0,0);v.fade=1}
     v.hi=true;v.done=false;v.o.raise&&v.o.raise()}catch(e){FULL.on=false;R.setRenderTarget(null);console.warn(e);v.hi=true}
   busy=false;if(line.length)setTimeout(raise,120)}
@@ -160,4 +173,5 @@ function loop(now){raf=0;const on=views.filter(v=>v.on&&v.box.offsetParent!==nul
   /* the slowest machines draw these at half rate, taking turns */
   order++;const lite=quality.tier===0;
   on.forEach((v,i)=>{if(CALM&&v.done)return;if(lite&&(order+i)%2)return;drawView(v,now);v.done=true});
+  if(order%40===0)P.sweep();
   gov.tick(now)}
