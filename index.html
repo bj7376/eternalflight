@@ -327,10 +327,12 @@ body.landing .toast{display:none}
 .bk-say li.ok span{color:var(--mute)}
 .bk-say button{flex:none}
 .bk-say i{width:10px;height:10px;border-radius:50%;background:#e0453c;flex:none;margin-right:4px}
-.bk-hold{display:flex;align-items:center;gap:20px;border-top:1px solid var(--hard);padding-top:22px;animation:fade .5s}
-.bk-thumb{--p:0;width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-  background:radial-gradient(circle,#050505 0 40px,transparent 41px),conic-gradient(#e0453c calc(var(--p)*1turn),rgba(240,240,236,.2) 0);display:flex;align-items:center;justify-content:center}
-.bk-thumb canvas{width:64px;height:64px;opacity:calc(.3 + var(--p)*.7)}
+.bk-sign{border-top:1px solid var(--hard);padding-top:20px;animation:fade .5s}
+.bk-pad{position:relative;margin-top:12px;border:1px solid var(--line);background:#0a0a0a}
+.bk-pad::after{content:"×";position:absolute;left:16px;bottom:26px;width:calc(100% - 32px);border-bottom:1px solid var(--line);color:var(--mute);font-size:15px;pointer-events:none}
+.bk-pad canvas{display:block;width:100%;height:150px;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;z-index:1}
+.bk-sign .bk-go{margin-top:16px}
+.bk-main .btn:disabled{opacity:.35;pointer-events:none}
 .bk-label{display:block;font-size:11.5px;color:var(--mute);margin:20px 0 8px}
 .bk-chips{display:flex;flex-wrap:wrap;gap:8px}
 .bk-chip{padding:9px 13px;font-size:12px;color:var(--mute)}
@@ -357,7 +359,7 @@ body.landing .toast{display:none}
 .bk-file dd.bad{color:#e0453c}
 @keyframes ink{from{color:#e0453c;transform:translateX(8px);opacity:0}}
 .bk-sig{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--mute)}
-.bk-sig canvas{width:48px;height:48px}
+.bk-sig canvas{width:120px;height:48px}
 .bk-stamp{position:absolute;right:28px;bottom:96px;border:2px solid #e0453c;color:#e0453c;padding:6px 14px;font-size:18px;letter-spacing:.06em;transform:rotate(-9deg) scale(1.6);opacity:0;pointer-events:none}
 .bk-stamp.on{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes stamp{to{transform:rotate(-9deg) scale(1);opacity:1}}
@@ -653,7 +655,7 @@ body.landing .toast{display:none}
         <dt>Painkillers</dt><dd id="f-q0"></dd><dt>Antibiotics</dt><dd id="f-q1"></dd><dt>Lead</dt><dd id="f-q2"></dd><dt>Age</dt><dd id="f-q3"></dd>
         <dt>Station</dt><dd id="f-st"></dd><dt>Consent</dt><dd id="f-co"></dd><dt>Visit</dt><dd id="f-vi"></dd>
       </dl>
-      <div class="bk-sig"><span>Signed with your thumb</span><canvas id="f-sig" width="96" height="96" aria-hidden="true"></canvas></div>
+      <div class="bk-sig"><span>Signature</span><canvas id="f-sig" width="240" height="96" aria-hidden="true"></canvas></div>
       <div class="bk-stamp" id="f-stamp">Accepted</div>
       <p>Nothing you tap here is sent or stored. Eternal Flight is a speculative artwork.</p>
     </aside>
@@ -738,9 +740,8 @@ function file(id,text,bad){const d=$('#'+id);d.textContent=text;d.classList.togg
 function screen(step,html){timers.forEach(clearTimeout);timers=[];main.innerHTML=`<div class="fade">${html}</div>`;main.scrollTop=0;
   $$('#bk-steps li').forEach((l,i)=>{l.className=i===step?'on':i<step?'done':''})}
 const focusFirst=()=>{const b=main.querySelector('button');b&&b.focus({preventScroll:true})};
-/* a thumbprint made of dots */
-function thumb(cv,a=1){const g=cv.getContext('2d'),c=cv.width/2,s=cv.width/96;g.clearRect(0,0,cv.width,cv.height);g.fillStyle=`rgba(224,69,60,${a})`;
-  for(let ring=1;ring<=7;ring++){const n=ring*9;for(let i=0;i<n;i++){const t=i/n*6.283+ring*.4;if(ring>2&&Math.sin(t*2+ring)>.86)continue;g.beginPath();g.arc(c+Math.cos(t)*ring*4.6*s,c+Math.sin(t)*ring*6*s,1.25*s,0,6.283);g.fill()}}}
+/* places the drawn signature inside a box, keeping its shape */
+function fit(g,img,x,y,w,h){const k=Math.min(w/img.width,h/img.height,1.6),iw=img.width*k,ih=img.height*k;g.drawImage(img,x+(w-iw)/2,y+h-ih,iw,ih)}
 
 function ask(i){B.q=i;const q=Q[i];
   screen(0,`<span class="bk-count">Question ${i+1} of ${Q.length}${i?'':'. Are you good food?'}</span><h2>${q.q}</h2><p>${q.why}</p>
@@ -773,14 +774,27 @@ function consent(){
     const li=document.createElement('li');li.innerHTML=`<span>${SAY[n]}</span><button class="btn ghost"><span>I understand</span></button>`;list.appendChild(li);
     const b=li.querySelector('button');b.onclick=()=>{li.className='ok';b.outerHTML='<i></i>';n++;next()};b.focus({preventScroll:true});li.scrollIntoView({block:'nearest'})})()}
 function signing(){
-  $('#hold').innerHTML=`<div class="bk-hold"><button class="bk-thumb" id="thumb" aria-label="Press and hold to sign"><canvas width="128" height="128"></canvas></button><div><h3>Press and hold to sign</h3><p>Hold your thumb on the circle until it fills.</p></div></div>`;
-  const b=$('#thumb');thumb(b.querySelector('canvas'));b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
-  let t0=0,raf=0;
-  const set=p=>b.style.setProperty('--p',p),stop=()=>{if(!t0)return;cancelAnimationFrame(raf);t0=0;set(0)},
-    run=now=>{if(!t0)return;const p=Math.min(1,(now-t0)/1200);set(p);if(p<1)raf=requestAnimationFrame(run);else{t0=0;thumb($('#f-sig'));file('f-co','Signed');B.signed=true;navigator.vibrate&&navigator.vibrate(40);later(visit,450)}},
-    start=()=>{if(t0||B.signed)return;t0=performance.now();raf=requestAnimationFrame(run)};
-  b.onpointerdown=start;b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault();
-  b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start()}};b.onkeyup=stop}
+  const touch=matchMedia('(pointer:coarse)').matches;
+  $('#hold').innerHTML=`<div class="bk-sign"><h3>Sign here</h3><p>Draw your signature with your ${touch?'finger':'mouse'}.</p>
+    <div class="bk-pad"><canvas id="pad" tabindex="0" aria-label="Signature box"></canvas></div>
+    <div class="bk-go"><button class="btn" id="sig-ok" disabled><span>Sign</span></button><button class="textlink" id="sig-clear">Clear</button><button class="textlink" id="sig-x">Sign with a cross instead</button></div></div>`;
+  const cv=$('#pad'),g=cv.getContext('2d'),ok=$('#sig-ok'),dpr=Math.min(devicePixelRatio||1,2);
+  let last=null,len=0,box;
+  const reset=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;g.strokeStyle='#f0f0ec';g.lineWidth=2.8*dpr;g.lineCap=g.lineJoin='round';last=null;len=0;box=[1e9,1e9,0,0];ok.disabled=true};
+  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  const line=(a,b)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
+    for(const[x,y]of[a,b])box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)];
+    len+=Math.hypot(b[0]-a[0],b[1]-a[1])/dpr;ok.disabled=len<60};
+  const accept=()=>{if(B.signed)return;B.signed=true;
+    const p=8*dpr,x=Math.max(0,box[0]-p),y=Math.max(0,box[1]-p),w=Math.min(cv.width,box[2]+p)-x,h=Math.min(cv.height,box[3]+p)-y;
+    B.sig=document.createElement('canvas');B.sig.width=w;B.sig.height=h;B.sig.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);
+    fit($('#f-sig').getContext('2d'),B.sig,0,0,240,96);file('f-co','Signed');later(visit,500)};
+  cv.onpointerdown=e=>{if(B.signed||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);last=at(e);line(last,[last[0]+.1,last[1]])};
+  cv.onpointermove=e=>{if(!last||B.signed)return;const p=at(e);line(last,p);last=p};
+  cv.onpointerup=cv.onpointercancel=()=>last=null;
+  ok.onclick=accept;$('#sig-clear').onclick=reset;
+  $('#sig-x').onclick=()=>{if(B.signed)return;reset();const w=cv.width,h=cv.height;line([w*.44,h*.25],[w*.56,h*.75]);line([w*.56,h*.25],[w*.44,h*.75]);accept()};
+  reset();cv.focus({preventScroll:true});$('.bk-sign').scrollIntoView({block:'nearest'})}
 
 function visit(){
   const days=[];let d=new Date(2034,0,10+B.wait);
@@ -811,7 +825,8 @@ function card(){
   if(B.name){g.font=F(30);g.fillText(B.name,64,352)}
   g.fillStyle='rgba(240,240,236,.2)';g.fillRect(64,400,1072,1);
   [['Visit',B.slot.replace(',',' 2034,')],['Feeding station',`${B.st.n}, ${B.st.c}`],['Mark',MARKS[B.mark]]].forEach(([k,v],i)=>{const y=452+i*52;g.fillStyle='#8e8e89';g.font=F(22);g.fillText(k,64,y);g.fillStyle='#f0f0ec';g.fillText(v,330,y)});
-  const t=document.createElement('canvas');t.width=t.height=128;thumb(t);g.drawImage(t,1010,440,120,120);
+  if(B.sig)fit(g,B.sig,800,430,336,130);
+  g.fillStyle='rgba(240,240,236,.3)';g.fillRect(800,566,336,1);g.fillStyle='#8e8e89';g.font=F(18);g.fillText('Signature',800,594);
   g.fillStyle='#55554f';g.font=F(17);g.fillText('A speculative artwork by Byoungjae Kim. This is not a real appointment.',64,646);
   return c}
 function done(){
@@ -829,9 +844,9 @@ function done(){
 
 window.openModal=openModal;
 function openModal(o={}){lastFocus=document.activeElement;
-  B={no:'EF-2034-0'+(4800+Math.floor(Math.random()*900)),wait:0,mark:o.mark||0,pre:o.station,name:'',slot:'',signed:false};
+  B={sig:null,no:'EF-2034-0'+(4800+Math.floor(Math.random()*900)),wait:0,mark:o.mark||0,pre:o.station,name:'',slot:'',signed:false};
   $('#bk-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-no').textContent=B.no;
-  $('#f-sig').getContext('2d').clearRect(0,0,96,96);$('#f-stamp').classList.remove('on');$('#bk-push').classList.remove('on');
+  $('#f-sig').getContext('2d').clearRect(0,0,240,96);$('#f-stamp').classList.remove('on');$('#bk-push').classList.remove('on');
   modal.classList.add('on');document.documentElement.style.overflow='hidden';ask(0)}
 function closeModal(){timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>openModal()));
