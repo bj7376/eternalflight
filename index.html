@@ -110,9 +110,7 @@ section.s:first-child{border-top:0;padding-top:72px}
 .why[data-s="0"] .wl0,.why[data-s="1"] .wl1,.why[data-s="2"] .wl2,.why[data-s="3"] .wl3{opacity:1;transform:none}
 .wl b{font-weight:400;color:var(--ink)}
 .wl0 li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0;opacity:0;transition:opacity .3s}
-.why[data-s="0"] .wl0 li{opacity:1;transition-delay:.7s}
-.why[data-s="0"] .wl0 li:nth-child(2){transition-delay:1.5s}
-.why[data-s="0"] .wl0 li:nth-child(3){transition-delay:2.3s}
+.why[data-s="0"] .wl0 li.in{opacity:1}
 .wl1 b{display:block;font-size:22px;font-weight:300;letter-spacing:-.04em}
 .wl2{display:grid;grid-template-columns:auto 1fr;gap:2px 18px;border-top:1px solid var(--hard);padding-top:10px}
 .wl2 dd{color:var(--ink);text-align:right}
@@ -765,65 +763,76 @@ P.forEach((p,i)=>{
   p.mine=i%9===0;
   if(p.mine){const s=rnd()<.5?-1:1;p.m=rnd()<.55?{x:s*(.02+rnd()*.13),y:.07,z:-.1+rnd()*.24}:{x:s*(.12+rnd()*.4),y:.03,z:.1+rnd()*.12-rnd()*.04}}
 });
-let last=0,step=0,t0=performance.now(),on=false,raf=0,W=0,H=0,dpr=1,cam={yaw:0,pitch:0};
-const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+let step=-1,u=null,last=0,on=false,raf=0,W=0,H=0,dpr=1;
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),
+  span=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a))),
+  mix=(a,b,w)=>w<=0?a:w>=1?b:{x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,z:a.z+(b.z-a.z)*w,r:a.r+(b.r-a.r)*w,g:a.g+(b.g-a.g)*w,b:a.b+(b.b-a.b)*w,al:a.al+(b.al-a.al)*w,s:a.s+(b.s-a.s)*w},
+  checks=[...fig.querySelectorAll('.wl0 li')];
 function packPos(n,j){const cols=n===PACKS?COLS:Math.ceil(Math.sqrt(n*1.5)),rows=Math.ceil(n/cols),cell=Math.min(2.3/cols,1.35/rows,.7);
   return{x:((j%cols)-(cols-1)/2)*cell,y:((rows-1)/2-Math.floor(j/cols))*cell+.2,s:cell*.62}}
-function target(p,i,t){
-  if(step===0){ /* a grain of muscle: fibres along its length */
-    const u=p.a*2-1,f=(i%26)/26*6.283+u*.9,rad=(i%3?1:.55+p.c*.3)*.34*Math.sqrt(Math.max(0,1-u*u*.92));
-    const x=u*1.02,scan=Math.sin(t*1.4)*1.1,hot=Math.max(0,1-Math.abs(x-scan)/.09);
-    return{x,y:Math.cos(f+t*.45)*rad+.14,z:Math.sin(f+t*.45)*rad,r:204+51*hot,g:56+182*hot,b:50+179*hot,al:.85+.15*hot,s:1.9}}
-  if(step===1||step===2){
-    const L=[1,2,4,8,16,32,64,128,PACKS],n=step===2||still?PACKS:L[Math.min(8,Math.floor((t%9)/.5))],
-      j=i%n,c=packPos(n,j),k=Math.floor(i/n),
-      /* few: round cells dividing. many: square packs */
-      rr=Math.sqrt(p.b)*.56,ox=n>=64?((k%4)/3-.5):Math.cos(p.a*6.283+t)*rr,oy=n>=64?((Math.floor(k/4)%3)/2-.5):Math.sin(p.a*6.283+t)*rr;
-    let x=c.x+ox*c.s,y=c.y+oy*c.s,z=0,r=208,gg=60,b=54,al=1,s=n>64?2.2:2;
-    if(step===2){const served=Math.min(86,still?86:t*62);
-      if(j<served){r=150;gg=149;b=142;al=.55}
-      else if(j===86){x=c.x+ox*c.s*2.6;y=c.y+oy*c.s*2.6;z=.12;r=255;gg=236;b=228;al=1;s=1.9}}
-    return{x,y,z,r,g:gg,b,al,s}}
-  /* flight */
-  const src=p.mine?p.m:p.v,ax=Math.abs(src.x),ph=still?.6:t*1.7,
+/* a grain of muscle: fibres along its length, with the screening beam at scanX */
+function grain(p,i,turn,scanX){
+  const q=p.a*2-1,f=(i%26)/26*6.283+q*.9,rad=(i%3?1:.55+p.c*.3)*.34*Math.sqrt(Math.max(0,1-q*q*.92)),
+    x=q*1.02,hot=Math.max(0,1-Math.abs(x-scanX)/.09);
+  return{x,y:Math.cos(f+turn)*rad+.14,z:Math.sin(f+turn)*rad,r:204+51*hot,g:56+182*hot,b:50+179*hot,al:.85+.15*hot,s:1.9}}
+/* n portions: round cells while there are few, square packs once there are many */
+function portions(p,i,n){
+  const c=packPos(n,i%n),k=Math.floor(i/n),few=n<64,rr=Math.sqrt(p.b)*.56,
+    ox=few?Math.cos(p.a*6.283)*rr:(k%4)/3-.5,oy=few?Math.sin(p.a*6.283)*rr:(Math.floor(k/4)%3)/2-.5;
+  return{x:c.x+ox*c.s,y:c.y+oy*c.s,z:0,r:208,g:60,b:54,al:1,s:n>64?2.2:2,ox:ox*c.s,oy:oy*c.s,cx:c.x,cy:c.y}}
+/* the grid once meals start going out; meal 87 comes forward */
+function meals(p,i,served,sel){
+  const q=portions(p,i,PACKS),j=i%PACKS;
+  if(j<served){q.r=150;q.g=149;q.b=142;q.al=.55}
+  else if(j===86&&sel>0){q.x=q.cx+q.ox*(1+1.6*sel);q.y=q.cy+q.oy*(1+1.6*sel);q.z=.12*sel;q.g=60+176*sel;q.b=54+174*sel;q.r=208+47*sel;q.s=2.2-.3*sel}
+  return q}
+function bird(p,t,v){
+  const src=p.mine?p.m:p.v,ax=Math.abs(src.x),ph=still?.6:t*1.4+v*5,
     lift=Math.sin(ph)*.2*Math.pow(ax/1.37,1.6)+Math.max(0,ax-.85)*.2;
-  let x=src.x,y=src.y+lift,z=src.z;
-  if(p.mine){const go=ease((still?9:t%7)-.5-p.c*1.6),bx=(p.a-.5)*.12,bz=-.1+(p.b-.5)*.14;
-    x=bx+(x-bx)*go;z=bz+(z-bz)*go;y=.08+(y-.08)*go;
-    const pulse=.5+.5*Math.sin(t*3-ax*9);
-    return{x,y,z,r:196+40*pulse,g:62+24*pulse,b:54+18*pulse,al:1,s:1.6}}
-  return{x,y,z,r:208,g:205,b:196,al:Math.min(1,.82*p.v.sh),s:1.5}
-}
+  if(!p.mine)return{x:src.x,y:src.y+lift,z:src.z,r:208,g:205,b:196,al:Math.min(1,.82*p.v.sh),s:1.5};
+  const go=ease(span(v,2.6+p.c*.25,2.9+p.c*.25)),bx=(p.a-.5)*.12,bz=-.1+(p.b-.5)*.14,pulse=.5+.5*Math.sin(t*3-ax*9);
+  return{x:bx+(src.x-bx)*go,y:.08+(src.y+lift-.08)*go,z:bz+(src.z-bz)*go,r:196+40*pulse,g:62+24*pulse,b:54+18*pulse,al:1,s:1.6}}
+/* v runs 0..3 with the scroll: each whole number is one reason at the reading line */
+function target(p,i,t,v){
+  const fly=ease(span(v,2.3+p.c*.3,2.6+p.c*.3));
+  if(fly>0)return mix(meals(p,i,86,1),bird(p,t,v),fly);
+  const d=span(v,.3,1)*8;
+  if(d<8){const k=Math.floor(d),w=ease(d-k),shape=n=>n?portions(p,i,n===8?PACKS:2**n):grain(p,i,t*.3+v*2.4,-1.2+2.4*span(v,-.42,0));
+    return mix(shape(k),shape(k+1),w)}
+  return meals(p,i,86*span(v,1.35,1.85),ease(span(v,1.75,2)))}
 function size(){dpr=Math.min(2,devicePixelRatio||1);const r=fig.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr}
+/* where the reading line sits between the four reasons */
+function scrolled(){
+  const small=innerWidth<=860,line=small?(52+fig.offsetHeight+innerHeight)/2:innerHeight*.52,
+    c=items.map(li=>{const r=li.getBoundingClientRect();return(r.top+r.bottom)/2});
+  let k=0;while(k<2&&line>c[k+1])k++;
+  return Math.min(3.4,Math.max(-.5,k+(line-c[k])/(c[k+1]-c[k])))}
 function draw(now){
-  const t=Math.max(0,(now-t0)/1000),fly=step===3,
-    yaw=fly?Math.sin(still?0:t*.35)*.42:step===0?-.28:0,pitch=fly?.98:step===0?.22:0;
-  if(still){cam.yaw=yaw;cam.pitch=pitch}else{cam.yaw+=(yaw-cam.yaw)*.06;cam.pitch+=(pitch-cam.pitch)*.06}
-  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),
+  const t=still?0:now/1000,want=scrolled(),fr=Math.min(12,Math.max(0,(now-last)/16.7));last=now;
+  const n=want<.5?0:want<1.5?1:want<2.5?2:3;
+  if(n!==step){step=n;fig.dataset.s=n;items.forEach((li,i)=>li.classList.toggle('on',i===n))}
+  if(still)u=[.05,1.1,2.05,3.2][n];else u=u===null?want:u+(want-u)*(1-Math.pow(.82,fr));
+  checks.forEach((li,k)=>li.classList.toggle('in',u>[-.28,-.15,-.02][k]));
+  const air=ease(span(u,2.3,2.9)),flat=ease(span(u,.3,.9)),
+    yaw=-.28*(1-flat)+(still?0:Math.sin(t*.35)*.42)*air,pitch=.22*(1-flat)+.98*air,
+    cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),
     narrow=H<400,sc=Math.min(W/3.15,H/(narrow?2.3:2.05)),ox=W/2,oy=H*(narrow?.4:.43);
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const proj=(x,y,z)=>{const X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp+Z*sp,D=-y*sp+Z*cp,f=4/(4-(fly?-D:D));return[ox+X*sc*f,oy-Y*sc*f,f]};
-  const fr=Math.min(12,Math.max(0,(now-last)/16.7));last=now;
-  P.forEach((p,i)=>{const q=target(p,i,t),k=still?1:1-Math.pow(1-p.k,fr),kc=1-Math.pow(.91,fr);
-    p.x+=(q.x-p.x)*k;p.y+=(q.y-p.y)*k;p.z+=(q.z-p.z)*k;p.r+=(q.r-p.r)*kc;p.gg+=(q.g-p.gg)*kc;p.bl+=(q.b-p.bl)*kc;p.al+=(q.al-p.al)*kc;
-    if(still){p.r=q.r;p.gg=q.g;p.bl=q.b;p.al=q.al}
-    const[X,Y,f]=proj(p.x,p.y,p.z),d=q.s*f*Math.max(.8,Math.min(1.25,sc/220));
-    g.fillStyle=`rgba(${p.r|0},${p.gg|0},${p.bl|0},${p.al.toFixed(2)})`;g.fillRect(X-d/2,Y-d/2,d,d)});
-  if(step===0){const x=Math.sin(t*1.4)*1.1,[a,b]=proj(x,.62,0),[c,d]=proj(x,-.34,0);g.strokeStyle='rgba(240,240,236,.45)';g.lineWidth=1;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
-  if(step===2&&(still||t>1.3)){const c=packPos(PACKS,86),[X,Y]=proj(c.x,c.y,.12),h=c.s*sc*1.7,al=still?1:ease((t-1.3)*2);
+  const proj=(x,y,z)=>{const X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp+Z*sp,D=-y*sp+Z*cp,f=4/(4-D*(1-2*air));return[ox+X*sc*f,oy-Y*sc*f,f]};
+  P.forEach((p,i)=>{const q=target(p,i,t,u),[X,Y,f]=proj(q.x,q.y,q.z),d=q.s*f*Math.max(.8,Math.min(1.25,sc/220));
+    g.fillStyle=`rgba(${q.r|0},${q.g|0},${q.b|0},${q.al.toFixed(2)})`;g.fillRect(X-d/2,Y-d/2,d,d)});
+  const beam=span(u,-.42,0);
+  if(beam>0&&beam<1){const x=-1.2+2.4*beam,[a,b]=proj(x,.62,0),[c,d]=proj(x,-.34,0);g.strokeStyle='rgba(240,240,236,.45)';g.lineWidth=1;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+  const al=ease(span(u,1.75,2))*(1-span(u,2.25,2.4));
+  if(al>0){const c=packPos(PACKS,86),[X,Y]=proj(c.x,c.y,.12),h=c.s*sc*1.7;
     g.fillStyle=`rgba(226,74,66,${al})`;g.fillRect(X-h*.72,Y-h*.72,h*1.44,h*1.44);g.strokeStyle=`rgba(240,240,236,${.9*al})`;g.lineWidth=1;g.strokeRect(X-h,Y-h,h*2,h*2);
     g.beginPath();g.moveTo(X,Y+h);g.lineTo(X,H-(narrow?128:146));g.stroke()}
 }
 const loop=now=>{draw(now);if(on&&!still)raf=requestAnimationFrame(loop)};
-function set(n){step=n;t0=performance.now();fig.dataset.s=n;items.forEach((li,i)=>li.classList.toggle('on',i===n));if(still&&on)draw(t0)}
-function pick(){if(!on)return;
-  const small=innerWidth<=860,line=small?(fig.getBoundingClientRect().bottom+innerHeight)/2:innerHeight*.52;
-  let best=0,d=1e9;items.forEach((li,i)=>{const r=li.getBoundingClientRect(),e=Math.abs((r.top+r.bottom)/2-line);if(e<d){d=e;best=i}});
-  if(best!==step)set(best)}
-new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v===on)return;on=v;cancelAnimationFrame(raf);
-  if(on){size();set(step);pick();raf=requestAnimationFrame(loop)}},{rootMargin:'80px'}).observe(document.querySelector('.pitch'));
-addEventListener('scroll',pick,{passive:true});
-addEventListener('resize',()=>{if(on){size();if(still)draw(performance.now())}pick()});
+new IntersectionObserver(es=>{const v=es[es.length-1].isIntersecting;if(v===on)return;on=v;cancelAnimationFrame(raf);
+  if(on){size();u=null;step=-1;last=performance.now();raf=requestAnimationFrame(loop)}},{rootMargin:'80px'}).observe(document.querySelector('.pitch'));
+addEventListener('scroll',()=>{if(on&&still)draw(performance.now())},{passive:true});
+addEventListener('resize',()=>{if(on){size();if(still)draw(performance.now())}});
 items[0].classList.add('on');
 })();
 </script>
