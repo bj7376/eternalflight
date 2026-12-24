@@ -2,7 +2,7 @@
    procedural grain. The game keeps its low-poly look; this file is only for the close-up scenes. */
 import * as THREE from 'three';
 import {mergeVertices,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
-import {quality,clamp} from './gfx.js';
+import {quality,clamp,FULL} from './gfx.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),TAU=Math.PI*2;
 export const DET={value:1},WIND={value:0};const setDet=()=>DET.value=quality.tier>=1?1:0;setDet();quality.on(setDet);
 
@@ -52,6 +52,7 @@ const KIND={
   leaf:`hgt=n3(p*vec3(120.,20.,120.))*.0006*F(.008);T*=.8+.4*fb(p*14.);`,
   floor:`float bw=.24,bx=p.x/bw,id=floor(bx),off=h1(vec3(id,3.,7.))*2.6,bz=(p.z+off)/2.4,id2=floor(bz);vec3 sd=vec3(id*3.1,0.,id2*5.7);vec3 q=vec3(p.z*1.0,p.x*13.,0.)+sd;float r=fb(q),g=n3(vec3(p.z*8.,p.x*240.,1.)+sd),ln=.5+.5*sin(r*40.);float t=h1(vec3(id,id2,5.));T*=mix(.74,1.22,t)*mix(vec3(.72,.66,.60),vec3(1.16,1.10,1.02),r*.6+ln*.22+g*.2*F(.004));vec2 e=vec2(abs(fract(bx)-.5)*bw,abs(fract(bz)-.5)*2.4);float gap=max(smoothstep(bw*.5-.0035-fw,bw*.5-.001,e.x),smoothstep(1.2-.0035-fw,1.2-.001,e.y));T*=1.-gap*.72;hgt=-gap*.0012+(g*.00010+ln*.00005)*F(.004)+n3(p*3.)*.0010;dR=(ln-.5)*.10+(fb(p*1.7)-.45)*.26+gap*.4;`,
   skin:`vec2 v=vor(p*vec3(120.,150.,150.)),v2=vor(p*vec3(300.,360.,360.)+5.);float m=fb(p*vec3(5.,7.,7.)),ck=smoothstep(.0,.22,v.y-v.x)*.6+smoothstep(.0,.25,v2.y-v2.x)*.4;hgt=ck*.00042*F(.007)+n3(p*17.)*.0011+m*.003;T*=mix(vec3(.93,.80,.74),vec3(1.05,1.05,1.03),m);T*=mix(vec3(1.),mix(vec3(.90,.80,.76),vec3(1.),ck),.6*F(.007));float fk=smoothstep(.19,.07,vor(p*vec3(8.,10.,10.)).x)*step(.68,h1(floor(p*vec3(8.,10.,10.))));T*=mix(vec3(1.),vec3(.74,.58,.48),fk*.45);dR=-.10*ck+(m-.5)*.14;`};
+const MEAN={meat:[.70,.57,.57],wood:[.92,.88,.84],soil:[.86,.82,.77],stone:[.92,.90,.86],skin:[1,.95,.93],cloth:[.98,.98,.98],floor:[.95,.90,.84]};
 const GRAIN={x:'p',y:'p.yxz',z:'p.zxy'};
 /* light that sinks into skin and wax and comes back out red */
 const WRAP=`{
@@ -60,12 +61,14 @@ const WRAP=`{
   #endif
   float ndv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*uSS*pow(1.-ndv,2.)*(irradiance+.12)*.8;}`;
 /** Gives a standard material the grain of a real surface. */
-export function grain(m,kind='plastic',o={}){const ON=/meat|wood|floor/.test(kind)?'true':'uDet>.5';const ss=o.ss?new THREE.Color(...o.ss):null,was=m.onBeforeCompile,wk=m.customProgramCacheKey?m.customProgramCacheKey():'';m.onBeforeCompile=s=>{was&&was.call(m,s);s.uniforms.uDet=DET;if(ss)s.uniforms.uSS={value:ss};
+export function grain(m,kind='plastic',o={}){const ON=/meat|wood|floor/.test(kind)?'true':'uDet>.5';const ss=o.ss?new THREE.Color(...o.ss):null,was=m.onBeforeCompile,wk=m.customProgramCacheKey?m.customProgramCacheKey():'';m.userData.lite=true;m.onBeforeCompile=s=>{was&&was.call(m,s);s.uniforms.uDet=DET;if(ss)s.uniforms.uSS={value:ss};
+    const lite=m.userData.lite&&!FULL.on;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO2,vN2;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO2=position;vN2=normal;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vO2,vN2;uniform float uDet;${ss?'uniform vec3 uSS;':''}${NOISE}\n#define GR(p) (${GRAIN[o.along||'x']})`)
+;if(lite)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`${o.map?'#include <roughnessmap_fragment>':'float roughnessFactor=roughness;'}float hgt=0.;diffuseColor.rgb*=vec3(${(MEAN[kind]||[1,1,1]).map(x=>x.toFixed(3))});`);else s.fragmentShader=s.fragmentShader
       .replace('#include <roughnessmap_fragment>',`${o.map?'#include <roughnessmap_fragment>\nfloat hgt=0.;':'float roughnessFactor=roughness,hgt=0.;'}if(${ON}){vec3 p=vO2*${(o.scale||1).toFixed(3)},T=vec3(1.);float dR=0.,fw=length(fwidth(p))*.7;\n#define F(s) (1.-smoothstep(.22,.6,fw/(s)))\n${KIND[kind]}\ndiffuseColor.rgb*=T;roughnessFactor=clamp(roughnessFactor+dR,.05,1.);}`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nif(${ON}){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;vec3 gr=sign(dt)*(dFdx(hgt)*r1+dFdy(hgt)*r2)*${((o.bump??1)/(o.scale||1)).toFixed(3)};normal=normalize(abs(dt)*normal-gr);}`);
-    if(ss)s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+WRAP)};m.customProgramCacheKey=()=>wk+'gr'+kind+(o.along||'')+(o.scale||1)+(o.bump??1)+(ss?'s':'')+(o.map?'m':'');return m}
+    if(ss)s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+WRAP)};m.customProgramCacheKey=()=>wk+'gr'+kind+(o.along||'')+(o.scale||1)+(o.bump??1)+(ss?'s':'')+(o.map?'m':'')+(m.userData.lite&&!FULL.on?'L':'');return m}
 
 /* ------------------------------------------------ grass: curved blades with wind, thousands in one draw call */
 export function grass(parent,n,place,c0,c1,h=.2,o={}){const S=4,P=[],I=[];for(let i=0;i<=S;i++){const t=i/S,w=(1-t*t)*.5+.04;if(i<S)P.push(-w,t,0,w,t,0);else P.push(0,t,0)}for(let i=0;i<S-1;i++){const a=i*2;I.push(a,a+1,a+3,a,a+3,a+2)}I.push((S-1)*2,(S-1)*2+1,S*2);

@@ -583,7 +583,7 @@ body.landing .toast{display:none}
           <div class="g-end" hidden><h3>The flock has eaten.</h3><p></p><div class="hero-actions"><button type="button" class="btn g-book"><span>Become one of them</span></button><button type="button" class="textlink g-again">Fly again</button></div></div>
         </div>
       </div>
-      <div class="crt-foot"><span class="f-note">A made-up town with time sped up. Nothing here is real. 3D models by Kenney (CC0).</span><button type="button" class="textlink crt-q">Graphics: auto</button><button type="button" class="textlink crt-skip">Scroll on to learn more</button></div>
+      <div class="crt-foot"><span class="f-note">A made-up town with time sped up. Nothing here is real.</span><button type="button" class="textlink crt-q">Graphics: auto</button><button type="button" class="textlink crt-skip">Scroll on to learn more</button></div>
     </div>
   </section>
 
@@ -839,7 +839,7 @@ showStage(0);requestAnimationFrame(tick);
 /* ---------- stations ---------- */
 $('#slist').innerHTML=STATIONS.map((s,i)=>`<li><button data-i="${i}"><span>${s.n}, ${s.c}</span><small>${s.sp}</small></button></li>`).join('');
 const sb=$$('#slist button');
-window.showStationInfo=showStationInfo;function showStationInfo(i){if(window.globeFocus)window.globeFocus(i);sb.forEach((b,k)=>b.classList.toggle('on',k===i));const s=STATIONS[i],max=1410;
+window.showStationInfo=showStationInfo;function showStationInfo(i){window.efStation=i;if(window.globeFocus)window.globeFocus(i);sb.forEach((b,k)=>b.classList.toggle('on',k===i));const s=STATIONS[i],max=1410;
   $('#sdetail').innerHTML=`<div class="fade"><span class="label">${s.c}</span><h2 style="margin-top:10px">${s.n}</h2><p class="mute">${s.note}</p><p class="small" style="margin-top:10px">${s.route||''}</p>
   <dl><div><dt>Birds fed here</dt><dd>${s.sp[0].toUpperCase()+s.sp.slice(1)}</dd></div><div><dt>When birds are present</dt><dd>${s.season}</dd></div><div><dt>Local population</dt><dd>${s.birds}</dd></div><div><dt>Part of Eternal Flight since</dt><dd>${s.since}</dd></div></dl>
   <div style="margin-top:24px;display:flex;justify-content:space-between" class="small"><span class="mute">Donors giving to this station</span><span>${s.donors.toLocaleString('en-US')}</span></div><div class="meter"><i id="sm"></i></div>
@@ -1136,7 +1136,7 @@ function done(){
   later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>See you ${B.slot} at ${B.clinic.n}. No painkillers until then, please. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
 
 window.openModal=openModal;
-function openModal(o={}){lastFocus=document.activeElement;
+function openModal(o={}){lastFocus=document.activeElement;window.efLand&&window.efLand();
   B={sig:null,here:guess(),clinic:null,clinics:null,no:'EF-2034-0'+(4800+Math.floor(Math.random()*900)),wait:0,pre:o.station,name:'',slot:'',signed:false};
   $('#bk-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-no').textContent=B.no;
   $('#f-sig').getContext('2d').clearRect(0,0,240,96);$('#bk-push').classList.remove('on');
@@ -1351,8 +1351,9 @@ addEventListener('resize',()=>{if(on)size()});
 items[0].classList.add('on');
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="./arm.js"></script>
+<link rel="preload" href="./vulture.bin" as="fetch" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 
 <script type="module" src="./site3d.js"></script>
 

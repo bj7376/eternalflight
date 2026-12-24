@@ -315,25 +315,25 @@ function folk(dt,T){
     else if(p.state==='watch'){p.h=Math.atan2(B.x-p.x,B.z-p.z);p.moving=false;if(p.adm<9||!B.near(p))p.state='wander'}
     else if(p.state==='love'){if(!p.path.length){p.state='inside';S.clinic.push(p)}else if(walk(p,p.path[0][0],p.path[0][1],15,dt))p.path.shift()}
     else if(p.state==='leaving'){if(!p.path.length){if(p.studio&&!S.studio){p.state='inside';S.studio=p;S.studioT=0}else{p.state='wander';p.studio=false}}else if(walk(p,p.path[0][0],p.path[0][1],7,dt))p.path.shift()}
-    if(!p.donated&&(p.state==='wander'||p.state==='watch'))p.adm=Math.max(0,p.adm-dt*2.6);
+    if(!p.donated&&(p.state==='wander'||p.state==='watch'))p.adm=Math.max(0,p.adm+(on&&!B.landed&&Math.hypot(p.x-B.x,p.z-B.z)<55&&B.y-height(p.x,p.z)<60?dt*6:-dt*.5));if(p.adm>=100&&!p.donated&&(p.state==='wander'||p.state==='watch')&&people.filter(q=>q.state==='love').length<8){p.state='love';p.path=routeToClinic(p);p.heart=0};
     drawPerson(p,i,T,dt)});
   crowd.flush();dots.instanceMatrix.needsUpdate=true}
 
 /* ------------------------------------------------ flight ------------------------------------------------ */
 const B={x:-118,y:0,z:128,h:3.14,v:26,turn:0,flapA:0,ph:0,dive:0,land:null,off:0,bank:0,pitch:0,flap:0,landed:false,tired:false,trick:null,turnSum:0,cool:0,low:0,
-  near(p){return Math.hypot(p.x-this.x,p.z-this.z)<60}};
+  near(p){return Math.hypot(p.x-this.x,p.z-this.z)<85}};
 B.y=height(B.x,B.z)+42;
 const keys={l:0,r:0,u:0,d:0,f:0};
 let on=false,shake=0,T=0,eatT=0,camSnap=true,bumpCool=0;
-const TRICKS={roll:{n:'Roll',v:27,t:.9,cost:2},loop:{n:'Loop',v:41,t:1.7,cost:4},spin:{n:'Spiral',v:34,t:1.5,cost:3},circle:{n:'Full circle',v:24,cost:0},low:{n:'Low pass',v:16,cost:0}};
+const TRICKS={roll:{n:'Roll',v:120,t:.9,cost:1},loop:{n:'Loop',v:140,t:1.7,cost:2},spin:{n:'Spiral',v:130,t:1.5,cost:1.5},circle:{n:'Full circle',v:60,cost:0},low:{n:'Low pass',v:50,cost:0}};
 function reward(k){
-  const t=TRICKS[k],recent=S.tricks.slice(-2),mult=S.tricks.length&&S.tricks[S.tricks.length-1]===k?.35:recent.includes(k)?1:S.tricks.length?1.5:1;
+  const t=TRICKS[k],recent=S.tricks.slice(-2),mult=S.tricks.length&&S.tricks[S.tricks.length-1]===k?.8:recent.includes(k)?1:S.tricks.length?1.5:1;
   S.tricks.push(k);if(S.tricks.length>6)S.tricks.shift();
   let seen=0,won=0;const hg=B.y-height(B.x,B.z);
-  for(const p of people){if(p.donated||(p.state!=='wander'&&p.state!=='watch'))continue;const d=Math.hypot(p.x-B.x,p.z-B.z);if(d>46)continue;
-    seen++;p.adm+=t.v*mult*(1-d/75)*(hg<48?1:hg<80?.55:.2);p.wait=1.2;
-    if(p.adm>=100){p.adm=100;p.state='love';p.path=routeToClinic(p);p.heart=0;won++}}
-  S.last={text:t.n+(mult>1?'  fresh ×1.5':mult<1?'  seen it ×0.35':''),t:2,sub:won?`${won} ${won>1?'people are':'person is'} going to the clinic`:seen?`${seen} watching`:'nobody below to see it'};
+  for(const p of people){if(p.donated||(p.state!=='wander'&&p.state!=='watch'))continue;const d=Math.hypot(p.x-B.x,p.z-B.z);if(d>75)continue;
+    seen++;p.adm+=t.v*mult*(1-d/170)*(hg<70?1:hg<120?.7:.35);p.wait=1.2;
+    if(p.adm>=100&&won<6){p.adm=100;p.state='love';p.path=routeToClinic(p);p.heart=0;won++}}
+  S.last={text:t.n+(mult>1?'  fresh ×1.5':''),t:2,sub:won?`${won} ${won>1?'people are':'person is'} going to the clinic`:seen?`${seen} watching`:'nobody below to see it'};
   return won}
 function doTrick(k){if(!on||B.landed||B.trick||B.tired)return;const t=TRICKS[k];if(S.energy<t.cost+2){say('Too hungry for tricks. Eat first.',2.5);return}
   if(B.y-height(B.x,B.z)<9&&k==='loop')B.y+=5;S.energy-=t.cost;B.trick={k,t:0}}
@@ -355,7 +355,7 @@ function fly(dt){
     if(keys.u){climb=15;speed=21}
     if(keys.d){climb=-24;speed=46}
     if(keys.f){climb+=11;speed+=12;B.flap+=dt*11}
-    S.energy-=dt*(.36+(keys.f?.6:0)+(keys.u?.15:0));
+    S.energy-=dt*(.24+(keys.f?.6:0)+(keys.u?.15:0));
     if(S.energy<=0){S.energy=0;B.tired=true;B.trick=null;say('Too tired to fly. You are gliding down to rest.',5)}
   }else if(calm)return;
   else{const cx=-120,cz=60,dx=cx-B.x,dz=cz-B.z,dist=Math.hypot(dx,dz),want=Math.atan2(dx,dz)+(dist<120?1.45*Math.min(1,dist/80):0);turn=clamp(angle(want-B.h),-.5,.5);climb=(gy+46-B.y)*.4;speed=22}

@@ -6,6 +6,8 @@ import * as THREE from 'three';
 export const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)},
   ease=t=>{t=clamp(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2},seg=(t,a,b)=>clamp((t-a)/(b-a)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 export const CALM=false;
+/* while this is on, materials compile their full version (see matter.js) */
+export const FULL={on:false},stage=m=>m.userData.lite&&!FULL.on?'L':'';
 
 /* ------------------------------------------------ quality ------------------------------------------------ */
 /* tier 0: old laptops and phones. 1: integrated graphics. 2: a normal graphics card. 3: a fast one. */
@@ -86,14 +88,14 @@ export class Post{
       {t:T(),tB:T(),tA:T(),tR:T(),tF:T(),dof:{value:0},dF:{value:5},dK:{value:.5},tD:T(),I:{value:new THREE.Matrix4()},px:v2(),bloom:{value:0},ao:{value:0},rays:{value:0},expo:{value:1},vig:{value:0},sat:{value:1},con:{value:0},sharp:{value:0},seed:{value:0},fade:{value:1},ca:{value:0},lift:{value:new THREE.Color(0,0,0)},gain:{value:new THREE.Color(1,1,1)},aoc:{value:new THREE.Color(0,0,0)}});
     const b=new Uint8Array([0,0,0,255]);this.black=new THREE.DataTexture(b,1,1);this.black.needsUpdate=true;this.sv=new THREE.Vector3()}
   run(m,rt){this.quad.material=m;this.r.setRenderTarget(rt);this.r.render(this.sc,this.cam)}
-  set(key,w,h){let s=this.sets.get(key);const smp=quality.tier?4:2;if(s&&s.w===w&&s.h===h&&s.smp===smp&&s.tier===quality.tier)return s;if(s)this.drop(key);
-    const d=new THREE.DepthTexture(w,h);d.type=THREE.UnsignedIntType;s={w,h,smp,tier:quality.tier,main:new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:smp,depthTexture:d,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}),b:[]};
-    if(quality.tier>=1){const aw=Math.ceil(w/2),ah=Math.ceil(h/2);s.a=[0,1].map(()=>new THREE.WebGLRenderTarget(aw,ah,{...RTO}));let bw=w,bh=h;const n=quality.tier>1?5:4;for(let i=0;i<n;i++){bw=Math.max(2,bw>>1);bh=Math.max(2,bh>>1);s.b.push(new THREE.WebGLRenderTarget(bw,bh,{...RTO}))}if(quality.tier>1)s.f=[0,1].map(()=>new THREE.WebGLRenderTarget(aw,ah,{...RTO}));if(quality.tier>1)s.r=new THREE.WebGLRenderTarget(Math.max(2,w>>2),Math.max(2,h>>2),{...RTO})}
+  set(key,w,h,T=quality.tier){let s=this.sets.get(key);const smp=T?4:2;if(s&&s.w===w&&s.h===h&&s.smp===smp&&s.tier===T)return s;if(s)this.drop(key);
+    const d=new THREE.DepthTexture(w,h);d.type=THREE.UnsignedIntType;s={w,h,smp,tier:T,main:new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:smp,depthTexture:d,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}),b:[]};
+    if(T>=1){const aw=Math.ceil(w/2),ah=Math.ceil(h/2);s.a=[0,1].map(()=>new THREE.WebGLRenderTarget(aw,ah,{...RTO}));let bw=w,bh=h;const n=T>1?5:4;for(let i=0;i<n;i++){bw=Math.max(2,bw>>1);bh=Math.max(2,bh>>1);s.b.push(new THREE.WebGLRenderTarget(bw,bh,{...RTO}))}if(T>1)s.f=[0,1].map(()=>new THREE.WebGLRenderTarget(aw,ah,{...RTO}));if(T>1)s.r=new THREE.WebGLRenderTarget(Math.max(2,w>>2),Math.max(2,h>>2),{...RTO})}
     this.sets.set(key,s);return s}
   drop(key){const s=this.sets.get(key);if(!s)return;s.main.depthTexture.dispose();s.main.dispose();(s.a||[]).forEach(x=>x.dispose());(s.f||[]).forEach(x=>x.dispose());s.b.forEach(x=>x.dispose());s.r&&s.r.dispose();this.sets.delete(key)}
   /** Draws a scene to the canvas. vp: where on the canvas. */
-  render(scene,cam,w,h,o={},key='main',vp=null){
-    const r=this.r,s=this.set(key,w,h),T=quality.tier,U=this.out.uniforms,ac=r.autoClear;r.autoClear=true;
+  render(scene,cam,w,h,o={},key='main',vp=null,T=quality.tier){
+    const r=this.r,s=this.set(key,w,h,T),U=this.out.uniforms,ac=r.autoClear;r.autoClear=true;
     r.setRenderTarget(s.main);r.render(scene,cam);
     const ao=T>=1&&(o.ao??.9)>0;
     if(ao){const a=this.ao.uniforms;a.tD.value=s.main.depthTexture;a.P.value.copy(cam.projectionMatrix);a.I.value.copy(cam.projectionMatrixInverse);a.px.value.set(2/w,2/h);a.R.value=o.aoR??.4;a.n.value=[0,7,11,16][T];this.run(this.ao,s.a[0]);
@@ -113,8 +115,8 @@ export class Post{
 /** A polished floor: draws the scene from below into a texture the floor material reads. Off on slower machines. */
 export class Mirror{constructor(y=0){this.y=y;this.rt=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,samples:2});this.cam=new THREE.PerspectiveCamera();this.m=new THREE.Matrix4();this.on={value:0};this.k=1;this.t={value:this.rt.texture};this.u={value:this.m};this.hide=[]}
   /** Patch for a floor material. k: strength, blur: mip bias */
-  patch(mat,k=.5,blur=2,key='mirror'){const was=mat.onBeforeCompile,wk=mat.customProgramCacheKey?mat.customProgramCacheKey():'';mat.onBeforeCompile=s=>{was&&was.call(mat,s);s.uniforms.uMir=this.t;s.uniforms.uMM=this.u;s.uniforms.uMO=this.on;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uMM;varying vec4 vMir;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvMir=uMM*modelMatrix*q;}');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uMir;uniform float uMO;varying vec4 vMir;').replace('#include <opaque_fragment>',`if(uMO>.01){vec3 vn=normalize(vViewPosition);float fr=.10+.90*pow(1.-clamp(dot(normalize(normal),vn),0.,1.),4.);vec2 q=vMir.xy/vMir.w+(normal.xz-normalize(vNormal).xz)*.05;vec3 m=vec3(0.);for(int i=-1;i<2;i++)m+=texture2D(uMir,q+vec2(0.,float(i)*.006),${blur.toFixed(1)}).rgb;outgoingLight=mix(outgoingLight,outgoingLight*.65+m/3.,fr*uMO*${k.toFixed(2)});}\n#include <opaque_fragment>`)};mat.customProgramCacheKey=()=>wk+key+k+blur;return mat}
+  patch(mat,k=.5,blur=2,key='mirror'){const was=mat.onBeforeCompile,wk=mat.customProgramCacheKey;mat.onBeforeCompile=s=>{was&&was.call(mat,s);s.uniforms.uMir=this.t;s.uniforms.uMM=this.u;s.uniforms.uMO=this.on;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uMM;varying vec4 vMir;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvMir=uMM*modelMatrix*q;}');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uMir;uniform float uMO;varying vec4 vMir;').replace('#include <opaque_fragment>',`if(uMO>.01){vec3 vn=normalize(vViewPosition);float fr=.10+.90*pow(1.-clamp(dot(normalize(normal),vn),0.,1.),4.);vec2 q=vMir.xy/vMir.w+(normal.xz-normalize(vNormal).xz)*.05;vec3 m=vec3(0.);for(int i=-1;i<2;i++)m+=texture2D(uMir,q+vec2(0.,float(i)*.006),${blur.toFixed(1)}).rgb;outgoingLight=mix(outgoingLight,outgoingLight*.65+m/3.,fr*uMO*${k.toFixed(2)});}\n#include <opaque_fragment>`)};mat.customProgramCacheKey=()=>wk.call(mat)+key+k+blur;return mat}
   update(r,scene,cam,w,h){const on=quality.tier>=2&&this.k>0;this.on.value=on?this.k:0;if(!on)return;w=Math.max(2,w>>1);h=Math.max(2,h>>1);if(this.rt.width!==w||this.rt.height!==h)this.rt.setSize(w,h);const c=this.cam;cam.updateMatrixWorld();c.matrixAutoUpdate=false;
     const M=new THREE.Matrix4().set(1,0,0,0, 0,-1,0,2*this.y, 0,0,1,0, 0,0,0,1);c.matrixWorld.multiplyMatrices(M,cam.matrixWorld).multiply(new THREE.Matrix4().makeScale(1,-1,1));c.matrixWorldInverse.copy(c.matrixWorld).invert();c.matrixWorld.decompose(c.position,c.quaternion,c.scale);c.projectionMatrix.copy(cam.projectionMatrix);
     this.m.set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
@@ -126,18 +128,32 @@ export class Mirror{constructor(y=0){this.y=y;this.rt=new THREE.WebGLRenderTarge
 let R=null,P=null,gov=null;export const views=[];let raf=0,order=0,prev=0;
 export function shared(){if(R)return R;R=new THREE.WebGLRenderer({antialias:false,alpha:false,stencil:false,powerPreference:'high-performance'});R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.setClearColor(0x000000,1);P=new Post(R);gov=new Governor();return R}
 /** view(box,{scene,cam,size(w,h),frame(seconds,dt),post,still}). Draws only while it is on screen. */
-export function view(box,o){shared();const c=document.createElement('canvas');c.className='v3d';box.prepend(c);const v={box,c,g:c.getContext('2d',{alpha:false}),o,on:false,key:'v'+views.length,w:0,h:0,done:false,t:null};views.push(v);
+export function view(box,o){shared();const c=document.createElement('canvas');c.className='v3d';box.prepend(c);const v={box,c,g:c.getContext('2d',{alpha:false}),o,on:false,hi:false,n:0,fade:0,key:'v'+views.length,w:0,h:0,done:false,t:null};views.push(v);
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;v.w=w;v.h=h;v.done=false;o.cam.aspect=w/h;o.size&&o.size(w,h);o.cam.updateProjectionMatrix()};
   new ResizeObserver(size).observe(box);size();v.size=size;
   new IntersectionObserver(e=>{v.on=e[e.length-1].isIntersecting;v.done=false;if(v.on&&!raf){prev=0;raf=requestAnimationFrame(loop)}},{rootMargin:'60px'}).observe(box);return v}
 quality.on(()=>views.forEach(v=>v.done=false));
 let paused=false;export const pauseViews=p=>{paused=p;if(!p&&!raf&&views.some(v=>v.on))raf=requestAnimationFrame(loop)};
-export function drawView(v,now){const k=quality.dpr(),w=Math.max(2,Math.round(v.w*k)),h=Math.max(2,Math.round(v.h*k));if(!v.w)return;
+export function drawView(v,now){const T=v.hi?quality.tier:0,k=v.hi||!quality.tier?quality.dpr():Math.min(1,quality.dpr()),w=Math.max(2,Math.round(v.w*k)),h=Math.max(2,Math.round(v.h*k));if(!v.w)return;
   const need=R.domElement;if(need.width<w||need.height<h)R.setSize(Math.max(need.width,w),Math.max(need.height,h),false);
   const t=now/1000,dt=v.t===null?0:Math.min(.1,t-v.t);v.t=t;v.o.frame(CALM?(v.o.still??3):t,dt);
-  if(v.o.mirror){v.o.scene.updateMatrixWorld();v.o.mirror.update(R,v.o.scene,v.o.cam,w,h)}
-  const am=v.o.mirror&&v.o.mirror.on.value;if(am)R.shadowMap.autoUpdate=false;P.render(v.o.scene,v.o.cam,w,h,v.o.post||{},v.key,[0,0,w,h]);R.shadowMap.autoUpdate=true;
-  if(v.c.width!==w||v.c.height!==h){v.c.width=w;v.c.height=h}v.g.drawImage(need,0,need.height-h,w,h,0,0,w,h)}
+  if(v.o.mirror&&v.hi){v.o.scene.updateMatrixWorld();v.o.mirror.update(R,v.o.scene,v.o.cam,w,h)}
+  const am=v.hi&&v.o.mirror&&v.o.mirror.on.value;if(am)R.shadowMap.autoUpdate=false;P.render(v.o.scene,v.o.cam,w,h,v.o.post||{},v.key,[0,0,w,h],T);R.shadowMap.autoUpdate=true;
+  if(v.c.width!==w||v.c.height!==h){v.c.width=w;v.c.height=h}v.g.drawImage(need,0,need.height-h,w,h,0,0,w,h);
+  if(v.fade>0){v.g.globalAlpha=v.fade;v.g.drawImage(v.old,0,0,w,h);v.g.globalAlpha=1;v.fade-=dt/.6;if(v.fade<=0)v.old=null}
+  if(!v.hi&&quality.tier&&++v.n===4)raise(v)}
+/** Compiles the full materials in the background while the simple picture keeps moving, then fades over to it. */
+const line=[];let busy=false;
+export async function raise(v){if(v&&!v.hi&&!line.includes(v))line.push(v);if(busy||!line.length)return;busy=true;v=line.shift();
+  try{const seen=new Map(),L=[];v.o.scene.traverse(o=>{const m=o.material;if(!m||!m.userData||!m.userData.lite)return;let c=seen.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;seen.set(m,c)}L.push(Object.create(o,{material:{value:c}}))});
+    const s=P.set(v.key+'hi',4,4,quality.tier),fx=T=>[P.ao,P.blur,P.down,P.up,...(T>1?[P.coc,P.bokeh]:[])].map(m=>Object.create(P.quad,{material:{value:m}})),bag=L=>({traverse:f=>L.forEach(f),traverseVisible(){}});
+    FULL.on=true;R.setRenderTarget(s.main);const w=[];if(L.length)w.push(R.compileAsync(bag(L),v.o.cam,v.o.scene));if(!P.warm){P.warm=true;R.setRenderTarget(s.b[0]||s.main);w.push(R.compileAsync(bag(fx(quality.tier)),P.cam,P.sc))}R.setRenderTarget(null);FULL.on=false;
+    await Promise.race([Promise.all(w),new Promise(r=>setTimeout(r,15000))]);P.drop(v.key+'hi');
+    seen.forEach((c,m)=>{m.userData.lite=false;m.needsUpdate=true});setTimeout(()=>seen.forEach(c=>c.dispose()),4000);
+    if(v.c.width>1){v.old=document.createElement('canvas');v.old.width=v.c.width;v.old.height=v.c.height;v.old.getContext('2d').drawImage(v.c,0,0);v.fade=1}
+    v.hi=true;v.done=false;v.o.raise&&v.o.raise()}catch(e){FULL.on=false;R.setRenderTarget(null);console.warn(e);v.hi=true}
+  busy=false;if(line.length)setTimeout(raise,120)}
+quality.on(()=>{if(quality.tier)views.forEach(v=>{if(!v.hi&&v.n>=4)raise(v)})});
 function loop(now){raf=0;const on=views.filter(v=>v.on&&v.box.offsetParent!==null&&v.w);if(!on.length||paused)return;raf=requestAnimationFrame(loop);if(document.hidden||document.documentElement.style.overflow==='hidden')return;
   /* the slowest machines draw these at half rate, taking turns */
   order++;const lite=quality.tier===0;
