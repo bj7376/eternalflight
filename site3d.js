@@ -5,7 +5,8 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {view as show,views,drawView,shared,makeEnv,Mirror,quality,raise,stage as step3,clamp,lerp,smooth,ease,seg,damp} from './gfx.js';
 import {bev,cyl,turn,soft,fuse,grain,grass,conifers,rock,beam,motes,NOISE,WIND} from './matter.js';
 import * as VU from './vulture.js';
-import {Crowd,walk as stride3,idle,gaze,still,blend} from './people.js';
+import {Cast} from './human.js';
+import {walk as stride3,idle,gaze,still,blend} from './people.js';
 let quick=true;const fine=(hi,lo)=>quality.tier>1&&!quick?hi:lo;/* mesh detail, by what the machine can take */
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),TAU=Math.PI*2;
 const R=shared(),dust=[];
@@ -70,7 +71,7 @@ const mist=(scene,n,box,c,o)=>{const L=Array.from({length:n},()=>{const s=new TH
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x000000,9,34);scene.environment=ENV.studio;scene.environmentIntensity=.6;
 const cam=new THREE.PerspectiveCamera(30,3,.05,80),CAMY=3.2;cam.position.set(0,CAMY,0);
 keyLight(scene,0xdfe8ff,3.6,[-6,4,-7]);keyLight(scene,0xffe3c4,1.5,[-3,3.4,3]);
-const crowd=new Crowd([{skin:0xd6b79e,topC:0xb9b6ad,legC:0x5c5a55,shoe:0x2a2a28,hairC:0x2e2722,trim:0x8f8c84,top:0,hair:0}],{env:.9,smooth:true});crowd.mat.emissive.set(0x1c1a18);const man=new THREE.Group();scene.add(man);scene.add(crowd.mesh);crowd.mesh.castShadow=false;
+const crowd=new Cast([{as:'donor',skin:0xc79a7c,topC:0xaeb2ae,legC:0x3c4048,shoe:0x8e8c86,hairC:0x1d1714,trim:0xb8b5ac}],{env:.9,then(){views.forEach(q=>q.done=false)}});crowd.mat.emissive.set(0x0c0b0a);const man=new THREE.Group();scene.add(man);scene.add(crowd.mesh);crowd.mesh.castShadow=false;
 const glowTex=(inner)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,inner);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)};
 const mark=add(new THREE.SphereGeometry(.030,16,12),new THREE.MeshBasicMaterial({color:new THREE.Color(4,.35,.25),fog:false}),0,0,0,scene);mark.castShadow=false;
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,70,55,.9)'),transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));scene.add(glow);
@@ -222,7 +223,7 @@ const NM=26,mt=(()=>{const c=document.createElement('canvas');c.width=c.height=6
 const cart=new THREE.Group();scene.add(cart);const tray=new THREE.Group();tray.position.set(.42,.44,0);cart.add(tray);{const s=mat(0xb4b7b8,{metalness:.8,roughness:.38});add(bev(1.1,.05,.74,.012),s,-.42,0,0,tray);for(const z of[-.36,.36])add(bev(1.1,.17,.03,.008),s,-.42,.09,z,tray);add(bev(.03,.17,.74,.008),s,.12,.09,0,tray)}
 {const b=add(cyl(.018,.018,.72,8),dark,-.88,.96,0,cart);b.rotation.x=Math.PI/2;for(const z of[.33,-.33]){const a=add(cyl(.016,.016,.68,8),dark,-.70,.70,z,cart);a.rotation.z=.62;add(bev(.86,.035,.035,.008),dark,0,.34,z,cart)}}
 const cw=[];[[.32,.32],[.32,-.32],[-.32,.32],[-.32,-.32]].forEach(([x,z])=>{const w=new THREE.Group();w.position.set(x,.14,z);cart.add(w);add(cyl(.14,.14,.06,14),dark,0,0,0,w).rotation.x=Math.PI/2;add(cyl(.07,.07,.07,6),chrome,0,0,0,w).rotation.x=Math.PI/2;cw.push(w)});
-const crew=new Crowd([{skin:0xc9a184,topC:0x46574e,legC:0x33363b,shoe:0x3a2c22,hairC:0x2a211c,extra:0xa8322b,trim:0xe2ded4,top:1,hair:0,hat:1}],{env:.8,smooth:true});scene.add(crew.mesh);const wp=still();
+const crew=new Cast([{as:'worker',skin:0xc09070,topC:0x4a5a50,legC:0x33363b,shoe:0x3a2c22,hairC:0x1d1714,extra:0xa8322b,trim:0x24211f,style:1}],{env:.8});scene.add(crew.mesh);const wp=still();
 fuse(tray);fuse(cart);cw.forEach(fuse);
 /* dust the wings throw up */
 const puffs=Array.from({length:36},(_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,transparent:true,depthWrite:false,opacity:0,color:0xc9b797}));scene.add(s);return{s,i,a:rnd()*TAU,o:rnd(),k:rr(.6,1.4)}});
@@ -284,7 +285,7 @@ const STAND=()=>pose([[0,.92,0],[0,1.36,0],[.02,1.66,0],[0,1.40,-.185],[.0,1.12,
 const SIT=()=>pose([[0,.66,0],[-.1,1.08,0],[-.08,1.39,0],[-.09,1.12,-.185],[.05,.88,-.28],[.29,.83,-.30],[-.09,1.12,.185],[.04,.88,.30],[.28,.83,.34],[0,.66,-.10],[.41,.66,-.12],[.48,.24,-.12],[0,.66,.10],[.41,.66,.12],[.48,.24,.12]]);
 const step=ph=>{const p=STAND(),b=Math.abs(Math.cos(ph))*.022;J.forEach(k=>{if(!/[f]$/.test(k))p[k].y+=b});for(const[s,o]of[['l',0],['r',Math.PI]]){const a=Math.sin(ph+o),c=Math.cos(ph+o);p[s+'f'].x=a*.27;p[s+'f'].y=.06+Math.max(0,c)*.11;p[s+'k'].x=a*.13+.05+Math.max(0,c)*.07;p[s+'k'].y=.49+Math.max(0,c)*.025;p[s+'e'].x=-a*.10;p[s+'h'].x=-a*.19+.07;p[s+'h'].y=.88+Math.abs(a)*.02}p.ls.x=-Math.sin(ph)*.02;p.rs.x=-p.ls.x;p.chest.x=.02;p.head.x=.05;return p};
 const mixJ=(a,b,k)=>{const o={};J.forEach(j=>o[j]=a[j].clone().lerp(b[j],k));return o};
-const cast=new Crowd([{skin:0xd0a287,topC:0x6b8296,legC:0x2f3138,shoe:0xe2ded4,hairC:0x2a1f19,hair:0,top:0},{skin:0xa97f63,topC:0x46574e,legC:0x222326,shoe:0x1c1c1e,hairC:0x141212,hair:3,top:0,carry:3,extra:0xa8322b},{skin:0xe0b79c,topC:0xb9bcbb,legC:0x9a9c99,shoe:0xd8d8d4,hairC:0x5a3826,hair:1,top:1,trim:0x6f9aa0,carry:0},{skin:0x8a5c40,topC:0xa8322b,legC:0x26272b,shoe:0x1c1c1e,hairC:0x161616,hair:0,hat:2,extra:0xa8322b,top:1,trim:0x2b2b2d}],{env:.7,smooth:true});scene.add(cast.mesh);
+const cast=new Cast([{as:'donor',skin:0xc79a7c,topC:0x6b8296,legC:0x2f3440,shoe:0xd4d1c8,hairC:0x1d1714,trim:0xdedbd2},{as:'clerk',skin:0x8a5f45,topC:0x46574e,legC:0x222326,shoe:0x1c1c1e,hairC:0x120f0e,trim:0x2b2a2a},{as:'nurse',skin:0xd3a385,topC:0x7fa3a4,legC:0x6f9192,shoe:0xd9d8d2,hairC:0x3a2519,trim:0xb9b8b2,extra:0x4d6f9c,extraR:.36,style:2},{as:'courier',skin:0x76492f,topC:0x9a2f29,legC:0x26272b,shoe:0x1c1c1e,hairC:0x100d0c,extra:0x232326,trim:0x111112,style:1}],{env:.7});scene.add(cast.mesh);
 const who=[0,1,2,3].map(i=>{const g=new THREE.Group();return{i,g,set(p){this.g.updateMatrixWorld(true);cast.joints(this.i,p,this.g.matrixWorld)},hide(){cast.hide(this.i)}}}),[donor,desk,nurse,courier]=who;
 const needle=new THREE.Group();scene.add(needle);put(cyl(.005,.005,.16,8),steel,0,.08,0,needle);put(cyl(.022,.018,.13,12),white,0,.22,0,needle);put(cyl(.03,.03,.02,12),red,0,.29,0,needle);
 const swab=put(new THREE.IcosahedronGeometry(.035,8),flat(0xf2f0ea,{k:'cloth',roughness:1}),0,0,0),vial=new THREE.Group();scene.add(vial);put(cyl(.028,.028,.1,14),glass(0xe8f2f6,.15,.8),0,0,0,vial);put(new THREE.IcosahedronGeometry(.018,8),mat(0xb3261f,{emissive:0x4a0a08}),0,-.02,0,vial);put(cyl(.031,.031,.03,12),red,0,.065,0,vial);
@@ -304,7 +305,7 @@ view(box,{scene,cam,still:14,post,mirror:mir,size(w,h){cam.fov=w/h<1.2?36:28},fr
   const dot=V(.72-.022,.985,.292),near=ease(seg(t,9.6,10.6))*(1-ease(seg(t,18.2,19.2))),home=V(1.95,0,-.02),by=V(1.32,0,.5);nurse.g.position.copy(home).lerp(by,near).lerp(V(2.55,0,.12),ease(seg(t,16.6,17.6))*(1-ease(seg(t,18.2,19.2))));nurse.g.rotation.y=Math.PI;
   const local=w=>V(nurse.g.position.x-w.x,w.y,nurse.g.position.z-w.z),sw=ease(seg(t,10.4,11))*(1-ease(seg(t,11.6,12))),ne=ease(seg(t,12,12.8))*(1-ease(seg(t,15,15.6))),push=ease(seg(t,13,13.7))*(1-ease(seg(t,14.3,15)));
   const ax=V(.62,.50,.60).normalize(),tip=dot.clone().addScaledVector(ax,.14*(1-push)-.018*push),grip=tip.clone().addScaledVector(ax,.24),touch=dot.clone().add(V(.03+Math.cos(tt*7)*.012,.01,.04+Math.sin(tt*7)*.012)),toBox=ease(seg(t,17,18)),slot=COOL.clone().add(V(0,.12,0)),vw=V(1.12,1.1,.34).lerp(slot,toBox);vw.y+=Math.sin(toBox*Math.PI)*.3;
-  const n=STAND(),reach=(h,w,k)=>{const L=local(w);n[h+'h'].lerp(L,k);n[h+'e'].lerp(n[h+'s'].clone().lerp(L,.5).add(V(-.03,-.15,h==='r'?.10:-.10)),k)};if(sw>0)reach('r',touch.clone().add(V(.04,.03,.03)),sw);if(ne>0)reach('r',grip,ne);const carry=ease(seg(t,15.2,16))*(1-ease(seg(t,18,18.5)));if(carry>0)reach('l',vw,carry);n.head.x=.12*near+.02;n.chest.x=.08*near;n.ls.x=n.rs.x=.07*near;nurse.set(n);
+  const n=STAND(),reach=(h,w,k)=>{const L=local(w);{const e=n[h+'s'].clone().lerp(L,.5).add(V(-.03,-.15,h==='r'?.10:-.10)),d=L.clone().sub(e).normalize();L.addScaledVector(d,-.088);L.y-=.026}n[h+'h'].lerp(L,k);n[h+'e'].lerp(n[h+'s'].clone().lerp(L,.5).add(V(-.03,-.15,h==='r'?.10:-.10)),k)};if(sw>0)reach('r',touch.clone().add(V(.04,.03,.03)),sw);if(ne>0)reach('r',grip,ne);const carry=ease(seg(t,15.2,16))*(1-ease(seg(t,18,18.5)));if(carry>0)reach('l',vw,carry);n.head.x=.12*near+.02;n.chest.x=.08*near;n.ls.x=n.rs.x=.07*near;nurse.set(n);
   swab.visible=sw>.6;swab.position.copy(touch);needle.visible=ne>.5;needle.position.copy(tip);needle.quaternion.setFromUnitVectors(UP,ax);vial.visible=t>15.4&&t<18.1;vial.position.copy(vw);
   const mk=t>13.6&&t<25.4;mark.visible=mk;halo.visible=mk&&t<20.4;if(mk){const b=cast.bones,o=(0*16+7)*12,g=(x,y,z)=>V(b[o]*x+b[o+1]*y+b[o+2]*z+b[o+3],b[o+4]*x+b[o+5]*y+b[o+6]*z+b[o+7],b[o+8]*x+b[o+9]*y+b[o+10]*z+b[o+11]);mark.position.copy(t<20.4?dot:g(-.255,1.27,.02));const k=(tt*.9)%1;halo.position.copy(mark.position).add(V(0,0,.03));halo.scale.setScalar(1+k*2.2);halo.material.opacity=1-k}
   lidH.rotation.x=-1.9*ease(seg(t,16.2,16.8))*(1-ease(seg(t,18.2,18.7)));cool.position.copy(COOL);cool.visible=t<23.8;

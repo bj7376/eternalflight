@@ -153,7 +153,7 @@ export function buildFeathers(F,lod){
   g.boundingSphere=new THREE.Sphere(V(),1.9);g.boundingBox=new THREE.Box3(V(-1.6,-1,-1),V(1.6,1,1));return g}
 
 /* ------------------------------------------------ loading ------------------------------------------------ */
-async function bytes(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+export async function bytes(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
   return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 const image=(url,srgb)=>new THREE.TextureLoader().loadAsync(url).then(t=>{t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t});
 let kit=null;

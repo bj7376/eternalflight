@@ -90,37 +90,6 @@ function figure(){if(GEO)return GEO;
   const g=new THREE.BufferGeometry(),A=(n,a,s,T=Float32Array)=>g.setAttribute(n,new THREE.BufferAttribute(new T(a),s));
   A('position',pos,3);const P=[];for(let i=0;i<bi.length/2;i++)P.push(bi[i*2],bi[i*2+1],bw[i]);A('aBone',P,3);const S=[];for(let i=0;i<sl.length;i++)S.push(sl[i],pt[i*2],pt[i*2+1],ao[i]);A('aPart',S,4);g.computeVertexNormals();g.userData={cp,nc};return GEO=g}
 
-/* The same figure with its facets rounded off: every triangle becomes a small curved patch that follows the shared normals
-   (PN triangles), so outlines and shading are both smooth. */
-let FINE=null;
-function smoothFigure(){if(FINE)return FINE;const f=figure(),P=f.attributes.position.array,B=f.attributes.aBone.array,S=f.attributes.aPart.array,{cp}=f.userData,nt=cp.length,NN=new Float32Array(nt*9),map=new Map(),a=V(),b=V(),c=V(),n=V(),e=V(),g=V();
-  const key=i=>cp[Math.floor(i/3)]+'|'+Math.round(P[i*3]*4e3)+'|'+Math.round(P[i*3+1]*4e3)+'|'+Math.round(P[i*3+2]*4e3);
-  for(let t=0;t<nt;t++){const q=[a,b,c];q.forEach((v,k)=>v.fromArray(P,(t*3+k)*3));n.crossVectors(e.subVectors(b,a),g.subVectors(c,a));if(n.lengthSq()<1e-16)continue;n.normalize();for(let k=0;k<3;k++){e.subVectors(q[(k+1)%3],q[k]).normalize();g.subVectors(q[(k+2)%3],q[k]).normalize();const w=Math.acos(clamp(e.dot(g),-1,1)),id=cp[t]?key(t*3+k):'f'+t,m=map.get(id)||map.set(id,V()).get(id);m.addScaledVector(n,w)}}
-  const L=3,op=[],on=[],ob=[],os=[];const PN=(p,q,np,o)=>o.copy(p).multiplyScalar(2).add(q).addScaledVector(np,-e.subVectors(q,p).dot(np)).multiplyScalar(1/3);
-  for(let t=0;t<nt;t++){const p=[0,1,2].map(k=>V().fromArray(P,(t*3+k)*3)),nr=[0,1,2].map(k=>(map.get(cp[t]?key(t*3+k):'f'+t)||V(0,1,0)).clone().normalize()),bo=[0,1,2].map(k=>[...B.subarray((t*3+k)*3,(t*3+k)*3+3)]),sp=[0,1,2].map(k=>[...S.subarray((t*3+k)*4,(t*3+k)*4+4)]);
-    const emit=(q,m,w,s)=>{op.push(q.x,q.y,q.z);on.push(m.x,m.y,m.z);ob.push(w[0],w[1],w[2]);os.push(s[0],s[1],s[2],s[3])};
-    if(!cp[t]){/* eyes, brows and straps stay flat, moved out to meet the rounder surface */for(let k=0;k<3;k++)emit(p[k].addScaledVector(nr[k],sp[k][0]===7||sp[k][0]===4?.0032:.004),nr[k],bo[k],sp[k]);continue}
-    const[P1,P2,P3]=p,[N1,N2,N3]=nr,b210=PN(P1,P2,N1,V()),b120=PN(P2,P1,N2,V()),b021=PN(P2,P3,N2,V()),b012=PN(P3,P2,N3,V()),b102=PN(P3,P1,N3,V()),b201=PN(P1,P3,N1,V()),E=V().add(b210).add(b120).add(b021).add(b012).add(b102).add(b201).multiplyScalar(1/6),Vv=V().add(P1).add(P2).add(P3).multiplyScalar(1/3),b111=E.clone().multiplyScalar(1.5).addScaledVector(Vv,-.5);
-    const at=(i,j)=>{const u=i/L,v=j/L,w=1-u-v,q=V().addScaledVector(P1,w*w*w).addScaledVector(P2,u*u*u).addScaledVector(P3,v*v*v).addScaledVector(b210,3*w*w*u).addScaledVector(b120,3*w*u*u).addScaledVector(b201,3*w*w*v).addScaledVector(b021,3*u*u*v).addScaledVector(b102,3*w*v*v).addScaledVector(b012,3*u*v*v).addScaledVector(b111,6*w*u*v),m=V().addScaledVector(N1,w).addScaledVector(N2,u).addScaledVector(N3,v).normalize();
-      const W={};[[bo[0],w],[bo[1],u],[bo[2],v]].forEach(([k,z])=>{W[k[0]]=(W[k[0]]||0)+k[2]*z;W[k[1]]=(W[k[1]]||0)+(1-k[2])*z});const t2=Object.entries(W).sort((x,y)=>y[1]-x[1]),x=t2[0],y=t2[1]||[x[0],0];return[q,m,[+x[0],+y[0],x[1]/((x[1]+y[1])||1)],[sp[0][0],sp[0][1],sp[0][2],sp[0][3]*w+sp[1][3]*u+sp[2][3]*v]]};
-    for(let i=0;i<L;i++)for(let j=0;j<L-i;j++){emit(...at(i,j));emit(...at(i+1,j));emit(...at(i,j+1));if(i+j<L-1){emit(...at(i+1,j));emit(...at(i+1,j+1));emit(...at(i,j+1))}}}
-  return FINE={P:new Float32Array(op),N:new Float32Array(on),B:new Float32Array(ob),S:new Float32Array(os)}}
-/* how each surface answers light when people are seen up close: skin, cloth, hair, leather */
-const CLOSE=`{int sl=int(vSlot+.5);vec3 vd=normalize(vViewPosition);float ndv=clamp(dot(normal,vd),0.,1.);
-  #if NUM_DIR_LIGHTS>0
-  float nl=dot(normal,directionalLights[0].direction);float wrap=max(0.,(nl+.45)/1.45)-max(0.,nl);
-  if(sl==0)reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*wrap*vec3(.62,.20,.11);
-  if(sl==4){vec3 t=normalize(vec3(viewMatrix*vec4(0.,1.,0.,0.))+normal*(efNz(vRest*vec3(260.,12.,260.))-.5)*.5);vec3 h=normalize(directionalLights[0].direction+vd);float s=sqrt(max(0.,1.-pow(dot(t,h),2.)));reflectedLight.directSpecular+=directionalLights[0].color*(pow(s,60.)*.10+pow(s,14.)*.05)*(diffuseColor.rgb+.06)*step(0.,nl);}
-  #endif
-  if(sl==1||sl==2||sl==5||sl==6)reflectedLight.indirectDiffuse+=diffuseColor.rgb*pow(1.-ndv,3.)*.55*(irradiance+vec3(.02));
-  if(sl==0)reflectedLight.indirectDiffuse+=vec3(.30,.10,.06)*diffuseColor.rgb*pow(1.-ndv,2.2)*(irradiance+.1);}`;
-const SURF=`{int sl=int(vSlot+.5);float hgt=0.,k=0.;
-  if(sl==0){diffuseColor.rgb*=.93+.14*efNz(vRest*60.);hgt=efNz(vRest*900.)*.35+efNz(vRest*260.)*.4;k=.00022;}
-  else if(sl==1||sl==2||sl==5){float w=efNz(vRest*vec3(26.,15.,26.))*.7+efNz(vRest*vec3(9.,22.,9.)+3.)*.6;hgt=w;k=.0075;float wv=sin(vRest.x*1500.)*sin(vRest.y*1500.);diffuseColor.rgb*=.94+.10*w+wv*.03;}
-  else if(sl==4){float w=efNz(vRest*vec3(230.,9.,230.))*.6+efNz(vRest*vec3(90.,6.,90.))*.6;diffuseColor.rgb*=.55+.85*w;hgt=w;k=.0016;}
-  if(k>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hgt)*r1+dFdy(hgt)*r2)*k;normal=normalize(abs(dt)*normal-gr);}}`;
-const NZ='float efHz(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float efNz(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(efHz(i),efHz(i+vec3(1,0,0)),f.x),mix(efHz(i+vec3(0,1,0)),efHz(i+vec3(1,1,0)),f.x),f.y),mix(mix(efHz(i+vec3(0,0,1)),efHz(i+vec3(1,0,1)),f.x),mix(efHz(i+vec3(0,1,1)),efHz(i+vec3(1,1,1)),f.x),f.y),f.z);}';
-
 /* ------------------------------------------------ a crowd ------------------------------------------------ */
 const HEAD=`attribute vec4 aBone;attribute vec2 aPart;uniform highp sampler2D uBones;uniform sampler2D uLook;varying vec3 vCol;
  mat4 efB(float b,int r){int x=int(b+.5)*3;vec4 a=texelFetch(uBones,ivec2(x,r),0),c=texelFetch(uBones,ivec2(x+1,r),0),d=texelFetch(uBones,ivec2(x+2,r),0);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}`;
@@ -130,19 +99,18 @@ const BODY=`int efr=int(aBone.w+.5);float ew=aBone.z/255.;
 const LOOK={skin:0xd9a67c,topC:0x5b7f95,legC:0x3a4150,shoe:0x2a2a2d,hairC:0x2b211c,extra:0xb0483c,trim:0xe9e4da,top:0,legs:0,hair:0,hat:0,carry:0};
 export class Crowd{
   /** looks: one entry per person. top: 0 shirt 1 jacket 2 coat; legs: 0 trousers 1 skirt 2 shorts; hair 0-5; hat 0-3; carry 0-3; colours as hex */
-  constructor(looks,o={}){const sm=!!o.smooth,n=this.n=looks.length,f=figure(),Z=sm?smoothFigure():null,FP=sm?Z.P:f.attributes.position.array,FB=sm?Z.B:f.attributes.aBone.array,FS=sm?Z.S:f.attributes.aPart.array,nt=FP.length/9,pick=[];
+  constructor(looks,o={}){const n=this.n=looks.length,none=new Float32Array(0),f=o.bare?null:figure(),FP=!f?none:f.attributes.position.array,FB=!f?none:f.attributes.aBone.array,FS=!f?none:f.attributes.aPart.array,nt=FP.length/9,pick=[];
     looks=looks.map(l=>({...LOOK,...l}));
     looks.forEach((d,i)=>{const w=[0,d.top,d.legs,d.hair,d.hat,d.carry];for(let t=0;t<nt;t++){const g=FS[t*12+1],id=FS[t*12+2];if(g<.5||(Math.abs(w[g]-id)<.5&&!(g===3&&d.hat&&d.hair===5)))pick.push(i,t)}});
-    const m=pick.length/2*3,pos=new Float32Array(m*3),bn=new Uint8Array(m*4),pt=new Uint8Array(m*2),nm=sm?new Float32Array(m*3):null;let k=0;
-    for(let q=0;q<pick.length;q+=2)for(let c=0;c<3;c++){const i=pick[q],v=pick[q+1]*3+c;pos.set(FP.subarray(v*3,v*3+3),k*3);if(sm)nm.set(Z.N.subarray(v*3,v*3+3),k*3);bn[k*4]=FB[v*3];bn[k*4+1]=FB[v*3+1];bn[k*4+2]=clamp(FB[v*3+2])*255;bn[k*4+3]=i;pt[k*2]=FS[v*4];pt[k*2+1]=clamp(FS[v*4+3])*255;k++}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aBone',new THREE.BufferAttribute(bn,4));g.setAttribute('aPart',new THREE.BufferAttribute(pt,2));if(sm)g.setAttribute('normal',new THREE.BufferAttribute(nm,3));g.boundingSphere=new THREE.Sphere(V(),1e6);
+    const m=pick.length/2*3,pos=new Float32Array(m*3),bn=new Uint8Array(m*4),pt=new Uint8Array(m*2);let k=0;
+    for(let q=0;q<pick.length;q+=2)for(let c=0;c<3;c++){const i=pick[q],v=pick[q+1]*3+c;pos.set(FP.subarray(v*3,v*3+3),k*3);bn[k*4]=FB[v*3];bn[k*4+1]=FB[v*3+1];bn[k*4+2]=clamp(FB[v*3+2])*255;bn[k*4+3]=i;pt[k*2]=FS[v*4];pt[k*2+1]=clamp(FS[v*4+3])*255;k++}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aBone',new THREE.BufferAttribute(bn,4));g.setAttribute('aPart',new THREE.BufferAttribute(pt,2));g.boundingSphere=new THREE.Sphere(V(),1e6);
     this.bones=new Float32Array(N*3*4*n);this.look=new Uint8Array(8*4*n);
     this.bt=new THREE.DataTexture(this.bones,N*3,n,THREE.RGBAFormat,THREE.FloatType);this.lt=new THREE.DataTexture(this.look,8,n,THREE.RGBAFormat,THREE.UnsignedByteType);this.bt.needsUpdate=this.lt.needsUpdate=true;
     const U={uBones:{value:this.bt},uLook:{value:this.lt}};
-    const patch=(m,col)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','#include <begin_vertex>\n'+BODY);if(col)s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCol;').replace('#include <color_fragment>','diffuseColor.rgb*=vCol;');if(sm&&col){s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','int efs=int(aBone.w+.5);float ews=aBone.z/255.;vec3 objectNormal=normalize(mat3(efB(aBone.x,efs))*normal*ews+mat3(efB(aBone.y,efs))*normal*(1.-ews));vSlot=aPart.x;vRest=position;').replace('varying vec3 vCol;','varying vec3 vCol;varying float vSlot;varying vec3 vRest;');
-        s.fragmentShader=s.fragmentShader.replace('varying vec3 vCol;','varying vec3 vCol;varying float vSlot;varying vec3 vRest;'+NZ).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+SURF).replace('#include <roughnessmap_fragment>','int efq=int(vSlot+.5);float roughnessFactor=efq==0?.52:efq==4?.46:efq==3?.40:efq==7?.08:.88;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+CLOSE)}
-      o.patch&&col&&o.patch(s)};m.customProgramCacheKey=()=>'people'+(col?1:0)+(sm?'S':'')+(o.key||'');return m};
-    this.mat=patch(new THREE.MeshStandardMaterial({flatShading:!sm,roughness:.82,envMapIntensity:o.env??1}),true);
+    const patch=(m,col)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','#include <begin_vertex>\n'+BODY);if(col)s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCol;').replace('#include <color_fragment>','diffuseColor.rgb*=vCol;');
+      o.patch&&col&&o.patch(s)};m.customProgramCacheKey=()=>'people'+(col?1:0)+(o.key||'');return m};
+    this.mat=patch(new THREE.MeshStandardMaterial({flatShading:true,roughness:.82,envMapIntensity:o.env??1}),true);
     this.mesh=new THREE.Mesh(g,this.mat);this.mesh.frustumCulled=false;this.mesh.castShadow=this.mesh.receiveShadow=true;this.mesh.customDepthMaterial=patch(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),false);
     const c=new THREE.Color();looks.forEach((d,i)=>[d.skin,d.topC,d.legC,d.shoe,d.hairC,d.extra,d.trim,0x17120f].forEach((h,j)=>{c.set(h);const q=(i*8+j)*4;this.look[q]=Math.sqrt(c.r)*255;this.look[q+1]=Math.sqrt(c.g)*255;this.look[q+2]=Math.sqrt(c.b)*255;this.look[q+3]=255}))}
   bone(i,b,p,q,s=1){const o=(i*N+b)*12,B=this.bones,x=q.x,y=q.y,z=q.z,w=q.w,pv=PIV[b],m00=(1-2*(y*y+z*z))*s,m01=2*(x*y-z*w)*s,m02=2*(x*z+y*w)*s,m10=2*(x*y+z*w)*s,m11=(1-2*(x*x+z*z))*s,m12=2*(y*z-x*w)*s,m20=2*(x*z-y*w)*s,m21=2*(y*z+x*w)*s,m22=(1-2*(x*x+y*y))*s;
