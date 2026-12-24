@@ -742,7 +742,6 @@ if(secs.includes(startHash))showView('details','#'+startHash);
 (()=>{
 const fig=document.querySelector('.why'),cv=document.getElementById('whyc'),g=cv.getContext('2d'),
   items=[...document.querySelectorAll('.pitch .reasons li')],
-  still=matchMedia('(prefers-reduced-motion: reduce)').matches,
   N=2568,PACKS=214,COLS=18;
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const P=Array.from({length:N},(_,i)=>({a:rnd(),b:rnd(),c:rnd(),k:.05+rnd()*.09,x:0,y:0,z:0,r:196,gg:64,bl:58,al:0}));
@@ -763,7 +762,7 @@ P.forEach((p,i)=>{
   p.mine=i%9===0;
   if(p.mine){const s=rnd()<.5?-1:1;p.m=rnd()<.55?{x:s*(.02+rnd()*.13),y:.07,z:-.1+rnd()*.24}:{x:s*(.12+rnd()*.4),y:.03,z:.1+rnd()*.12-rnd()*.04}}
 });
-let step=-1,u=null,last=0,on=false,raf=0,W=0,H=0,dpr=1;
+let clock=0,step=-1,u=null,last=0,on=false,raf=0,W=0,H=0,dpr=1;
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),
   span=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a))),
   mix=(a,b,w)=>w<=0?a:w>=1?b:{x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,z:a.z+(b.z-a.z)*w,r:a.r+(b.r-a.r)*w,g:a.g+(b.g-a.g)*w,b:a.b+(b.b-a.b)*w,al:a.al+(b.al-a.al)*w,s:a.s+(b.s-a.s)*w},
@@ -778,16 +777,18 @@ function grain(p,i,turn,scanX){
 /* n portions: round cells while there are few, square packs once there are many */
 function portions(p,i,n){
   const c=packPos(n,i%n),k=Math.floor(i/n),few=n<64,rr=Math.sqrt(p.b)*.56,
-    ox=few?Math.cos(p.a*6.283)*rr:(k%4)/3-.5,oy=few?Math.sin(p.a*6.283)*rr:(Math.floor(k/4)%3)/2-.5;
-  return{x:c.x+ox*c.s,y:c.y+oy*c.s,z:0,r:208,g:60,b:54,al:1,s:n>64?2.2:2,ox:ox*c.s,oy:oy*c.s,cx:c.x,cy:c.y}}
+    spin=p.a*6.283+clock*(i%n%2?.9:-.9),beat=1+Math.sin(clock*2.6+(i%n)*1.7)*.09,
+    ox=few?Math.cos(spin)*rr*beat:(k%4)/3-.5,oy=few?Math.sin(spin)*rr*beat:(Math.floor(k/4)%3)/2-.5,
+    wave=few?0:Math.sin(clock*2.4-(c.x+c.y)*3.2);
+  return{x:c.x+ox*c.s,y:c.y+oy*c.s+wave*.022,z:0,r:208,g:60,b:54,al:few?1:.82+.18*wave,s:n>64?2.2+wave*.5:2,ox:ox*c.s,oy:oy*c.s,cx:c.x,cy:c.y}}
 /* the grid once meals start going out; meal 87 comes forward */
 function meals(p,i,served,sel){
   const q=portions(p,i,PACKS),j=i%PACKS;
-  if(j<served){q.r=150;q.g=149;q.b=142;q.al=.55}
+  if(j<served){q.r=150;q.g=149;q.b=142;q.al*=.6}
   else if(j===86&&sel>0){q.x=q.cx+q.ox*(1+1.6*sel);q.y=q.cy+q.oy*(1+1.6*sel);q.z=.12*sel;q.g=60+176*sel;q.b=54+174*sel;q.r=208+47*sel;q.s=2.2-.3*sel}
   return q}
 function bird(p,t,v){
-  const src=p.mine?p.m:p.v,ax=Math.abs(src.x),ph=still?.6:t*1.4+v*5,
+  const src=p.mine?p.m:p.v,ax=Math.abs(src.x),ph=t*1.8+v*5,
     lift=Math.sin(ph)*.2*Math.pow(ax/1.37,1.6)+Math.max(0,ax-.85)*.2;
   if(!p.mine)return{x:src.x,y:src.y+lift,z:src.z,r:208,g:205,b:196,al:Math.min(1,.82*p.v.sh),s:1.5};
   const go=ease(span(v,2.6+p.c*.25,2.9+p.c*.25)),bx=(p.a-.5)*.12,bz=-.1+(p.b-.5)*.14,pulse=.5+.5*Math.sin(t*3-ax*9);
@@ -797,7 +798,7 @@ function target(p,i,t,v){
   const fly=ease(span(v,2.3+p.c*.3,2.6+p.c*.3));
   if(fly>0)return mix(meals(p,i,86,1),bird(p,t,v),fly);
   const d=span(v,.3,1)*8;
-  if(d<8){const k=Math.floor(d),w=ease(d-k),shape=n=>n?portions(p,i,n===8?PACKS:2**n):grain(p,i,t*.3+v*2.4,-1.2+2.4*span(v,-.42,0));
+  if(d<8){const k=Math.floor(d),w=ease(d-k),shape=n=>n?portions(p,i,n===8?PACKS:2**n):grain(p,i,t*.8+v*2.4,-1.2+2.4*span(v,-.42,0));
     return mix(shape(k),shape(k+1),w)}
   return meals(p,i,86*span(v,1.35,1.85),ease(span(v,1.75,2)))}
 function size(){dpr=Math.min(2,devicePixelRatio||1);const r=fig.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr}
@@ -808,13 +809,13 @@ function scrolled(){
   let k=0;while(k<2&&line>c[k+1])k++;
   return Math.min(3.4,Math.max(-.5,k+(line-c[k])/(c[k+1]-c[k])))}
 function draw(now){
-  const t=still?0:now/1000,want=scrolled(),fr=Math.min(12,Math.max(0,(now-last)/16.7));last=now;
+  const t=now/1000,want=scrolled(),fr=Math.min(12,Math.max(0,(now-last)/16.7));last=now;clock=t;
   const n=want<.5?0:want<1.5?1:want<2.5?2:3;
   if(n!==step){step=n;fig.dataset.s=n;items.forEach((li,i)=>li.classList.toggle('on',i===n))}
-  if(still)u=[.05,1.1,2.05,3.2][n];else u=u===null?want:u+(want-u)*(1-Math.pow(.82,fr));
+  u=u===null?want:u+(want-u)*(1-Math.pow(.82,fr));
   checks.forEach((li,k)=>li.classList.toggle('in',u>[-.28,-.15,-.02][k]));
   const air=ease(span(u,2.3,2.9)),flat=ease(span(u,.3,.9)),
-    yaw=-.28*(1-flat)+(still?0:Math.sin(t*.35)*.42)*air,pitch=.22*(1-flat)+.98*air,
+    yaw=-.28*(1-flat)+Math.sin(t*.35)*.42*air,pitch=.22*(1-flat)+.98*air,
     cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),
     narrow=H<400,sc=Math.min(W/3.15,H/(narrow?2.3:2.05)),ox=W/2,oy=H*(narrow?.4:.43);
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
@@ -826,13 +827,13 @@ function draw(now){
   const al=ease(span(u,1.75,2))*(1-span(u,2.25,2.4));
   if(al>0){const c=packPos(PACKS,86),[X,Y]=proj(c.x,c.y,.12),h=c.s*sc*1.7;
     g.fillStyle=`rgba(226,74,66,${al})`;g.fillRect(X-h*.72,Y-h*.72,h*1.44,h*1.44);g.strokeStyle=`rgba(240,240,236,${.9*al})`;g.lineWidth=1;g.strokeRect(X-h,Y-h,h*2,h*2);
-    g.beginPath();g.moveTo(X,Y+h);g.lineTo(X,H-(narrow?128:146));g.stroke()}
+    g.beginPath();g.moveTo(X,Y+h);g.lineTo(X,H-(narrow?128:146));g.stroke();
+    const ring=(t*.8)%1,q=h*(1+ring*1.6);g.strokeStyle=`rgba(226,74,66,${al*(1-ring)})`;g.strokeRect(X-q,Y-q,q*2,q*2)}
 }
-const loop=now=>{draw(now);if(on&&!still)raf=requestAnimationFrame(loop)};
+const loop=now=>{draw(now);if(on)raf=requestAnimationFrame(loop)};
 new IntersectionObserver(es=>{const v=es[es.length-1].isIntersecting;if(v===on)return;on=v;cancelAnimationFrame(raf);
   if(on){size();u=null;step=-1;last=performance.now();raf=requestAnimationFrame(loop)}},{rootMargin:'80px'}).observe(document.querySelector('.pitch'));
-addEventListener('scroll',()=>{if(on&&still)draw(performance.now())},{passive:true});
-addEventListener('resize',()=>{if(on){size();if(still)draw(performance.now())}});
+addEventListener('resize',()=>{if(on)size()});
 items[0].classList.add('on');
 })();
 </script>
