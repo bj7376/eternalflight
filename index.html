@@ -289,10 +289,6 @@ details p{color:var(--mute);margin-top:10px;font-size:13px}
 .nores{display:none;color:var(--mute);padding:20px 0}
 footer{border-top:1px solid var(--line);padding:34px 0 56px;font-size:11.5px;color:var(--dim)}
 footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
-.lang{display:flex;border:1px solid var(--hard)}
-.lang button{background:none;border:0;padding:6px 9px;font-size:11px;color:var(--mute);cursor:pointer}
-.lang button.on{background:var(--ink);color:var(--bg)}
-#gt,.skiptranslate,iframe.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
 body{top:0!important}
 font[style]{background:none!important;box-shadow:none!important}
 /* ---------- toast ---------- */
@@ -300,39 +296,96 @@ font[style]{background:none!important;box-shadow:none!important}
 .toast.on{transform:none;opacity:1}
 .toast small{display:block;color:var(--dim);font-size:11px}
 body.landing .toast{display:none}
-/* ---------- modal ---------- */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;opacity:0;pointer-events:none;transition:opacity .3s}
-.modal.on{opacity:1;pointer-events:auto}
-.dlg{background:#050505;border:1px solid var(--hard);width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:32px;transform:translateY(14px);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.modal.on .dlg{transform:none}
-.dlg header{display:flex;justify-content:space-between;align-items:center}
-.x{background:none;border:0;font-size:22px;cursor:pointer;transition:transform .3s}.x:hover{transform:rotate(90deg)}
-.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:18px 0 26px}.pg i{height:1px;background:var(--line);position:relative}.pg i::after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s}.pg i.on::after{transform:none}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.f .full{grid-column:1/-1}
-label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
-.opts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--hard)}
-.opt{padding:12px;cursor:pointer;font-size:12px;text-align:center;margin:0;color:var(--mute);transition:background .2s,color .2s}
-.opt:hover{color:var(--ink)}
-.opt+.opt{border-left:1px solid var(--hard)}
-.opt input{position:absolute;opacity:0;width:1px;height:1px}
-.opt:has(input:checked){background:var(--ink);color:var(--bg)}
-.opt:has(input:focus-visible){outline:1px solid var(--ink);outline-offset:2px}
-.opt img{aspect-ratio:1;margin-bottom:8px}
-.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink);margin:0;cursor:pointer}
-.chk input{width:15px;height:15px;margin-top:4px;flex:none;accent-color:#f0f0ec}
-.warn{font-size:12px;max-height:0;overflow:hidden;transition:max-height .4s,margin .4s}
-.warn.on{max-height:60px;margin-top:10px}
-.foot{display:flex;justify-content:space-between;margin-top:28px}
-.id{font-size:26px;margin:18px 0;padding:16px 0;border-top:1px solid var(--hard);border-bottom:1px solid var(--hard);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
-@media(max-width:560px){.f,.opts{grid-template-columns:1fr}.opt+.opt{border-left:0;border-top:1px solid var(--hard)}.dlg{padding:20px}}
+/* ---------- booking ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.on{opacity:1;visibility:visible}
+.bk{position:relative;background:#050505;border:1px solid var(--hard);width:100%;max-width:980px;height:min(660px,94vh);display:flex;flex-direction:column;overflow:hidden}
+.bk-top{display:flex;align-items:center;gap:24px;padding:0 22px;height:54px;flex:none;border-bottom:1px solid var(--line);font-size:12px}
+.bk-top ol{list-style:none;display:flex;gap:18px;margin:0 auto 0 8px;color:var(--dim)}
+.bk-top li{padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.bk-top li.on{color:var(--ink);border-color:var(--ink)}
+.bk-top li.done{color:var(--mute)}
+.x{background:none;border:0;font-size:22px;cursor:pointer;transition:transform .3s;margin-left:auto}.x:hover{transform:rotate(90deg)}
+.bk-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}
+.bk-main{overflow:auto;padding:36px 40px;display:flex;flex-direction:column}
+.bk-main>div{margin:auto 0;width:100%}
+.bk-main h2{font-size:clamp(22px,2.4vw,32px);margin-bottom:14px}
+.bk-main p{color:var(--mute);font-size:13px}
+.bk-count{font-size:11px;color:var(--dim);display:block;margin-bottom:18px}
+.bk-yn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+.bk-yn button,.bk-st button,.bk-chip{background:none;border:1px solid var(--line);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.bk-yn button{padding:30px 0;font-size:20px}
+@media(hover:hover){.bk-yn button:hover,.bk-st button:hover,.bk-chip:hover{border-color:var(--ink)}}
+.bk-yn button:focus-visible,.bk-st button:focus-visible,.bk-chip:focus-visible{border-color:var(--ink)}
+.bk-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.bk-st button{text-align:left;padding:14px 16px;display:block}
+.bk-st b{display:block;font-weight:400;font-size:16px}
+.bk-st span{display:block;font-size:11px;color:var(--mute);line-height:1.6}
+.bk-say{list-style:none;margin:20px 0 0}
+.bk-say li{display:flex;gap:14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:13px 0;animation:fade .5s}
+.bk-say li span{font-size:14px}
+.bk-say li.ok span{color:var(--mute)}
+.bk-say button{flex:none}
+.bk-say i{width:10px;height:10px;border-radius:50%;background:#e0453c;flex:none;margin-right:4px}
+.bk-hold{display:flex;align-items:center;gap:20px;border-top:1px solid var(--hard);padding-top:22px;animation:fade .5s}
+.bk-thumb{--p:0;width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:radial-gradient(circle,#050505 0 40px,transparent 41px),conic-gradient(#e0453c calc(var(--p)*1turn),rgba(240,240,236,.2) 0);display:flex;align-items:center;justify-content:center}
+.bk-thumb canvas{width:64px;height:64px;opacity:calc(.3 + var(--p)*.7)}
+.bk-label{display:block;font-size:11.5px;color:var(--mute);margin:20px 0 8px}
+.bk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bk-chip{padding:9px 13px;font-size:12px;color:var(--mute)}
+.bk-chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bk-days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bk-days>div{display:flex;flex-direction:column;gap:6px}
+.bk-days b{font-weight:400;font-size:12px}
+.bk-main input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:8px 0;border-radius:0}
+.bk-main input:focus{outline:0;border-color:var(--ink)}
+.bk-go{margin-top:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.bk-wait{list-style:none;font-size:14px}
+.bk-wait li{padding:10px 0;color:var(--dim);transition:color .3s}
+.bk-wait li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid currentColor;margin-right:14px}
+.bk-wait li.ok{color:var(--ink)}
+.bk-wait li.ok::before{background:#e0453c;border-color:#e0453c}
+.bk-card{width:100%;height:auto;display:block;border:1px solid var(--line);animation:fade .8s}
+.bk-file{border-left:1px solid var(--line);padding:22px;overflow:auto;background:#0a0a0a;position:relative;font-size:12px}
+.bk-file h3{font-size:13px;margin-bottom:12px}
+.bk-file dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px}
+.bk-file dt,.bk-file dd{padding:6px 0;border-bottom:1px solid var(--line)}
+.bk-file dt{color:var(--mute)}
+.bk-file dd{text-align:right;min-height:32px}
+.bk-file dd.new{animation:ink .9s}
+.bk-file dd.bad{color:#e0453c}
+@keyframes ink{from{color:#e0453c;transform:translateX(8px);opacity:0}}
+.bk-sig{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--mute)}
+.bk-sig canvas{width:48px;height:48px}
+.bk-stamp{position:absolute;right:28px;bottom:96px;border:2px solid #e0453c;color:#e0453c;padding:6px 14px;font-size:18px;letter-spacing:.06em;transform:rotate(-9deg) scale(1.6);opacity:0;pointer-events:none}
+.bk-stamp.on{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{to{transform:rotate(-9deg) scale(1);opacity:1}}
+.bk-file p{margin-top:18px;font-size:11px;color:var(--dim)}
+.bk-push{position:absolute;top:62px;right:14px;width:min(300px,calc(100% - 28px));background:#1b1b1b;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12px;transform:translateY(-12px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:3}
+.bk-push.on{opacity:1;transform:none}
+.bk-push b{display:flex;justify-content:space-between;font-weight:500;margin-bottom:3px}
+.bk-push b span{color:var(--mute);font-weight:300}
+.id{font-size:26px;margin:18px 0}
+@media(max-width:760px){
+  .modal{padding:0}
+  .bk{height:100%;height:100dvh;border:0}
+  .bk-body{grid-template-columns:minmax(0,1fr)}
+  .bk-file{display:none}
+  .bk-main{padding:24px 20px}
+  .bk-top{gap:12px;padding:0 14px}
+  .bk-top #bk-no{display:none}
+  .bk-top ol{margin-left:0;gap:12px}
+  .bk-st{grid-template-columns:1fr}
+  .bk-days{gap:6px}
+}
+
 @media(max-width:860px){
 }
 @media(max-width:700px){
   body{font-size:13.5px}
   .bar .wrap{height:52px;gap:10px}
   .bar .btn{padding:7px 10px;font-size:11px}
-  .lang button{padding:5px 7px}
   .links{position:fixed;left:0;right:0;top:52px;background:rgba(0,0,0,.94);border-bottom:1px solid var(--line);padding:0 12px;gap:0;flex:none}
   .links a{padding:11px 9px;font-size:11.5px}
   body.landing .links{display:none}
@@ -403,7 +456,6 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
     <i class="ink" id="ink"></i>
   </nav>
   <button class="textlink toDetails" data-details>See the details</button>
-  <div class="lang notranslate" role="group" aria-label="Language"><button data-lang="en" class="on">EN</button><button data-lang="ko">KR</button></div>
   <button class="btn" data-open><span>Book a visit</span></button>
   <i class="progress" id="progress"></i>
 </div></div>
@@ -590,44 +642,23 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 <div class="toast" id="toast" role="status"></div>
 
 <!-- =================== MODAL =================== -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="dlg">
-  <header><span class="label" id="mstep">Step 1 of 3</span><button class="x" data-close aria-label="Close">×</button></header>
-  <h2 id="mt" style="margin:8px 0 0">Book a sampling visit</h2>
-  <div class="pg"><i class="on"></i><i></i><i></i></div>
-  <form id="reqf" autocomplete="on" onsubmit="return false">
-    <div class="pane">
-      <div class="f">
-        <div><label for="fn">First name</label><input id="fn" name="given-name" autocomplete="given-name" required></div>
-        <div><label for="ln">Last name</label><input id="ln" name="family-name" autocomplete="family-name" required></div>
-        <div class="full"><label for="em">Email</label><input id="em" type="email" name="email" autocomplete="email" required></div>
-        <div class="full"><label for="ci">City for your clinic visit</label><input id="ci" name="address-level2" autocomplete="address-level2" required></div>
-        <div class="full"><label for="co">Country</label><input id="co" name="country-name" autocomplete="country-name" required></div>
-      </div>
-    </div>
-    <div class="pane" hidden>
-      <label>Your tattoo voucher</label>
-      <div class="opts four"><label class="opt"><input type="radio" name="mark" checked>Keep the dot</label><label class="opt"><input type="radio" name="mark">Feather</label><label class="opt"><input type="radio" name="mark">Wings</label><label class="opt"><input type="radio" name="mark">Donor number</label></div>
-      <div class="f" style="margin-top:22px">
-        <div class="full"><label for="stn">Feeding station</label><select id="stn"></select></div>
-      </div>
-    </div>
-    <div class="pane" hidden>
-      <p class="mute small" style="margin-bottom:8px">In the last 14 days, have you…</p>
-      <label class="chk"><input type="checkbox" class="risk">taken an anti-inflammatory painkiller such as diclofenac, ibuprofen or naproxen?</label>
-      <label class="chk"><input type="checkbox" class="risk">finished a course of antibiotics?</label>
-      <label class="chk"><input type="checkbox" class="risk">handled lead ammunition or other lead products?</label>
-      <p class="warn" id="warn">We'll hold your visit for now and book it once it's safe for the birds.</p>
-      <label class="chk" style="margin-top:16px;border-top:1px solid var(--hard)"><input type="checkbox" id="consent">I understand my tissue will be grown and fed to wild vultures, and that it can't be returned.</label>
-    </div>
-    <div class="pane" hidden>
-      <span class="label">Request received</span>
-      <h2 style="margin-top:10px">Your visit is requested.</h2>
-      <div class="id"><span id="newid">EF-2034-00000</span><button type="button" class="copy" id="copyid">Copy</button></div>
-      <p class="mute small" id="donemsg">Keep this number. It's how you follow your tissue.</p>
-      <p class="small" style="margin-top:26px;color:var(--dim)">Nothing was sent or stored. Eternal Flight is a speculative artwork.</p>
-    </div>
-    <div class="foot" id="mfoot"><button type="button" class="btn ghost" id="back" style="visibility:hidden"><span>Back</span></button><button type="button" class="btn" id="next"><span id="nextl">Continue</span></button></div>
-  </form>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Book a sampling visit"><div class="bk">
+  <header class="bk-top"><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Screening</li><li>Station</li><li>Consent</li><li>Visit</li></ol><button class="x" data-close aria-label="Close">×</button></header>
+  <div class="bk-body">
+    <div class="bk-main" id="bk-main" aria-live="polite"></div>
+    <aside class="bk-file" aria-label="Your donor file">
+      <h3>Your donor file</h3>
+      <dl>
+        <dt>Donor</dt><dd id="f-no"></dd>
+        <dt>Painkillers</dt><dd id="f-q0"></dd><dt>Antibiotics</dt><dd id="f-q1"></dd><dt>Lead</dt><dd id="f-q2"></dd><dt>Age</dt><dd id="f-q3"></dd>
+        <dt>Station</dt><dd id="f-st"></dd><dt>Consent</dt><dd id="f-co"></dd><dt>Visit</dt><dd id="f-vi"></dd>
+      </dl>
+      <div class="bk-sig"><span>Signed with your thumb</span><canvas id="f-sig" width="96" height="96" aria-hidden="true"></canvas></div>
+      <div class="bk-stamp" id="f-stamp">Accepted</div>
+      <p>Nothing you tap here is sent or stored. Eternal Flight is a speculative artwork.</p>
+    </aside>
+  </div>
+  <div class="bk-push" id="bk-push" role="status"></div>
 </div></div>
 
 <script>
@@ -684,7 +715,6 @@ showStage(0);requestAnimationFrame(tick);
 
 /* ---------- stations ---------- */
 $('#slist').innerHTML=STATIONS.map((s,i)=>`<li><button data-i="${i}"><span>${s.n}, ${s.c}</span><small>${s.sp}</small></button></li>`).join('');
-$('#stn').innerHTML=STATIONS.map(s=>`<option>${s.n}, ${s.c} (${s.sp})</option>`).join('');
 const sb=$$('#slist button');
 window.showStationInfo=showStationInfo;function showStationInfo(i){if(window.globeFocus)window.globeFocus(i);sb.forEach((b,k)=>b.classList.toggle('on',k===i));const s=STATIONS[i],max=1410;
   $('#sdetail').innerHTML=`<div class="fade"><span class="label">${s.c}</span><h2 style="margin-top:10px">${s.n}</h2><p class="mute">${s.note}</p><p class="small" style="margin-top:10px">${s.route||''}</p>
@@ -692,35 +722,131 @@ window.showStationInfo=showStationInfo;function showStationInfo(i){if(window.glo
   <div style="margin-top:24px;display:flex;justify-content:space-between" class="small"><span class="mute">Donors giving to this station</span><span>${s.donors.toLocaleString('en-US')}</span></div><div class="meter"><i id="sm"></i></div>
   <p style="margin-top:24px"><button class="textlink" data-pick="${i}">Choose this station when I book a visit</button></p></div>`;
   requestAnimationFrame(()=>setTimeout(()=>$('#sm').style.width=s.donors/max*100+'%',30));
-  $('[data-pick]').onclick=()=>{openModal();$('#stn').selectedIndex=i}}
+  $('[data-pick]').onclick=()=>openModal({station:i})}
 sb.forEach(b=>b.onclick=()=>showStationInfo(+b.dataset.i));showStationInfo(3);
 
-/* ---------- modal ---------- */
-const modal=$('#modal'),form=$('#reqf'),panes=$$('.pane'),pgs=$$('.pg i');let step=0,lastFocus;
-function show(i){step=i;panes.forEach((p,k)=>p.hidden=k!==i);pgs.forEach((b,k)=>b.classList.toggle('on',k<=Math.min(i,2)));
-  $('#mstep').textContent=i<3?`Step ${i+1} of 3`:'Done';$('#back').style.visibility=i>0&&i<3?'visible':'hidden';$('#mfoot').style.display=i===3?'none':'flex';$('#nextl').textContent=i===2?'Book my visit':'Continue'}
-window.openModal=openModal;function openModal(){lastFocus=document.activeElement;form.reset();$('#warn').classList.remove('on');show(0);modal.classList.add('on');setTimeout(()=>$('#fn').focus(),250)}
-function closeModal(){modal.classList.remove('on');if(lastFocus)lastFocus.focus()}
-$$('[data-open]').forEach(b=>b.addEventListener('click',openModal));
-$$('[data-close]').forEach(b=>b.onclick=closeModal);modal.onclick=e=>{if(e.target===modal)closeModal()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))closeModal()});
-$('#back').onclick=()=>show(step-1);
-$$('.risk').forEach(c=>c.onchange=()=>$('#warn').classList.toggle('on',$$('.risk').some(x=>x.checked)));
-$('#next').onclick=()=>{
-  for(const r of panes[step].querySelectorAll('input[required]'))if(!r.reportValidity())return;
-  if(step===2){const c=$('#consent');if(!c.checked){c.setCustomValidity('Please tick this box to continue');c.reportValidity();c.onchange=()=>c.setCustomValidity('');return}
-    const held=$$('.risk').some(x=>x.checked),st=$('#stn').value.split(' (')[0];
-    $('#newid').textContent='EF-2034-0'+(4800+Math.floor(Math.random()*900));
-    $('#donemsg').textContent=held?`We'll book your visit once it is safe for the birds. Your tissue will go to ${st}. Keep this number.`:`Your tissue will go to ${st}. Keep this number.`;
-    form.reset();}
-  show(step+1)};
-$('#copyid').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#newid').textContent).catch(()=>{});$('#copyid').textContent='Copied';setTimeout(()=>$('#copyid').textContent='Copy',1600)};
+/* ---------- booking: four taps of screening, a station, consent, a thumb, a time ---------- */
+const modal=$('#modal'),main=$('#bk-main'),MARKS=['Keep the dot','Feather','Wings','Donor number'];
+let B=null,lastFocus,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const Q=[
+  {k:'Painkillers',q:'Have you taken an anti-inflammatory painkiller in the last 14 days?',why:'Some of them, diclofenac and ketoprofen among them, can kill a vulture that eats them.',wait:14,hold:'Please don’t donate yet.',note:'A vulture that eats meat carrying these drugs can die of kidney failure within days. We need 14 clear days.'},
+  {k:'Antibiotics',q:'Have you taken antibiotics in the last 30 days?',why:'Nothing left over from your medicine should reach a bird.',wait:30,hold:'We’ll wait 30 days.',note:'That gives your body time to clear the drug before we take anything from it.'},
+  {k:'Lead',q:'Do you shoot with lead ammunition, or work with lead?',why:'Vultures are badly harmed by even small amounts of lead.',wait:7,hold:'A blood test comes first.',note:'We’ll add a lead test to your visit and hold your sample until the result is in.'},
+  {k:'Age',q:'Are you 18 or older?',why:'Only adults can consent to donating.',yes:true}];
+function file(id,text,bad){const d=$('#'+id);d.textContent=text;d.classList.toggle('bad',!!bad);d.classList.remove('new');void d.offsetWidth;d.classList.add('new')}
+function screen(step,html){timers.forEach(clearTimeout);timers=[];main.innerHTML=`<div class="fade">${html}</div>`;main.scrollTop=0;
+  $$('#bk-steps li').forEach((l,i)=>{l.className=i===step?'on':i<step?'done':''})}
+const focusFirst=()=>{const b=main.querySelector('button');b&&b.focus({preventScroll:true})};
+/* a thumbprint made of dots */
+function thumb(cv,a=1){const g=cv.getContext('2d'),c=cv.width/2,s=cv.width/96;g.clearRect(0,0,cv.width,cv.height);g.fillStyle=`rgba(224,69,60,${a})`;
+  for(let ring=1;ring<=7;ring++){const n=ring*9;for(let i=0;i<n;i++){const t=i/n*6.283+ring*.4;if(ring>2&&Math.sin(t*2+ring)>.86)continue;g.beginPath();g.arc(c+Math.cos(t)*ring*4.6*s,c+Math.sin(t)*ring*6*s,1.25*s,0,6.283);g.fill()}}}
+
+function ask(i){B.q=i;const q=Q[i];
+  screen(0,`<span class="bk-count">Question ${i+1} of ${Q.length}${i?'':'. Are you good food?'}</span><h2>${q.q}</h2><p>${q.why}</p>
+    <div class="bk-yn"><button data-a="0">No</button><button data-a="1">Yes</button></div>`);
+  main.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(i,b.dataset.a==='1'));focusFirst()}
+function answer(i,yes){const q=Q[i],ok=q.yes?yes:!yes;
+  file('f-q'+i,q.yes?(yes?'18 or over':'Under 18'):(yes?'Yes, wait':'None'),!ok);
+  if(ok)return i<Q.length-1?ask(i+1):stations();
+  if(q.yes){screen(0,`<h2>Come back when you’re 18.</h2><p>You’re welcome to look at where the birds are in the meantime.</p><div class="bk-go"><button class="btn" data-x><span>See the stations</span></button></div>`);
+    main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#stations')};return focusFirst()}
+  B.wait=Math.max(B.wait,q.wait);
+  screen(0,`<h2>${q.hold}</h2><p>${q.note}</p><div class="bk-go"><button class="btn" data-x><span>Carry on and book for later</span></button><button class="textlink" data-r>I answered by mistake</button></div>`);
+  main.querySelector('[data-x]').onclick=()=>i<Q.length-1?ask(i+1):stations();
+  main.querySelector('[data-r]').onclick=()=>{B.wait=0;Q.slice(0,i).forEach((p,k)=>{if($('#f-q'+k).classList.contains('bad'))B.wait=Math.max(B.wait,p.wait)});ask(i)};focusFirst()}
+
+function stations(){
+  screen(1,`<h2>Where should it fly?</h2><p>Pick the place your tissue will be served. You’ll be told each time it is.</p>
+    <div class="bk-st">${STATIONS.map((s,i)=>`<button data-s="${i}"><b>${s.n}</b><span>${s.c}</span><span>${s.season}</span></button>`).join('')}</div>`);
+  main.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pickStation(+b.dataset.s));
+  if(B.pre!=null){const b=main.querySelector(`[data-s="${B.pre}"]`);b.style.borderColor='var(--ink)';b.focus({preventScroll:true})}else focusFirst()}
+function pickStation(i){B.st=STATIONS[i];file('f-st',B.st.n);consent()}
+
+const SAY=['The bird will not know it is eating me.','Once it has been eaten, none of it can be given back.','My cells may go on growing after I die.','I am doing this for a bird that owes me nothing.'];
+function consent(){
+  screen(2,`<h2>Before you sign.</h2><p>Read each line and agree to it, one at a time.</p><ol class="bk-say" id="say"></ol><div id="hold"></div>`);
+  const list=$('#say');let n=0;
+  (function next(){
+    file('f-co',`${n} of ${SAY.length}`);
+    if(n===SAY.length)return signing();
+    const li=document.createElement('li');li.innerHTML=`<span>${SAY[n]}</span><button class="btn ghost"><span>I understand</span></button>`;list.appendChild(li);
+    const b=li.querySelector('button');b.onclick=()=>{li.className='ok';b.outerHTML='<i></i>';n++;next()};b.focus({preventScroll:true});li.scrollIntoView({block:'nearest'})})()}
+function signing(){
+  $('#hold').innerHTML=`<div class="bk-hold"><button class="bk-thumb" id="thumb" aria-label="Press and hold to sign"><canvas width="128" height="128"></canvas></button><div><h3>Press and hold to sign</h3><p>Hold your thumb on the circle until it fills.</p></div></div>`;
+  const b=$('#thumb');thumb(b.querySelector('canvas'));b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
+  let t0=0,raf=0;
+  const set=p=>b.style.setProperty('--p',p),stop=()=>{if(!t0)return;cancelAnimationFrame(raf);t0=0;set(0)},
+    run=now=>{if(!t0)return;const p=Math.min(1,(now-t0)/1200);set(p);if(p<1)raf=requestAnimationFrame(run);else{t0=0;thumb($('#f-sig'));file('f-co','Signed');B.signed=true;navigator.vibrate&&navigator.vibrate(40);later(visit,450)}},
+    start=()=>{if(t0||B.signed)return;t0=performance.now();raf=requestAnimationFrame(run)};
+  b.onpointerdown=start;b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault();
+  b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start()}};b.onkeyup=stop}
+
+function visit(){
+  const days=[];let d=new Date(2034,0,10+B.wait);
+  while(days.length<3){if(d.getDay()%6)days.push(d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''));d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
+  const times=[['09:20','13:40'],['10:40','16:10'],['11:00','17:30']];
+  B.slot=B.slot||`${days[0]}, ${times[0][0]}`;
+  screen(3,`<h2>Pick a time.</h2><p>A partner clinic near you has these openings${B.wait?`, after your ${B.wait}-day wait`:''}.</p>
+    <span class="bk-label">Visit</span><div class="bk-days">${days.map((day,i)=>`<div><b>${day}</b>${times[i].map(h=>`<button class="bk-chip" data-t="${day}, ${h}">${h}</button>`).join('')}</div>`).join('')}</div>
+    <span class="bk-label">After it heals</span><div class="bk-chips">${MARKS.map((m,i)=>`<button class="bk-chip" data-m="${i}">${m}</button>`).join('')}</div>
+    <label class="bk-label" for="bk-name">Name on your card, if you like</label><input id="bk-name" maxlength="24" autocomplete="off">
+    <div class="bk-go"><button class="btn" id="bk-book"><span>Book my visit</span></button></div>`);
+  const sync=()=>{main.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===B.slot));main.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===B.mark));file('f-vi',B.slot)};
+  main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{B.slot=b.dataset.t;sync()});
+  main.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{B.mark=+b.dataset.m;sync()});
+  sync();$('#bk-book').focus({preventScroll:true});$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();working()}}
+
+function working(){
+  const lines=['Checking your answers','Opening a cell line in your name',`Telling the team at ${B.st.n}`];
+  screen(4,`<h2>One moment.</h2><ul class="bk-wait">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`);
+  main.querySelectorAll('.bk-wait li').forEach((li,i)=>later(()=>li.classList.add('ok'),500+i*650));later(done,2600)}
+
+function card(){
+  const c=document.createElement('canvas');c.width=1200;c.height=700;const g=c.getContext('2d'),F=(px,w=300)=>`${w} ${px}px "IBM Plex Mono",monospace`;
+  g.fillStyle='#000';g.fillRect(0,0,1200,700);g.strokeStyle='rgba(240,240,236,.55)';g.lineWidth=2;g.strokeRect(24,24,1152,652);
+  const rnd=efBird.seeded(77);for(let i=0;i<2200;i++){const p=efBird.point(rnd,i%2?1:-1);g.fillStyle=Math.abs(p.x)<.3&&p.z>-.04&&p.z<.2?'#e0453c':`rgba(240,240,236,${.35+.4*p.sh})`;g.fillRect(890+p.x*190,205-p.z*190,3,3)}
+  g.fillStyle='#f0f0ec';g.font=F(30);g.fillText('Eternal Flight',64,92);g.fillStyle='#8e8e89';g.font=F(20);g.fillText('Donor card',64,124);
+  g.fillStyle='#f0f0ec';g.font=F(68);g.fillText(B.no,64,300);
+  if(B.name){g.font=F(30);g.fillText(B.name,64,352)}
+  g.fillStyle='rgba(240,240,236,.2)';g.fillRect(64,400,1072,1);
+  [['Visit',B.slot.replace(',',' 2034,')],['Feeding station',`${B.st.n}, ${B.st.c}`],['Mark',MARKS[B.mark]]].forEach(([k,v],i)=>{const y=452+i*52;g.fillStyle='#8e8e89';g.font=F(22);g.fillText(k,64,y);g.fillStyle='#f0f0ec';g.fillText(v,330,y)});
+  const t=document.createElement('canvas');t.width=t.height=128;thumb(t);g.drawImage(t,1010,440,120,120);
+  g.fillStyle='#55554f';g.font=F(17);g.fillText('A speculative artwork by Byoungjae Kim. This is not a real appointment.',64,646);
+  return c}
+function done(){
+  const c=card();c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
+  screen(4,`<h2>You’re booked.</h2><div id="cardslot"></div>
+    <p style="margin-top:14px">${B.wait?`Keep the ${B.wait} days before it clear. `:''}Your first meal should reach a vulture about seventy days after your visit.</p>
+    <div class="bk-go"><button class="btn" id="bk-follow"><span>Follow my tissue</span></button><button class="textlink" id="bk-save">Save my card</button><button class="textlink" data-x>Close</button></div>`);
+  $('#cardslot').appendChild(c);
+  $$('#bk-steps li').forEach(l=>l.className='done');$('#f-stamp').classList.add('on');
+  window.myLine={no:B.no,st:B.st,slot:B.slot};
+  $('#bk-save').onclick=()=>{const a=document.createElement('a');a.download=`eternal-flight-${B.no}.png`;a.href=c.toDataURL('image/png');a.click()};
+  $('#bk-follow').onclick=()=>{const no=B.no;closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};
+  main.querySelector('[data-x]').onclick=closeModal;$('#bk-follow').focus({preventScroll:true});
+  later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>See you ${B.slot}. No painkillers until then, please. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
+
+window.openModal=openModal;
+function openModal(o={}){lastFocus=document.activeElement;
+  B={no:'EF-2034-0'+(4800+Math.floor(Math.random()*900)),wait:0,mark:o.mark||0,pre:o.station,name:'',slot:'',signed:false};
+  $('#bk-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-no').textContent=B.no;
+  $('#f-sig').getContext('2d').clearRect(0,0,96,96);$('#f-stamp').classList.remove('on');$('#bk-push').classList.remove('on');
+  modal.classList.add('on');document.documentElement.style.overflow='hidden';ask(0)}
+function closeModal(){timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>openModal()));
+$('[data-close]').onclick=closeModal;modal.onclick=e=>{if(e.target===modal)closeModal()};
+document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
+  if(e.key==='Escape')return closeModal();
+  const k=e.key.toLowerCase();if((k==='y'||k==='n')&&e.target.tagName!=='INPUT'){const b=main.querySelector(`[data-a="${k==='y'?1:0}"]`);if(b)b.click()}});
 
 /* ---------- track ---------- */
 $('#try').onclick=()=>{$('#tid').value='EF-2034-00413';$('#trackf').requestSubmit()};
 $('#trackf').onsubmit=e=>{e.preventDefault();
   const v=($('#tid').value||'').trim().toUpperCase();
   if(!/^EF-\d{4}-\d{5}$/.test(v)){$('#res').innerHTML='<p class="small">That doesn\'t look like a donor number. It should look like EF-2034-00413, with two dashes. You\'ll find it in your visit confirmation.</p>';return}
+  const mine=window.myLine;
+  if(mine&&v===mine.no){$('#res').innerHTML=`<span class="label">${v}</span><div class="big">Not started yet</div><span class="mute small">Your visit is ${mine.slot}. The first meal for wild ${mine.st.sp} at ${mine.st.n} should follow about seventy days later.</span><div class="prog2"><i></i></div>`;return}
   let h=0;for(const ch of v)h=(h*31+ch.charCodeAt(0))>>>0;
   const tot=180+h%60,done=20+h%(tot-20),s=STATIONS[h%STATIONS.length],d=new Date(2034,10,1+h%11).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   const pct=(0.02/(tot*0.75*1000)*100).toFixed(4);
@@ -1067,7 +1193,7 @@ $('#c-skin').addEventListener('click',e=>{const bt=e.target.closest('button');if
 [['#c-v','v'],['#c-u','u'],['#c-s','s'],['#c-t','t']].forEach(([id,k])=>$(id).addEventListener('input',e=>{st[k]=k==='t'?+e.target.value:parseFloat(e.target.value);draw();if(k==='u'||k==='v')turnToMark()}));
 $('#c-reset').onclick=()=>{goal={p:HOME.p.clone(),t:HOME.t.clone()}};
 $('#c-save').onclick=()=>{renderer.render(scene,cam);const a=document.createElement('a');a.download='eternal-flight-mark.png';a.href=cv.toDataURL('image/png');a.click()};
-$('#c-use').onclick=()=>{if(window.openModal){window.openModal();const idx={dot:0,feather:1,wings:2,number:3}[st.mark];const r=document.querySelectorAll('#reqf input[name=mark]')[idx];if(r)r.checked=true}};
+$('#c-use').onclick=()=>window.openModal&&window.openModal({mark:{dot:0,feather:1,wings:2,number:3}[st.mark]});
 
 /* smoothly turn the camera so the chosen spot faces you */
 let goal=null;
@@ -1966,10 +2092,12 @@ function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;const smal
   path.v2.copy(at).addScaledVector(side,.43).add(V(0,-.08,0));
   path.v1.copy(path.v0).lerp(path.v2,.5).add(V(0,.95,0))}
 new ResizeObserver(size).observe(box);size();
-let mx=0;addEventListener('pointermove',e=>mx=e.clientX/innerWidth-.5,{passive:true});
+let mx=0,my=0,moved=false;addEventListener('pointermove',e=>{moved=true;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
 function frame(now){
   const t=now/1000;if(!W)return;
-  cam.position.x+=(mx*.12-cam.position.x)*.04;
+  /* the viewpoint shifts with the pointer, or drifts by itself on touch screens */
+  const vx=moved?mx:Math.sin(t*.3)*.3,vy=moved?my:Math.sin(t*.21)*.15;
+  cam.position.x+=(vx*.7-cam.position.x)*.05;cam.position.y+=(CAMY-vy*.25-cam.position.y)*.05;
   core.scale.y=RY*(.95+Math.sin(t*1.5)*.008);
   if(head.userData.q){head.quaternion.copy(head.userData.q);head.rotateY(Math.sin(t*.45)*.07);head.rotateZ(Math.sin(t*.7)*.03)}
   /* dots hop from the person to the bird, one beat at a time */
@@ -1986,25 +2114,5 @@ const vis=watch(box);(function loop(now){requestAnimationFrame(loop);if(vis())fr
 </script>
 
 
-<div id="gt"></div>
-<script>
-/* KR toggle: machine translation through Google's website translator.
-   Nothing on this site is stored; only the page text goes to Google for translation. */
-(function(){
-  const want=()=>/googtrans=\/en\/ko/.test(document.cookie)?'ko':'en';
-  const mark=l=>document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
-  mark(want());
-  window.gtInit=function(){new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'ko',autoDisplay:false},'gt')};
-  function setLang(l){
-    const host=location.hostname,exp=l==='en'?'; expires=Thu, 01 Jan 1970 00:00:00 GMT':'';
-    ['',' ; domain='+host,' ; domain=.'+host].forEach(d=>document.cookie='googtrans=/en/'+(l==='en'?'en':'ko')+'; path=/'+d.replace(' ;',';')+exp);
-    const sel=document.querySelector('.goog-te-combo');
-    if(sel&&l==='ko'){sel.value='ko';sel.dispatchEvent(new Event('change'));mark('ko')}
-    else location.reload();
-  }
-  document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{if(b.dataset.lang!==want()||b.dataset.lang==='ko')setLang(b.dataset.lang)});
-  const s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=gtInit';s.async=true;document.body.appendChild(s);
-})();
-</script>
 </body>
 </html>
