@@ -119,13 +119,23 @@ export class Crowd{
   flush(){this.bt.needsUpdate=true}
   /** Pose from angles. at: world position; h: heading; s: size; P: see STILL */
   set(i,x,y,z,h,s,P,headScale=1){
+    if(this.grip&&P.grip)this.grip[i].set(P.grip[0][0],P.grip[0][1],P.grip[1][0],P.grip[1][1]);
     q0.setFromAxisAngle(Yv,h);const R=(b,parent,pq,rx,ry,rz,out)=>{E.set(rx,ry,rz,'YXZ');out.copy(pq).multiply(qe.setFromEuler(E));return out};
     p0.set(P.sx*s,(P.y+PIV[0].y)*s,P.sz*s).applyQuaternion(q0);p0.x+=x;p0.y+=y;p0.z+=z;R(0,0,q0,P.hip[0],P.hip[1],P.hip[2],qh);this.bone(i,0,p0,qh,s);
     const from=(a,b,pa,qa,out)=>out.copy(PIV[b]).sub(PIV[a]).multiplyScalar(s).applyQuaternion(qa).add(pa);
     from(0,1,p0,qh,p1);R(1,0,qh,P.spine[0],P.spine[1],P.spine[2],qs);this.bone(i,1,p1,qs,s);from(1,2,p1,qs,p2);R(2,1,qs,P.chest[0],P.chest[1],P.chest[2],qc);this.bone(i,2,p2,qc,s);
-    from(2,3,p2,qc,p3);R(3,2,qc,P.head[0],P.head[1],P.head[2],qt);this.bone(i,3,p3,qt,s*headScale);
-    for(let k=0;k<2;k++){const u=k?7:4,g=k?-1:1,A=P.arm[k];from(2,u,p2,qc,p3);R(0,0,qc,A[0],A[1]*g,A[2]*g,qt);this.bone(i,u,p3,qt,s);from(u,u+1,p3,qt,p4);R(0,0,qt,-A[3],0,0,qk);this.bone(i,u+1,p4,qk,s);from(u+1,u+2,p4,qk,p3);R(0,0,qk,A[4]||0,0,0,qt);this.bone(i,u+2,p3,qt,s);
-      const t=k?13:10,L=P.leg[k];from(0,t,p0,qh,p3);R(0,0,qh,-L[0],(L[4]||0)*g,L[1]*g,qt);this.bone(i,t,p3,qt,s);from(t,t+1,p3,qt,p4);R(0,0,qt,L[2],0,0,qk);this.bone(i,t+1,p4,qk,s);from(t+1,t+2,p4,qk,p3);R(0,0,qk,L[3],0,0,qt);this.bone(i,t+2,p3,qt,s)}}
+    from(2,3,p2,qc,p3);if(P.look&&P.look.w>0)glance(P,p3,qc);R(3,2,qc,P.head[0],P.head[1],P.head[2],qt);this.bone(i,3,p3,qt,s*headScale);
+    for(let k=0;k<2;k++){const u=k?7:4,g=k?-1:1,A=P.arm[k];from(2,u,p2,qc,p3);
+      if(P.hand&&P.hand[k]&&P.hand[k].w>0){const H=P.hand[k];R(0,0,qc,A[0],A[1]*g,A[2]*g,qa);R(0,0,qa,-A[3],0,0,qb);R(0,0,qb,A[4]||0,0,0,qk);limb(p3,H,H.pole,u,s,false,qe2,qf);qa.slerp(qe2,H.w);qb.slerp(qf,H.w);
+        if(H.dir)qk.slerp(basis(H.dir,H.palm,qe2).multiply(HREST[k]),H.w);
+        /* the forearm takes up half of any twist between elbow and hand */
+        qt.copy(qb).invert().multiply(qk);ax.copy(PIV[u+2]).sub(PIV[u+1]).normalize();const tw=qt.x*ax.x+qt.y*ax.y+qt.z*ax.z,an=Math.atan2(tw,qt.w);qt.setFromAxisAngle(ax,(Math.abs(an)>Math.PI/2?an-Math.sign(an)*Math.PI:an)*.9);
+        this.bone(i,u,p3,qa,s);from(u,u+1,p3,qa,p4);from(u+1,u+2,p4,qb,p3);qb.multiply(qt);this.bone(i,u+1,p4,qb,s);this.bone(i,u+2,p3,qk,s);legs(this,k);continue}
+      R(0,0,qc,A[0],A[1]*g,A[2]*g,qt);this.bone(i,u,p3,qt,s);from(u,u+1,p3,qt,p4);R(0,0,qt,-A[3],0,0,qk);this.bone(i,u+1,p4,qk,s);from(u+1,u+2,p4,qk,p3);R(0,0,qk,A[4]||0,0,0,qt);this.bone(i,u+2,p3,qt,s);legs(this,k)}
+    function legs(me,k){const g=k?-1:1,t=k?13:10,L=P.leg[k];from(0,t,p0,qh,p3);
+      if(P.foot&&P.foot[k]&&P.foot[k].w>0){const F=P.foot[k];R(0,0,qh,-L[0],(L[4]||0)*g,L[1]*g,qa);R(0,0,qa,L[2],0,0,qb);limb(p3,F,F.pole,t,s,true,qe2,qf);qa.slerp(qe2,F.w);qb.slerp(qf,F.w);R(0,0,qb,L[3],0,0,qk);E.set(F.pitch||0,F.yaw,0,'YXZ');qk.slerp(qe.setFromEuler(E),F.w);
+        me.bone(i,t,p3,qa,s);from(t,t+1,p3,qa,p4);me.bone(i,t+1,p4,qb,s);from(t+1,t+2,p4,qb,p3);me.bone(i,t+2,p3,qk,s);return}
+      R(0,0,qh,-L[0],(L[4]||0)*g,L[1]*g,qt);me.bone(i,t,p3,qt,s);from(t,t+1,p3,qt,p4);R(0,0,qt,L[2],0,0,qk);me.bone(i,t+1,p4,qk,s);from(t+1,t+2,p4,qk,p3);R(0,0,qk,L[3],0,0,qt);me.bone(i,t+2,p3,qt,s)}}
   /** Pose from joint positions, for hand-made choreography. J: hip chest head ls le lh rs re rh lp lk lf rp rk rf, standing along +x. */
   joints(i,J,m){m.decompose(p0,q0,pv);const s=pv.x;q0.multiply(FACE);const W=(k,o)=>o.copy(J[k]).applyMatrix4(m);
     W('hip',p1);W('chest',p2);W('ls',p3);W('rs',p4);ax.copy(p3).sub(p4).normalize();ay.copy(p2).sub(p1).normalize();az.crossVectors(ax,ay).normalize();ax.crossVectors(ay,az);qc.setFromRotationMatrix(mb.makeBasis(ax,ay,az));
@@ -137,12 +147,21 @@ export class Crowd{
       const u=k?7:4;limb(u,c+'s',c+'e',qc);limb(u+1,c+'e',c+'h',qc);qk.copy(qt);W(c+'h',p3);p3.addScaledVector(pv,.0);this.bone(i,u+2,p3,qk,s);
       const t=k?13:10;limb(t,c+'p',c+'k',qh);limb(t+1,c+'k',c+'f',qh);W(c+'f',p3);p3.y+=.025*s;this.bone(i,t+2,p3,q0,s)}}
 }
-const Yv=V(0,1,0),FACE=Qn().setFromAxisAngle(Yv,Math.PI/2),E=new THREE.Euler(),mb=new THREE.Matrix4(),q0=Qn(),qe=Qn(),qh=Qn(),qs=Qn(),qc=Qn(),qt=Qn(),qk=Qn(),p0=V(),p1=V(),p2=V(),p3=V(),p4=V(),pv=V(),ax=V(),ay=V(),az=V();
+const Yv=V(0,1,0),FACE=Qn().setFromAxisAngle(Yv,Math.PI/2),E=new THREE.Euler(),mb=new THREE.Matrix4(),q0=Qn(),qe=Qn(),qh=Qn(),qs=Qn(),qc=Qn(),qt=Qn(),qk=Qn(),p0=V(),p1=V(),p2=V(),p3=V(),p4=V(),pv=V(),ax=V(),ay=V(),az=V(),qa=Qn(),qb=Qn(),qe2=Qn(),qf=Qn(),d1=V(),d2=V(),d3=V(),d4=V();
+/* ---- reaching: limbs bend to meet a point in the world, and never change length ---- */
+/** The turn whose x axis runs along a and whose z axis leans toward b. */
+function basis(a,b,q){d1.copy(a).normalize();d3.copy(b).addScaledVector(d1,-d1.dot(b)).normalize();d2.crossVectors(d3,d1);return q.setFromRotationMatrix(mb.makeBasis(d1,d2,d3))}
+const REST=PIV.map((p,i)=>i>3&&(i-4)%3<2&&i<15?basis(V().copy(PIV[i+1]).sub(p),V(i>9?1:-1,0,0),Qn()).invert():null),HREST=[1,-1].map(g=>basis(V(g*.05,-1,.12),V(-g,0,0),Qn()).invert());
+function limb(root,T,pole,b,s,leg,qu,ql){const a=PIV[b].distanceTo(PIV[b+1])*s,c=PIV[b+1].distanceTo(PIV[b+2])*s;ax.set(T.x,T.y,T.z).sub(root);const L=clamp(ax.length(),Math.abs(a-c)+.03,(a+c)*.994);ax.normalize();
+  ay.copy(pole).addScaledVector(ax,-ax.dot(pole)).normalize();const k=clamp((a*a+L*L-c*c)/(2*a*L),-1,1);d4.copy(ax).multiplyScalar(k).addScaledVector(ay,Math.sqrt(1-k*k));az.copy(ax).multiplyScalar(L).addScaledVector(d4,-a).normalize();
+  ay.crossVectors(d4,az).normalize();basis(d4,ay,qu).multiply(REST[b]);basis(az,ay,ql).multiply(REST[b+1])}
+/** Turn the head toward a point, as far as a neck goes. */
+function glance(P,at,q){ax.set(P.look.x,P.look.y,P.look.z).sub(at);qt.copy(q).invert();ax.applyQuaternion(qt);const w=P.look.w;P.head[1]=lerp(P.head[1],clamp(Math.atan2(ax.x,ax.z),-1.15,1.15),w);P.head[0]=lerp(P.head[0],clamp(-Math.atan2(ax.y-.1,Math.hypot(ax.x,ax.z)),-.6,.65),w);P.head[2]*=1-w*.5}
 
 /* ------------------------------------------------ poses ------------------------------------------------ */
 /* rotations in radians. arm: [swing forward(-)/back(+), twist, away from body, elbow, wrist]; leg: [forward, out, knee, ankle] */
 export const still=()=>({y:0,sx:0,sz:0,hip:[0,0,0],spine:[0,0,0],chest:[0,0,0],head:[0,0,0],arm:[[0,0,.06,.12,0],[0,0,.06,.12,0]],leg:[[0,.02,0,0],[0,.02,0,0]]});
-export function blend(a,b,k,o=still()){for(const key in o){const u=a[key],v=b[key];if(typeof u==='number')o[key]=lerp(u,v,k);else for(let i=0;i<u.length;i++)if(typeof u[i]==='number')o[key][i]=lerp(u[i],v[i],k);else for(let j=0;j<u[i].length;j++)o[key][i][j]=lerp(u[i][j],v[i][j]??0,k)}return o}
+export function blend(a,b,k,o=still()){for(const key in a){const u=a[key],v=b[key];if(v===undefined||!(key in o))continue;if(typeof u==='number')o[key]=lerp(u,v,k);else for(let i=0;i<u.length;i++)if(typeof u[i]==='number')o[key][i]=lerp(u[i],v[i],k);else for(let j=0;j<u[i].length;j++)o[key][i][j]=lerp(u[i][j],v[i][j]??0,k)}return o}
 /** ph: phase, one full stride per 2pi. run 0..1 goes from stroll to jog. */
 export function walk(ph,run=0,o=still()){const s=Math.sin(ph),c=Math.cos(ph),A=lerp(.46,.72,run);
   o.y=lerp(-.012,-.05,run)+Math.abs(Math.cos(ph))*lerp(.022,.055,run)-.012;o.sz=0;o.hip=[lerp(.02,.10,run),s*.10,c*.03];o.spine=[lerp(.02,.08,run),-s*.10,-c*.02];o.chest=[.02,-s*.12,-c*.015];o.head=[-.05-run*.1,s*.09,0];

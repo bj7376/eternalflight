@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Grow a small part of yourself into food for wild vultures.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script>if(matchMedia('(min-width:900px) and (pointer:fine)').matches)document.documentElement.classList.add('pcgame')</script>
 <style>
 /* One system for the whole site.
@@ -105,11 +105,10 @@ section.s:first-child{border-top:0;padding-top:72px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}
 
 /* ---------- landing ---------- */
-.hero{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center;padding:52px 0 228px;position:relative}
-.hero>div:not(.herobg){position:relative;z-index:1}
-.herobg{position:absolute;left:50%;width:100vw;height:390px;bottom:-20px;transform:translateX(-50%);pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 90%,transparent)}
+.hero{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center;padding:52px 0 24px;position:relative}
 .hero h1{margin-bottom:16px;max-width:12ch}
 .hero p{color:var(--soft);max-width:46ch}
+#landing p strong{font-weight:600;color:var(--ink)}
 .hero-actions{display:flex;gap:18px;align-items:center;margin-top:34px;flex-wrap:wrap}
 .stage3d{position:relative;background:#050505;border:1px solid var(--line);overflow:hidden}
 .hero3d{aspect-ratio:3/2}
@@ -242,6 +241,13 @@ section.s:first-child{border-top:0;padding-top:72px}
 .slist button.on{color:var(--ink);padding-left:20px}.slist button.on::before{transform:none}
 .slist small{font-size:var(--t1);color:var(--dim)}
 .globe{position:relative;aspect-ratio:16/10;border:1px solid var(--line);background:#030303;overflow:hidden;touch-action:pan-y}
+.globe-zoom{position:absolute;right:14px;top:14px;z-index:3;display:grid;border:1px solid var(--line);background:rgba(5,5,6,.78)}
+.globe-zoom button{width:36px;height:36px;font-size:18px;line-height:1;color:var(--ink);transition:background var(--fast),color var(--fast),opacity var(--fast)}
+.globe-zoom button+button{border-top:1px solid var(--line)}
+.globe-zoom button:hover{background:var(--ink);color:#000}.globe-zoom button:disabled{opacity:.3;pointer-events:none}
+.globe-tag{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font-size:var(--t1);line-height:1;color:var(--ink);white-space:nowrap;opacity:0;text-indent:14px;margin-top:-6px;text-shadow:0 0 4px #000,0 0 4px #000,0 0 8px #000}
+.globe-tag.left{margin-left:-14px;text-indent:0}.globe-tag.left::before{content:"Seosan";position:absolute;right:100%;top:0}.globe-tag.left{font-size:0}.globe-tag.left::before{font-size:var(--t1)}
+.globe-tag.on{color:var(--hot)}
 .globe-hint{position:absolute;left:0;bottom:0;right:0;padding:44px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.8) 48%);font-size:var(--t1);color:var(--mute);pointer-events:none;z-index:2}
 .sdetail{border:1px solid var(--line);border-top:0;padding:26px;min-height:300px}
 .sdetail dl{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
@@ -307,10 +313,8 @@ body.landing .toast{display:none}
 .bk-main p{color:var(--mute);font-size:var(--t3)}
 .bk-count{font-size:var(--t1);color:var(--dim);display:block;margin-bottom:18px}
 .bk-yn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
-.bk-yn button{padding:28px 0 24px;font-size:20px}
-.bk-yn kbd{display:block;width:max-content;margin:8px auto 0;color:var(--mute);border-color:var(--line)}
-@media(hover:none){.bk-yn kbd{display:none}}
-@media(hover:hover){.bk-yn button:hover{color:var(--bg)}.bk-yn button:hover::after{transform:none}.bk-yn button:hover kbd{color:var(--bg);border-color:rgba(0,0,0,.4)}}
+.bk-yn button{padding:28px 0;font-size:20px}
+@media(hover:hover){.bk-yn button:hover{color:var(--bg)}.bk-yn button:hover::after{transform:none}}
 .bk-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 .bk-st button{text-align:left;padding:14px 16px;display:block}
 .bk-st b{display:block;font-weight:400;font-size:16px}
@@ -448,8 +452,7 @@ body.landing .toast{display:none}
   section.s:first-child{padding-top:40px}
   .shead{margin-bottom:28px}
   h2{font-size:24px;margin-bottom:14px}
-  .hero{padding:36px 0 220px;gap:28px}
-  .herobg{height:270px;bottom:-10px}
+  .hero{padding:36px 0 12px;gap:28px}
   .hero h1{font-size:34px;margin-bottom:18px}
   .hero3d{order:-1;aspect-ratio:1/1}
   .hero-actions{margin-top:24px}
@@ -481,12 +484,32 @@ body.landing .toast{display:none}
 }
 
 /* ---------- desktop: the game on an old screen ---------- */
-.crt,.cue .c-game{display:none}
-.pcgame .cue .c-game{display:inline}.pcgame .cue .c-page{display:none}
-.pcgame .hero{min-height:calc(100vh - 150px);padding:28px 0 190px;grid-template-columns:5fr 7fr}
-.pcgame .cue{margin:8px 0 40px}
-.pcgame .crt{display:block;height:270vh;margin:0 calc(50% - 50vw)}
-.crt-stick{position:sticky;top:59px;height:calc(100vh - 59px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.crt,.air,.cue .c-game{display:none}
+.onpc{color:var(--mute);font-size:var(--t2);margin-top:22px;max-width:44ch}
+.pcgame .onpc,.pcgame .cue .c-page{display:none}.pcgame .cue .c-game{display:inline}
+/* first screen: words on the left, the picture on the right with the vulture sitting on it, the way into the game below */
+.pcgame .hero{--perch:clamp(120px,20vh,230px);height:calc(100vh - 59px);min-height:560px;padding:0 0 92px;grid-template-columns:5fr 6fr;gap:64px}
+.pcgame .hero h1{font-size:clamp(40px,7.4vh,var(--t8,72px))}
+.pcgame .hero3d{justify-self:end;width:min(100%,calc((100vh - 59px - 92px - var(--perch) - 24px)*1.5));margin-top:var(--perch)}
+.pcgame .cue{position:relative;z-index:2;height:64px;margin:-84px 0 20px;color:var(--ink);font-size:var(--t5);font-weight:300;letter-spacing:-.02em}
+.pcgame .cue i{height:52px}
+/* the vulture that crosses from the page into the game */
+.pcgame .air{display:block;position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.air>div{position:absolute;left:0;top:0;will-change:transform}
+.pcgame .crt{display:block;height:360vh;margin:0 calc(50% - 50vw)}
+.crt-stick{position:sticky;top:59px;height:calc(100vh - 59px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden}
+.crt-txt{position:absolute;z-index:2;top:50%;transform:translateY(-50%)}
+.crt-txt h2{font-size:clamp(30px,3.3vw,54px);font-weight:300;letter-spacing:-.05em;line-height:1.14;margin-bottom:20px;max-width:none}
+.crt-txt p{color:var(--soft);max-width:40ch;margin-bottom:28px}
+.crt:not(.in) :is(.g-hud,.g-map,.g-note,.g-start,.g-end,.g-over),.crt:not(.in) .crt-foot{opacity:0!important;pointer-events:none;visibility:hidden}
+.crt :is(.g-hud,.g-map,.crt-foot){transition:opacity .5s .15s}
+.g-view::before{content:"";position:absolute;inset:0;background:url(kinvale.webp) 50%/cover;transition:opacity .8s}
+.g-screen.ready .g-view::before{opacity:0}
+.g-screen::before{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 56%,rgba(255,244,228,.95),rgba(255,214,180,.35) 22%,transparent 55%)}
+.g-screen.hit::before,.crt.in .g-screen::before{animation:hit .7s var(--out)}
+@keyframes hit{0%{opacity:0;transform:scale(.1)}25%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+.crt.wait .tv::after{content:"Loading the town\2026";position:absolute;left:50%;bottom:34px;transform:translateX(-50%);padding:7px 14px;font-size:var(--t2);background:var(--panel);border:1px solid var(--line)}
+.g-keys .g-say{color:var(--mute)}
 .tv{position:relative;width:min(1400px,calc(100vw - 48px));height:min(840px,calc(100vh - 128px));padding:12px;border-radius:28px;background:linear-gradient(#1f1f1e,#0b0b0b 60%,#121211);box-shadow:0 0 0 1px #2d2d2b,inset 0 1px 0 rgba(255,255,255,.07),0 30px 90px rgba(0,0,0,.8)}
 .g-screen{position:relative;width:100%;height:100%;overflow:hidden;border-radius:18px;background:#000;clip-path:inset(50% 50% 50% 50% round 18px)}
 .crt.open .g-screen{animation:crtOn .75s cubic-bezier(.3,.7,.2,1) forwards}
@@ -531,7 +554,7 @@ body.landing .toast{display:none}
 .g-end h3{font-size:34px;font-weight:300;letter-spacing:-.05em;margin-bottom:10px}
 .g-end p{color:var(--soft);max-width:44ch}
 .g-end .hero-actions{justify-content:center;margin-top:26px}
-.crt-foot{width:min(1400px,calc(100vw - 48px));display:flex;align-items:baseline;gap:22px;font-size:var(--t1);color:var(--mute)}
+.crt-foot{position:relative;width:min(1400px,calc(100vw - 48px));display:flex;align-items:baseline;gap:22px;font-size:var(--t1);color:var(--mute)}
 .crt-foot .f-note{flex:1}.crt-foot .textlink{font-size:var(--t1)}
 @media(max-width:1180px){.g-top{left:246px;right:176px}.g-steps li{padding:7px 9px}.g-screen canvas.g-map{width:140px;height:140px}}
 @media(max-width:1040px){.g-top{left:18px;right:18px;top:126px}.g-note{top:210px}}
@@ -551,35 +574,36 @@ body.landing .toast{display:none}
 </div></div>
 
 <!-- =================== LANDING =================== -->
-<main class="view on" id="landing"><div class="wrap">
+<main class="view on" id="landing"><div class="air" id="air" aria-hidden="true"><div></div></div><div class="wrap">
   <section class="hero">
-    <div class="herobg" id="herobg" aria-hidden="true"></div>
     <div>
       <h1>Become the bird above your head.</h1>
-      <p>We take a tiny sample of muscle from your arm and grow it in a lab until there is enough to feed wild vultures. Then we send it to feeding stations in Korea, Mongolia, Nepal and Spain, each one close to a place where vultures breed or spend the winter and can no longer find enough food on their own. You don't just watch them from a distance. You become part of them.</p>
+      <p>We take <strong>a tiny sample of muscle from your arm</strong> and grow it in a lab until there is enough to <strong>feed wild vultures</strong>. Then we send it to feeding stations in Korea, Mongolia, Nepal and Spain, each one close to a place where vultures breed or spend the winter and can no longer find enough food on their own. You don't just watch them from a distance. <strong>You become part of them.</strong></p>
       <div class="hero-actions"><button class="btn" data-open><span>Book a visit</span></button><button class="textlink" data-details>See how it works</button></div>
     </div>
     <div class="stage3d hero3d" id="hero3d" role="img" aria-label="Animation: a small sample is taken from an arm, its cells are grown in a vessel, packed as food, and eaten by a vulture."><p class="h3-cap" aria-hidden="true"></p></div>
   </section>
-  <button class="cue" id="cue"><i></i><span class="c-page">Scroll down</span><span class="c-game">Scroll to switch on the game</span></button>
+  <p class="onpc">Open this page on a computer to play the game: ask people for food as a vulture.</p>
+  <button class="cue" id="cue"><i></i><span class="c-page">Scroll down</span><span class="c-game">Scroll down and play as this vulture</span></button>
 
   <section class="crt" id="crt" aria-label="Flight game: play as a vulture over a made-up town">
     <div class="crt-stick">
+      <div class="crt-txt"><h2>Play the game. Ask people for food as a vulture.</h2><p>You can’t speak, so <strong>you talk by flying</strong>. Do a trick over someone’s head and <strong>see if they answer</strong>.</p><button type="button" class="btn" data-play><span>Fly in</span></button></div>
       <div class="tv">
         <div class="g-screen">
           <div class="g-view" tabindex="0" aria-label="Game view. Press Enter to take off, Escape to let go."><canvas class="g-over"></canvas></div>
           <div class="g-hud g-panel g-stat"><div><span>Energy</span></div><p class="g-energy"><i></i></p><div><span>Meals delivered</span><span class="g-fed">0 / 8</span></div><div class="g-meals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
           <div class="g-hud g-top">
-            <ol class="g-steps g-panel"><li>Impress<b></b></li><li>Sample<b></b></li><li>Grow<b></b></li><li>Deliver<b></b></li><li>Eat<b></b></li></ol>
+            <ol class="g-steps g-panel"><li>Ask<b></b></li><li>Sample<b></b></li><li>Grow<b></b></li><li>Deliver<b></b></li><li>Eat<b></b></li></ol>
             <p class="g-hint g-panel">Loading the town…</p>
           </div>
           <canvas class="g-map" width="340" height="340" aria-hidden="true"></canvas>
           <div class="g-hud g-panel g-keys" aria-hidden="true">
             <span><kbd data-k="l">←</kbd><kbd data-k="r">→</kbd>turn</span><span><kbd data-k="u">↑</kbd>climb</span><span><kbd data-k="d">↓</kbd>dive</span><span><kbd data-k="f">space</kbd>flap</span>
-            <span><kbd>Z</kbd>roll</span><span><kbd>X</kbd>loop</span><span><kbd>C</kbd>spiral</span><span><kbd>esc</kbd>let go</span>
+            <span class="g-say">say</span><span><kbd>Z</kbd>“look up”</span><span><kbd>X</kbd>“I’m here”</span><span><kbd>C</kbd>“I’m hungry”</span><span><kbd>esc</kbd>let go</span>
           </div>
           <div class="g-note" role="status"><span></span><button type="button" class="textlink" hidden></button></div>
-          <div class="g-start"><b>You are a vulture over Kinvale.</b>Food only comes if people give it. Impress them with tricks, and watch their gift travel from their arm to your table.<br><button type="button" class="btn g-go"><span>Take off</span></button></div>
+          <div class="g-start" hidden><b>Paused</b>Click the screen or press Enter to keep flying.<br><button type="button" class="btn g-go"><span>Keep flying</span></button></div>
           <div class="g-end" hidden><h3>The flock has eaten.</h3><p></p><div class="hero-actions"><button type="button" class="btn g-book"><span>Become one of them</span></button><button type="button" class="textlink g-again">Fly again</button></div></div>
         </div>
       </div>
@@ -599,13 +623,13 @@ body.landing .toast{display:none}
     <div class="ptext">
       <h2 class="h2b">You already have exactly what they need.</h2>
       <ol class="reasons">
-        <li><span>1</span><div><h3>Clean food they can trust</h3><p>Every batch is screened for painkillers, antibiotics and lead before it leaves the lab. Nobody can promise that about a dead animal left out in a field.</p></div></li>
-        <li><span>2</span><div><h3>Help now, while you are alive</h3><p>Most of us will be buried or cremated, and nothing will come of our bodies. You can do something different today. A piece of your muscle the size of a grain of rice is enough to grow food for many meals.</p></div></li>
+        <li><span>1</span><div><h3>Clean food they can trust</h3><p>Every batch is <strong>screened for painkillers, antibiotics and lead</strong> before it leaves the lab. Nobody can promise that about a dead animal left out in a field.</p></div></li>
+        <li><span>2</span><div><h3>Help now, while you are alive</h3><p>Most of us will be buried or cremated, and nothing will come of our bodies. You can do something different today. A piece of your muscle <strong>the size of a grain of rice</strong> is enough to grow food for <strong>many meals</strong>.</p></div></li>
         </ol>
       <h2 class="h2b">Only you can make it personal.</h2>
       <ol class="reasons">
-        <li><span>3</span><div><h3>A meal with your name on it</h3><p>At a feeding site, nobody knows where the meat came from. Yours is different. We tell you which station served it, on which day, and how many meals your line has left.</p></div></li>
-        <li><span>4</span><div><h3>A part of you that flies</h3><p>When a vulture eats, the protein from its food becomes part of its own body. Some of what grew from your cells will end up in the muscles that move its wings as it flies over mountains and across borders.</p></div></li>
+        <li><span>3</span><div><h3>A meal with your name on it</h3><p>At a feeding site, nobody knows where the meat came from. Yours is different. We tell you <strong>which station served it, on which day, and how many meals your line has left</strong>.</p></div></li>
+        <li><span>4</span><div><h3>A part of you that flies</h3><p>When a vulture eats, the protein from its food becomes part of its own body. Some of what grew from your cells will end up in <strong>the muscles that move its wings</strong> as it flies over mountains and across borders.</p></div></li>
       </ol>
     </div>
   </section>
@@ -622,7 +646,7 @@ body.landing .toast{display:none}
   <section class="s" id="how">
     <div class="shead"><div><h2>It starts with a short visit.</h2><p class="mute">You give your sample at a partner clinic. It takes about twenty minutes, most of it paperwork, and you walk home the same day.</p></div></div>
     <div class="stage3d feed3d" id="clinic3d" role="img" aria-label="Animation: inside a partner clinic, a donor checks in, signs a consent form, has a sample taken from the upper arm, and leaves as a courier carries the chilled box away."><p class="h3-cap" aria-hidden="true"></p></div>
-    <div class="feedbar" id="clinicbar"><div class="fbtrack"><i></i></div><ol><li data-a="0" data-b="4"><button type="button">Arrive</button></li><li data-a="4" data-b="9"><button type="button">Consent</button></li><li data-a="9" data-b="12"><button type="button">Numbing</button></li><li data-a="12" data-b="16.5"><button type="button">Sampling</button></li><li data-a="16.5" data-b="20"><button type="button">Chilled box</button></li><li data-a="20" data-b="26"><button type="button">Go home</button></li></ol><button type="button" class="textlink" data-pause>Pause</button></div>
+    <div class="feedbar" id="clinicbar"><div class="fbtrack"><i></i></div><ol><li data-a="0" data-b="4.2"><button type="button">Arrive</button></li><li data-a="4.2" data-b="8.8"><button type="button">Consent</button></li><li data-a="8.8" data-b="14.3"><button type="button">Numbing</button></li><li data-a="14.3" data-b="18.9"><button type="button">Sampling</button></li><li data-a="18.9" data-b="23.4"><button type="button">Chilled box</button></li><li data-a="23.4" data-b="30"><button type="button">Go home</button></li></ol><button type="button" class="textlink" data-pause>Pause</button></div>
     <div class="steps">
       <div class="grid3">
         <div><span class="label">Step 1</span><h3>Book</h3><p>Answer the screening questions, sign the consent form and choose a clinic and a feeding station.</p></div>
@@ -703,16 +727,16 @@ body.landing .toast{display:none}
     <div class="autoplay"><span class="label" id="playstate">Playing through the stages</span><button class="textlink" id="playbtn">Pause</button></div>
     <div class="delivery">
       <h2>Every pack arrives cold, on feeding day.</h2>
-      <p class="mute">The vacuum-sealed packs grown from your cells leave the lab in a refrigerated truck that holds them between 0 and 4 °C all the way to the feeding station. On a feeding day, a station worker wheels the packs onto the field on a cart and lays them on the ground several metres apart, so that young birds can eat even when older ones guard a spot. The truck then drives off. Vultures are wary of people, so they only come down once the field is empty and quiet.</p>
-      <div class="stage3d feed3d" id="feed3d" role="img" aria-label="Animation: a refrigerated truck backs up to a field, a worker wheels the packs out and lays them on the ground, the truck leaves, and cinereous vultures land to eat."><p class="h3-cap" aria-hidden="true"></p></div>
+      <p class="mute">The vacuum-sealed packs grown from your cells leave the lab in a refrigerated truck that holds them between 0 and 4 °C all the way to the feeding station. On a feeding day, a station worker carries the packs onto the field and throws them down several metres apart, so that young birds can eat even when older ones guard a spot. The truck then drives off. Vultures are wary of people, so they only come down once the field is empty and quiet.</p>
+      <div class="stage3d feed3d" id="feed3d" role="img" aria-label="Animation: a refrigerated truck slides to a stop beside a field, a worker carries the packs out in a crate and throws them onto the grass, the truck leaves, and cinereous vultures land to eat."><p class="h3-cap" aria-hidden="true"></p></div>
       <div class="feedbar" id="feedbar"><div class="fbtrack"><i id="fbfill"></i></div><ol>
-        <li data-a="0" data-b="4.2"><button type="button">Truck arrives</button></li><li data-a="4.2" data-b="5.6"><button type="button">Doors open</button></li><li data-a="5.6" data-b="8.4"><button type="button">Packs wheeled out</button></li><li data-a="8.4" data-b="11.5"><button type="button">Laid on the ground</button></li><li data-a="11.5" data-b="15.5"><button type="button">Truck leaves</button></li><li data-a="11.2" data-b="14.5"><button type="button">Vultures land</button></li><li data-a="14.5" data-b="19"><button type="button">Feeding</button></li><li data-a="19" data-b="21"><button type="button">Lift off</button></li></ol><button type="button" class="textlink" data-pause>Pause</button></div>
+        <li data-a="0" data-b="4.3"><button type="button">Truck arrives</button></li><li data-a="4.3" data-b="7.5"><button type="button">Doors open</button></li><li data-a="7.5" data-b="11.1"><button type="button">Packs carried out</button></li><li data-a="11.1" data-b="18.6"><button type="button">Thrown to the grass</button></li><li data-a="18.6" data-b="21.8"><button type="button">Truck leaves</button></li><li data-a="21.8" data-b="24"><button type="button">Vultures land</button></li><li data-a="24" data-b="29.6"><button type="button">Feeding</button></li><li data-a="29.6" data-b="32"><button type="button">Lift off</button></li></ol><button type="button" class="textlink" data-pause>Pause</button></div>
     </div>
   </section>
 
   <section class="s" id="stations">
     <div class="shead"><div><h2>Six stations, and counting.</h2><p class="mute">Eternal Flight began in 2031 at a single feeding site in Cheorwon, South Korea. It now runs six stations along the routes these vultures fly, with more on the way. When you book a visit, you choose where your tissue will go. Each station works with a local conservation team that runs the feeding site.</p></div></div>
-    <div class="stations"><ul class="slist" id="slist"></ul><div><div id="globe" class="globe"><span class="globe-hint">Drag to turn the globe. Dashed lines show where each station's birds travel between seasons. The circle marks birds that stay in one area all year.</span></div><div class="sdetail" id="sdetail"></div></div></div>
+    <div class="stations"><ul class="slist" id="slist"></ul><div><div id="globe" class="globe"><div class="globe-zoom"><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="-1" aria-label="Zoom out">−</button></div><span class="globe-hint">Drag to turn the globe, and use + and − to zoom. Dashed lines show where each station's birds travel between seasons. The circle marks birds that stay in one area all year.</span></div><div class="sdetail" id="sdetail"></div></div></div>
   </section>
 
 
@@ -805,7 +829,7 @@ function swap(v,anchor){
 }
 $$('[data-details]').forEach(b=>b.addEventListener('click',()=>{showView('details');history.replaceState(null,'','#how')}));
 $('[data-home]').addEventListener('click',()=>showView('landing'));
-$('#cue').onclick=()=>{const c=$('#crt');if(c.offsetHeight)window.scrollTo({top:c.offsetTop+c.offsetParent.offsetTop+innerHeight*.45,behavior:'smooth'});else $('.pitch').scrollIntoView({behavior:'smooth'})};
+$('#cue').onclick=()=>{if($('#crt').offsetHeight&&window.efPlay)window.efPlay();else $('.pitch').scrollIntoView({behavior:'smooth'})};$('[data-play]').onclick=()=>window.efPlay&&window.efPlay();$('.crt-skip').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});
 $$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});history.replaceState(null,'',a.getAttribute('href'))}));
 
 /* ---------- scroll spy + progress ---------- */
@@ -866,7 +890,7 @@ function fit(g,img,x,y,w,h){const k=Math.min(w/img.width,h/img.height,1.6),iw=im
 
 function ask(i){B.q=i;const q=Q[i];
   screen(0,`${i?'':'<p class="bk-sim"><b>Simulation</b>This booking is fictional. No accounts are looked up, and nothing you tap or draw is collected, sent or stored.</p>'}<span class="bk-count">Question ${i+1} of ${Q.length}${i?'':'. Are you good food?'}</span><h2>${q.q}</h2><p>${q.why}</p>
-    <div class="bk-yn"><button data-a="0">No<kbd>N</kbd></button><button data-a="1">Yes<kbd>Y</kbd></button></div>`);
+    <div class="bk-yn"><button data-a="0">No</button><button data-a="1">Yes</button></div>`);
   main.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(i,b.dataset.a==='1'));focusFirst()}
 function answer(i,yes){const q=Q[i],ok=q.yes?yes:!yes;
   file('f-q'+i,q.yes?(yes?'18 or over':'Under 18'):(yes?'Yes, wait':'None'),!ok);
@@ -1145,8 +1169,7 @@ function closeModal(){dropMap();document.documentElement.classList.remove('print
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>openModal()));
 $('[data-close]').onclick=closeModal;modal.onclick=e=>{if(e.target===modal)closeModal()};
 document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
-  if(e.key==='Escape')return closeModal();
-  const k=e.key.toLowerCase();if((k==='y'||k==='n')&&e.target.tagName!=='INPUT'){const b=main.querySelector(`[data-a="${k==='y'?1:0}"]`);if(b)b.click()}});
+  if(e.key==='Escape')closeModal()});
 
 /* ---------- tattoo voucher: Code 39, so a scanner really does read the donor number ---------- */
 const C39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',E:'wnnnwwnnn',F:'nnwnwwnnn','-':'nwnnnnwnw','*':'nwnnwnwnn'};
@@ -1358,23 +1381,5 @@ items[0].classList.add('on');
 <script type="module" src="./site3d.js"></script>
 
 
-<script type="module">
-/* desktop: switch the screen on as it scrolls into the middle, and off again further down */
-const crt=document.getElementById('crt');
-if(crt&&document.documentElement.classList.contains('pcgame')){
-  const screen=crt.querySelector('.g-screen'),view=crt.querySelector('.g-view');
-  let open=false,loading=false;
-  const load=()=>{if(loading)return;loading=true;import('./game.js').then(m=>m.start({screen,isActive:()=>open&&!!crt.offsetParent,onBook:()=>window.openModal&&window.openModal({station:3})}))
-    .catch(e=>{console.error(e);crt.querySelector('.g-hint').textContent='The game could not load. Check your connection and reload.'})};
-  const check=()=>{
-    if(!crt.offsetParent)return;
-    const r=crt.getBoundingClientRect(),vh=innerHeight;
-    if(scrollY>20||r.top<vh*.6)load();
-    const now=r.top<vh*.3&&r.bottom>vh*1.12;
-    if(now!==open){open=now;crt.classList.toggle('open',now);crt.classList.toggle('shut',!now);if(!now&&document.activeElement===view)view.blur();if(now)view.focus({preventScroll:true})}};
-  addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check();
-  crt.querySelector('.crt-skip').addEventListener('click',()=>document.querySelector('.pitch').scrollIntoView({behavior:'smooth'}));
-}
-</script>
 </body>
 </html>

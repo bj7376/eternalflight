@@ -114,6 +114,35 @@ export function resting(t,s=0,out=pose()){mixPose(STAND,STAND,0,out);out.breath=
 /** At the food: down, a few hard pulls, then up to look round. */
 export function feeding(t,s=0,out=pose()){const c=(t*.62+s*1.7)%3.4,down=smooth(0,.35,c)*(1-smooth(2.55,2.95,c)),tug=down*smooth(.45,.6,c)*(1-smooth(2.3,2.5,c)),q=Math.max(0,Math.sin(c*9.5));mixPose(STAND,FEED,down,out);out.breath=Math.sin(t*1.7+s);
   for(let i=0;i<4;i++)out.neck[i]+=tug*q*(.16+.05*i);out.headPitch+=tug*(q*.55-.1);out.headYaw=(1-down)*glance(t,s,1.1)*1.8+tug*Math.sin(c*4.7)*.3;out.pitch+=tug*q*.10;out.jaw=tug*(q<.2?.35:.06)+(1-down)*Math.max(0,Math.sin(t*13))*.16*smooth(2.95,3.05,c);out.fold=lerp(1,.84,down)-tug*q*.10;out.lift=.12*down+tug*q*.18;out.y=-.012*down;out.foot[0][2]+=.02*down;return out}
+/* ---- eating for real: the neck is solved so that the tip of the beak lands on the meat ---- */
+const TIP=[.1650-BM[B.head*16+13],.4835-BM[B.head*16+14]];
+function beakAt(P,a,b,o){const p=P.pitch;let y=DIM.neck0[1]*Math.cos(p)+DIM.neck0[2]*Math.sin(p)+P.y,z=-DIM.neck0[1]*Math.sin(p)+DIM.neck0[2]*Math.cos(p);
+  for(let i=0;i<4;i++){const e=P.neck[i]+a+b*(i-1.5)/1.5;y+=Math.sin(e)*DIM.neck[i];z+=Math.cos(e)*DIM.neck[i]}
+  const h=P.headPitch,c=Math.cos(h),q=Math.sin(h),hy=DIM.head[1]+TIP[0],hz=DIM.head[2]+TIP[1];o[0]=y+hy*c+hz*q;o[1]=z-hy*q+hz*c;return o}
+const _o=[0,0],_oa=[0,0],_ob=[0,0];
+/** Bends the neck of a pose until the beak tip is at height y and distance z, in the bird's own metres. Returns what is left over. */
+export function aimBeak(P,y,z){let a=0,b=0;for(let k=0;k<9;k++){beakAt(P,a,b,_o);const ey=y-_o[0],ez=z-_o[1];if(Math.abs(ey)+Math.abs(ez)<.0004)break;beakAt(P,a+.01,b,_oa);beakAt(P,a,b+.01,_ob);
+    const ay=(_oa[0]-_o[0])*100,az=(_oa[1]-_o[1])*100,by=(_ob[0]-_o[0])*100,bz=(_ob[1]-_o[1])*100,l=.00002,aa=ay*ay+az*az+l,bb=by*by+bz*bz+l,ab=ay*by+az*bz,ga=ay*ey+az*ez,gb=by*ey+bz*ez,D=aa*bb-ab*ab;a+=clamp((ga*bb-gb*ab)/D,-.5,.5);b+=clamp((gb*aa-ga*ab)/D,-.5,.5);b=clamp(b,-1.5,1.5)}
+  for(let i=0;i<4;i++)P.neck[i]+=a+b*(i-1.5)/1.5;beakAt(P,0,0,_o);return Math.hypot(y-_o[0],z-_o[1])}
+const BITE=3.0,GRAB=pose({...FEED,pitch:-.17,fold:.96,neck:[.05,-.45,-1.0,-1.25],headPitch:-1.22,foot:[[.088,-.355,.045],[-.082,-.355,.115]],y:-.040});
+/** Which bite this is. */
+export const biteNo=(t,s=0)=>Math.floor((t+s*1.3)/BITE);
+/** How many mouthfuls are gone after t seconds. */
+export const eaten=(t,s=0)=>{const u=t+s*1.3,n=Math.floor(u/BITE);return Math.max(0,n+(u-n*BITE>=1.72?1:0))};
+/** One mouthful after another: strike, grip, lean back and tug until it tears, lift, swallow, look round.
+    at: where the beak goes in {y,z}. st is filled with what the meat should do: grip, pull 0..1, have (a piece in the beak), c. */
+export function feasting(t,s,at,st,out=pose()){const u=t+s*1.3,c=u-Math.floor(u/BITE)*BITE,n=Math.floor(u/BITE),r=h1(n*1.7+s*5+1);
+  const down=smooth(0,.42,c)*(1-smooth(1.82,2.12,c)),g=clamp((c-.62)/1.08),tug=Math.pow(Math.abs(Math.sin(g*Math.PI*3)),.7),pull=c<.62||c>1.72?0:clamp(g*.62+tug*.38*(.5+g*.5)+smooth(.86,1,g)*.3);
+  st.n=n;st.c=c;st.grip=c>.44&&c<1.72?1:0;st.pull=pull;st.have=c>=1.72&&c<2.52?1-smooth(2.34,2.52,c):0;st.torn=smooth(1.70,1.76,c);
+  const snap=smooth(1.70,1.78,c)*(1-smooth(1.78,2.15,c));
+  mixPose(GRAB,GRAB,0,out);out.breath=Math.sin(t*1.7+s);out.pitch+=pull*.13+snap*.10;out.y+=pull*.010;out.foot[0][2]+=pull*.01;out.fold=.96-pull*tug*.16-snap*.14;out.lift=.10+pull*tug*.20+snap*.25;out.tailPitch=.12+pull*.12;out.tailFan=.15+pull*.25;out.headPitch+=pull*.42+snap*.25;
+  const over=(1-smooth(.22,.43,c)),sw=Math.sin(g*Math.PI*5+r*6)*pull;
+  st.err=aimBeak(out,at.y+over*.07+pull*.085+snap*.05,at.z-over*.015-pull*.075-snap*.05);
+  out.headRoll=sw*.28;out.neckYaw=sw*.05;out.headYaw=sw*.06;out.jaw=smooth(.10,.30,c)*(1-smooth(.40,.47,c))*.42+(st.grip?.07:0);
+  /* between mouthfuls it stands up, swallows and looks about */
+  resting(t,s,_rest);_rest.headYaw*=smooth(2.45,2.8,c)+(1-smooth(0,.2,c));_rest.neckYaw*=smooth(2.45,2.8,c);const gulp=smooth(1.98,2.22,c)*(1-smooth(2.45,2.75,c));_rest.headPitch+=gulp*.62;_rest.neck[3]+=gulp*.25;_rest.jaw=gulp*(.10+.22*Math.max(0,Math.sin((c-2)*17)));
+  mixPose(_rest,out,down,_mixd);return mixPose(_mixd,_mixd,0,out)}
+const _rest=pose(),_mixd=pose();
 /** In the air. o: bank (radians), turn, dive 0..1, flap 0..1, phase, t */
 export function flying(o,out=pose()){mixPose(SOAR,DIVE,o.dive||0,out);const t=o.t||0,b=o.bank||0;out.lift+=Math.sin(t*1.3)*.018;out.tip+=Math.sin(t*2.1+1)*.03;out.twist+=Math.sin(t*1.7)*.012;out.liftBias=-b*.10;out.tailTwist=clamp(b*.75+Math.sin(t*1.1)*.05,-.7,.7);out.tailFan+=Math.abs(b)*.5;out.headRoll=b*.85;out.headYaw=(o.turn||0)*.42;out.neckYaw=(o.turn||0)*.2;out.headPitch+=(o.look||0);out.flex+=Math.abs(b)*.5;
   if(o.flap>.01)beat(out,o.phase,o.flap);return out}
@@ -220,6 +249,8 @@ export class Vulture extends THREE.Group{
   setLod(l){if(l===this.lod)return;this.lod=l;this.kit.geo[l]=this.kit.geo[l]||buildFeathers(this.kit.F,l);this.feathers.geometry=this.kit.geo[l];this.hard.geometry=this.kit.skins[l?1:0]}
   apply(p=this.pose,time=0,wind=.0){solve(p,this.now||(this.now=new Float32Array(NB*16)));this.rig.write(this.now);const U=this.mats.U;U.uFlex.value=p.flex*.2;U.uWind.value=wind;U.uFold.value=Array.isArray(p.fold)?Math.max(...p.fold):p.fold;U.uTime.value=time;return this}
   sun(dirWorld,cam,color){vs.copy(dirWorld).transformDirection(cam.matrixWorldInverse);this.mats.U.uSun.value.copy(vs);if(color)this.mats.U.uGlow.value.copy(color)}
+  /** Where the tip of the beak is, in world space. */
+  tip(out=V()){const m=this.now,i=B.head*16;return out.set(m[i+12]+m[i+4]*TIP[0]+m[i+8]*TIP[1],m[i+13]+m[i+5]*TIP[0]+m[i+9]*TIP[1],m[i+14]+m[i+6]*TIP[0]+m[i+10]*TIP[1]).applyMatrix4(this.matrixWorld)}
   /** Where a bone is, in world space. */
   bone(i,out=V(),along=0){const m=this.now;return out.set(m[i*16+12]+m[i*16]*along,m[i*16+13]+m[i*16+1]*along,m[i*16+14]+m[i*16+2]*along).applyMatrix4(this.matrixWorld)}
 }

@@ -3,12 +3,13 @@
    nothing is fetched while you play. Props are CC0 models by Kenney (kit.bin). */
 import * as THREE from 'three';
 import {makeTown,SIZE,SEG,WATER,SUN} from './town.js';
-import {Flora,makeGrass} from './flora.js';
+import {Flora,makeGrass,MODELS} from './flora.js';
+import {makeSolids} from './solid.js';
 import {Crowd,walk as walkPose,idle,gaze,smitten,still} from './people.js';
 import * as VU from './vulture.js';
 import {quality,Governor,Post,makeEnv} from './gfx.js';
 
-export async function start({screen,isActive,onBook}){
+export async function start({screen,isActive,canFly=()=>true,onBook}){
 const $q=s=>screen.querySelector(s);
 const view=$q('.g-view'),ov=$q('.g-over'),og=ov.getContext('2d'),note=$q('.g-note');
 const calm=false;
@@ -61,7 +62,7 @@ function world(m,o={}){const was=m.onBeforeCompile;m.onBeforeCompile=s=>{o.pre?o
         ${o.ground?`{vec2 q=vWp.xz/uSize+.5;vec3 li=texture2D(uLight,vec2(q.x,1.-q.y)).rgb;float far=uSR<1.?1.:smoothstep(uSR*.74,uSR*.94,max(abs(vWp.x-uSC.x),abs(vWp.z-uSC.y)));
           reflectedLight.directDiffuse*=mix(1.,smoothstep(.12,.88,li.r),far);reflectedLight.indirectDiffuse*=mix(.42,1.,li.g);}`:''}
         ${o.leaf?`{float b=pow(max(dot(-normalize(vViewPosition),uSunV),0.),3.);reflectedLight.directDiffuse+=uSunC*diffuseColor.rgb*b*1.5*clamp(.35+vLeaf*.7,0.,1.);reflectedLight.indirectDiffuse*=mix(.80,1.12,clamp(vLeaf,0.,1.));}`:''}`)
-      .replace('#include <fog_fragment>',`{vec3 d=vWp-cameraPosition;float l=length(d);d/=l;float f=1.-exp(-pow(l*uHz,1.5));f*=mix(1.,.72,clamp(vWp.y/150.,0.,1.));gl_FragColor.rgb=mix(gl_FragColor.rgb,efSky(normalize(vec3(d.x,max(d.y,.02)+.02,d.z)))*.86,f);}`)};
+      .replace('#include <fog_fragment>',`{vec3 d=vWp-cameraPosition;float l=length(d);d/=l;float f=1.-exp(-pow(l*uHz,1.5));f*=mix(1.,.72,clamp(vWp.y/150.,0.,1.));vec3 hz=efSky(normalize(vec3(d.x,max(d.y,.02)+.02,d.z)))*.86;gl_FragColor.rgb=any(isnan(gl_FragColor.rgb))?hz:mix(gl_FragColor.rgb,hz,f);}`)};
   const k=o.key||'w';m.customProgramCacheKey=()=>k+(o.ground?'G':'')+(o.leaf?'L':'');return m}
 
 /* sky: the same colours the haze uses, plus the sun and slow painted cloud */
@@ -159,7 +160,7 @@ const sy=height(STATION.x,STATION.z),tableY=sy+1.1;
 const ringM=new THREE.MeshBasicMaterial({color:new THREE.Color(2.3,.22,.13),transparent:true,opacity:.95});
 {const ring=mesh(new THREE.TorusGeometry(17,.17,8,96),ringM,STATION.x,sy+.42,STATION.z);ring.rotation.x=Math.PI/2;ring.castShadow=ring.receiveShadow=false}
 const beam=mesh(new THREE.CylinderGeometry(15.5,17,90,48,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{k:{value:.2},uT:W.uT},vertexShader:'varying vec2 u;varying float f;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);f=abs(dot(n,normalize(p.xyz)));gl_Position=projectionMatrix*p;}',
-  fragmentShader:'varying vec2 u;varying float f;uniform float k,uT;void main(){float a=pow(1.-u.y,2.6)*(.55+.45*sin(u.y*60.-uT*3.))*(.35+.65*(1.-f));gl_FragColor=vec4(vec3(1.,.22,.14)*a*k,1.);}'}),STATION.x,sy+45,STATION.z);beam.castShadow=beam.receiveShadow=false;beam.renderOrder=3;
+  fragmentShader:'varying vec2 u;varying float f;uniform float k,uT;void main(){float a=pow(max(0.,1.-u.y),2.6)*(.55+.45*sin(u.y*60.-uT*3.))*(.35+.65*(1.-f));gl_FragColor=vec4(vec3(1.,.22,.14)*a*k,1.);}'}),STATION.x,sy+45,STATION.z);beam.castShadow=beam.receiveShadow=false;beam.renderOrder=3;
 
 /* ------------------------------------------------ props, plants, street furniture ------------------------------------------------ */
 const kitMat=world(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.72,envMapIntensity:.5}),{key:'kit'});
@@ -264,6 +265,22 @@ const trails=[0,1].map(()=>{const n=34,p=new Float32Array(n*6),a=new Float32Arra
 const puffs=(()=>{const n=60,p=new Float32Array(n*3).fill(-999),s=new Float32Array(n*2),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('sz',new THREE.BufferAttribute(s,2));const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:700}},vertexShader:'attribute vec2 sz;uniform float h;varying float a;void main(){a=sz.y;vec4 q=viewMatrix*vec4(position,1.);gl_PointSize=sz.x*h/-q.z;gl_Position=projectionMatrix*q;}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.92,.80,.62),a*smoothstep(1.,.1,d));}'}));m.frustumCulled=false;m.renderOrder=4;scene.add(m);return{n,p,s,g,m,l:[],i:0}})();
 function dust(x,y,z,n,sp=6){for(let k=0;k<n;k++){const a=Math.random()*6.28,v=sp*(.4+Math.random());puffs.l[puffs.i]={x,y,z,vx:Math.cos(a)*v,vy:1+Math.random()*2.2,vz:Math.sin(a)*v,t:0,l:.7+Math.random()*.7,s:1.1+Math.random()*1.6};puffs.i=(puffs.i+1)%puffs.n}}
 
+/* feathers and leaves knocked loose */
+const bits=(()=>{const n=46,g=new THREE.PlaneGeometry(.34,1.25,1,2);{const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setX(i,p.getX(i)*(y>.3?.35:y<-.3?.45:1));p.setZ(i,y*y*.28)}}
+  const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({side:THREE.DoubleSide,emissive:0x2a2620}),n),z=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<n;i++){m.setMatrixAt(i,z);m.setColorAt(i,new THREE.Color(1,1,1))}m.frustumCulled=false;m.castShadow=false;scene.add(m);return{n,m,z,l:[],i:0,o:new THREE.Object3D(),c:new THREE.Color()}})();
+const PLUME=['#6d5f4f','#8b7a64','#4b4239','#a59479'],LEAF=['#6f9a3f','#86b04c','#557f35','#c2a33d'];
+function shed(x,y,z,k,cols,vx=0,vz=0){for(let i=0;i<k;i++){const r=()=>Math.random()-.5,q={x:x+r()*3,y:y+r()*1.6,z:z+r()*3,vx:vx*.35+r()*13,vy:2+Math.random()*6,vz:vz*.35+r()*13,a:r()*6,b:r()*6,w:4+Math.random()*7,t:0,l:1.5+Math.random()*1.3,s:.7+Math.random()*.7};bits.l[bits.i]=q;bits.m.setColorAt(bits.i,bits.c.set(cols[Math.floor(Math.random()*cols.length)]));bits.i=(bits.i+1)%bits.n}bits.m.instanceColor.needsUpdate=true}
+function drift(dt){let any=false;bits.l.forEach((q,i)=>{if(!q)return;any=true;q.t+=dt;if(q.t>q.l){bits.l[i]=null;bits.m.setMatrixAt(i,bits.z);return}const f=Math.exp(-2.2*dt);q.vx*=f;q.vz*=f;q.vy=(q.vy+2.6)*f-2.6;q.x+=(q.vx+Math.sin(q.t*q.w)*1.6)*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const o=bits.o;o.position.set(q.x,q.y,q.z);o.rotation.set(q.a+q.t*q.w*.6,q.b+q.t*q.w*.4,Math.sin(q.t*q.w)*.9);o.scale.setScalar(q.s*Math.min(1,(q.l-q.t)*3));o.updateMatrix();bits.m.setMatrixAt(i,o.matrix)});if(any)bits.m.instanceMatrix.needsUpdate=true}
+
+/* ------------------------------------------------ what you can bump into ------------------------------------------------ */
+const HIT=makeSolids(SIZE,height);
+for(const b of[TN.walls,TN.roofs,TN.plain])HIT.mesh(b.pos);
+HIT.box(LAB.x,LAB.z+3,29,9,height(LAB.x,LAB.z)+10.6);
+{const y=height(150,218);HIT.round(150,218,4.7,y+26.4,5.5,1);HIT.box(150,222.4,5,1.2,y+27);const s=height(27,127);HIT.round(27,127,3.1,s+17,3,2)}
+for(const n in TN.lists){const g=MODELS[n]&&MODELS[n][0];if(!g||!/fir|oak|birch|rock|crag/.test(n))continue;g.computeBoundingBox();const b=g.boundingBox,R=Math.max(b.max.x,-b.min.x,b.max.z,-b.min.z),tree=/fir|oak|birch/.test(n),fir=/fir/.test(n);
+  for(const[x,y,z,s]of TN.lists[n])if(b.max.y*s>2.4)HIT.round(x,z,R*s*(tree?.88:.8),y+b.max.y*s,b.max.y*s*(fir?.80:tree?.55:.7),fir?1:2,tree)}
+await rest();
+
 /* ------------------------------------------------ the loop of giving ------------------------------------------------ */
 const GOAL=8;
 const S={energy:80,delivered:0,eaten:0,clinic:[],clinicT:0,samples:0,courier:null,waiting:0,tanks:[null,null,null],ready:0,truck:{state:'idle',t:0,load:0,d:0},meat:[],studio:null,studioT:0,donors:0,won:false,flockT:14,day:1,tricks:[],last:null,sawNobody:0};
@@ -273,7 +290,16 @@ const packMat=world(new THREE.MeshStandardMaterial({color:'#7d1f21',roughness:.6
 function addMeat(){const m=new THREE.Group(),i=S.meat.length;
   [[-.6,0,.3,1.9],[.7,0,-.35,1.6],[.1,.36,.1,1.35]].forEach(([x,y,z,s])=>{const c=new THREE.Mesh(packGeo,packMat);c.position.set(x,y,z);c.rotation.set(rnd()*.5-.25,rnd()*3,rnd()*.5-.25);c.scale.set(s*.8,s*1.3,s);c.castShadow=true;m.add(c)});
   m.position.set(STATION.x-3.8+(i%3)*3.8,tableY+.55+Math.floor(i/6)*.8,STATION.z-1.8+Math.floor((i%6)/3)*3.6);m.rotation.y=rnd()*.5;scene.add(m);S.meat.push(m);S.delivered++}
+/* the two on the ground have a piece of their own when food is out */
+flock.forEach(f=>{if(f.up)return;const c=new THREE.Mesh(packGeo,packMat),h=f.v.rotation.y,d=.41*f.v.scale.x;c.scale.set(1.5,1.7,1.6);c.castShadow=true;const x=f.v.position.x+Math.sin(h)*d,z=f.v.position.z+Math.cos(h)*d;c.position.set(x,height(x,z)+.22,z);c.visible=false;scene.add(c);f.plate=c});
 function takeMeat(){const m=S.meat.pop();if(m){scene.remove(m);return true}return false}
+/* the ground, or the table where food is laid out */
+const footing=(x,z)=>Math.abs(x-STATION.x)<6.4&&Math.abs(z-STATION.z)<4.4?tableY+.02:height(x,z);
+/* what a beak does to it: a strand that stretches, and the piece that comes away */
+const REACH=.43,mealSt={},flSt={},gibG=(()=>{const g=new THREE.CylinderGeometry(1,1.25,1,7,4);g.translate(0,.5,0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),k=1-.55*Math.sin(y*Math.PI);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}g.computeVertexNormals();return g})();
+const gibs=[0,1,2].map(()=>{const g=new THREE.Mesh(gibG,packMat);g.castShadow=true;g.visible=false;scene.add(g);return g}),gA=V3(),gB=V3(),gU=V3(0,1,0);
+function serve(g,v,st,x,y,z){g.visible=false;if(!(st.pull>0)&&!(st.have>0))return;v.updateMatrixWorld(true);v.tip(gA);if(st.have>0){gB.copy(gA);gB.y-=.62*st.have;gB.x+=Math.sin(T*11)*.12}else gB.set(x,y,z);
+  g.position.copy(gB);gA.sub(gB);const l=Math.max(.01,gA.length()),r=st.have>0?.19*(.4+.6*st.have):.17*(1-.45*st.pull);g.quaternion.setFromUnitVectors(gU,gA.multiplyScalar(1/l));g.scale.set(r,l,r);g.visible=true}
 const floats=[];const float=(text,x,y,z,color='#fff',big=false)=>floats.push({text,x,y,z,color,big,t:0});
 let noteT=0,noteAct=null;
 function say(text,secs=4,label='',act=null){note.querySelector('span').textContent=text;const b=note.querySelector('button');b.textContent=label;b.hidden=!act;noteAct=act;noteT=secs;note.classList.add('on')}
@@ -315,37 +341,82 @@ function folk(dt,T){
     else if(p.state==='watch'){p.h=Math.atan2(B.x-p.x,B.z-p.z);p.moving=false;if(p.adm<9||!B.near(p))p.state='wander'}
     else if(p.state==='love'){if(!p.path.length){p.state='inside';S.clinic.push(p)}else if(walk(p,p.path[0][0],p.path[0][1],15,dt))p.path.shift()}
     else if(p.state==='leaving'){if(!p.path.length){if(p.studio&&!S.studio){p.state='inside';S.studio=p;S.studioT=0}else{p.state='wander';p.studio=false}}else if(walk(p,p.path[0][0],p.path[0][1],7,dt))p.path.shift()}
-    if(!p.donated&&(p.state==='wander'||p.state==='watch'))p.adm=Math.max(0,p.adm+(on&&!B.landed&&Math.hypot(p.x-B.x,p.z-B.z)<55&&B.y-height(p.x,p.z)<60?dt*6:-dt*.5));if(p.adm>=100&&!p.donated&&(p.state==='wander'||p.state==='watch')&&people.filter(q=>q.state==='love').length<8){p.state='love';p.path=routeToClinic(p);p.heart=0};
+    if(!p.donated&&(p.state==='wander'||p.state==='watch'))p.adm=Math.max(0,p.adm+(on&&!B.landed&&Math.hypot(p.x-B.x,p.z-B.z)<55&&B.y-height(p.x,p.z)<60?dt*6:-dt*.5));if(p.adm>=100&&!p.donated&&(p.state==='wander'||p.state==='watch')&&people.filter(q=>q.state==='love').length<8&&moved(p)){p.state='love';p.path=routeToClinic(p);p.heart=0};
     drawPerson(p,i,T,dt)});
   crowd.flush();dots.instanceMatrix.needsUpdate=true}
 
 /* ------------------------------------------------ flight ------------------------------------------------ */
-const B={x:-118,y:0,z:128,h:3.14,v:26,turn:0,flapA:0,ph:0,dive:0,land:null,off:0,bank:0,pitch:0,flap:0,landed:false,tired:false,trick:null,turnSum:0,cool:0,low:0,
+const B={x:-118,y:0,z:128,h:3.14,v:26,turn:0,flapA:0,ph:0,dive:0,land:null,off:0,bank:0,pitch:0,flap:0,landed:false,tired:false,trick:null,turnSum:0,cool:0,low:0,kx:0,ky:0,kz:0,hurt:0,hit:null,hits:0,
   near(p){return Math.hypot(p.x-this.x,p.z-this.z)<85}};
 B.y=height(B.x,B.z)+42;
 const keys={l:0,r:0,u:0,d:0,f:0};
+let ghost=false,first=true,half=0;const SPOT={x:PLAZA.x,z:PLAZA.z+42,h:2.9};
 let on=false,shake=0,T=0,eatT=0,camSnap=true,bumpCool=0;
-const TRICKS={roll:{n:'Roll',v:120,t:.9,cost:1},loop:{n:'Loop',v:140,t:1.7,cost:2},spin:{n:'Spiral',v:130,t:1.5,cost:1.5},circle:{n:'Full circle',v:60,cost:0},low:{n:'Low pass',v:50,cost:0}};
+/* each trick is something the bird says, and people answer */
+const TRICKS={roll:{n:'Roll',say:'Look up',v:120,t:.9,cost:1},loop:{n:'Loop',say:'I’m here',v:140,t:1.7,cost:2},spin:{n:'Spiral',say:'I’m hungry',v:130,t:1.5,cost:1.5},circle:{n:'Full circle',say:'Stay with me',v:60,cost:0},low:{n:'Low pass',say:'I see you',v:50,cost:0}};
+const REPLY=['It looked at me','I think it’s hungry','I can help','Is it talking to me?','I have something to give','Wait for me'];let reply=0,shrug=0;
+/* about seven in ten people understand; the rest see a bird and go back to what they were doing */
+const MOVED=.7,MISS=['Just a bird','What was that?','Hm.'],moved=p=>{if(Math.random()<MOVED)return true;p.adm=35;p.wait=1.6;return false};
 function reward(k){
   const t=TRICKS[k],recent=S.tricks.slice(-2),mult=S.tricks.length&&S.tricks[S.tricks.length-1]===k?.8:recent.includes(k)?1:S.tricks.length?1.5:1;
   S.tricks.push(k);if(S.tricks.length>6)S.tricks.shift();
-  let seen=0,won=0;const hg=B.y-height(B.x,B.z);
+  let seen=0,won=0,lost=0;const hg=B.y-height(B.x,B.z);
   for(const p of people){if(p.donated||(p.state!=='wander'&&p.state!=='watch'))continue;const d=Math.hypot(p.x-B.x,p.z-B.z);if(d>75)continue;
     seen++;p.adm+=t.v*mult*(1-d/170)*(hg<70?1:hg<120?.7:.35);p.wait=1.2;
-    if(p.adm>=100&&won<6){p.adm=100;p.state='love';p.path=routeToClinic(p);p.heart=0;won++}}
-  S.last={text:t.n+(mult>1?'  fresh ×1.5':''),t:2,sub:won?`${won} ${won>1?'people are':'person is'} going to the clinic`:seen?`${seen} watching`:'nobody below to see it'};
+    if(p.adm>=100&&won+lost>=6)p.adm=88;else if(p.adm>=100){if(!moved(p)){if(!lost++)float(`“${MISS[shrug++%MISS.length]}”`,p.x,height(p.x,p.z)+12,p.z,'#b9b9b4');continue}p.adm=100;p.state='love';p.path=routeToClinic(p);p.heart=0;if(won++<3)float(`“${REPLY[reply++%REPLY.length]}”`,p.x,height(p.x,p.z)+13+won*3,p.z,'#fff',true)}}
+  S.last={text:`“${t.say}”`,t:2.4,sub:won?`${won} ${won>1?'people':'person'} answered and ${won>1?'are':'is'} going to the clinic`:seen?`${seen} ${seen>1?'people are':'person is'} listening`:'Nobody below to hear it'};
   return won}
+/* Hitting a wall or a person frightens everybody: whatever trust there was is gone, and people on their way to the clinic go home. */
+function scare(what){let back=0;for(const p of people){p.adm=0;if(p.state==='love'){back++;p.state='leaving';p.heart=0;p.path=[[p.x,30],[p.hx,30],[p.hx,p.hz]]}else if(p.state==='watch')p.state='wander'}S.tricks.length=0;
+  S.last={text:what,t:2.6,sub:back?`Everyone got scared. ${back} ${back>1?'people':'person'} turned back from the clinic`:'Everyone got scared and stopped listening'};
+  if(!S.warned){S.warned=true;say('Crashing scares people. Keep clear of walls and heads, then ask again.',6)}}
+/* people are solid too: body, beak and wings against anyone standing under them */
+function bumpPeople(){if(hitCool>0)return;const sh=Math.sin(B.h),ch=Math.cos(B.h),span=4.7*(1-(B.dive||0)*.35);
+  for(const p of people){if(p.state==='inside')continue;const dx=p.x-B.x,dz=p.z-B.z;if(dx*dx+dz*dz>36)continue;const f=dx*sh+dz*ch,l=dx*ch-dz*sh,wing=Math.abs(l)>1.3,head=height(p.x,p.z)+5.5*p.s,y=B.y-(wing?0:1)-Math.sin(B.bank)*l;
+    if(y>head||Math.abs(l)>span||f<-2||f>(wing?1.2:2.9))continue;
+    hitCool=1;B.v*=.55;B.ky=11;B.hurt=.8;shake=Math.max(shake,.8);B.trick=null;const s=l>0?-1:1;B.kx=ch*s*6;B.kz=-sh*s*6;B.hit={t:.45,to:B.h+s*.5};B.hits++;S.energy=Math.max(1,S.energy-4);shed(p.x,head,p.z,7,PLUME,sh*B.v,ch*B.v);dust(p.x,head-3,p.z,6);p.face=Math.atan2(-dx,-dz);p.wait=2.5;p.moving=false;float('“Ow!”',p.x,head+4,p.z,'#fff',true);scare('You hit someone');return}}
 function doTrick(k){if(!on||B.landed||B.trick||B.tired)return;const t=TRICKS[k];if(S.energy<t.cost+2){say('Too hungry for tricks. Eat first.',2.5);return}
   if(B.y-height(B.x,B.z)<9&&k==='loop')B.y+=5;S.energy-=t.cost;B.trick={k,t:0}}
+/* The bird is checked at its body, beak, tail and along both wings. Shallow contact slides over; anything deeper is pushed out
+   the open side, and the harder you hit, the more it throws you. */
+const PTS=[[0,-.9,0,1],[0,-.2,2.5,1],[0,-.2,-2.2,0],[2.6,0,.3,0],[-2.6,0,.3,0],[4.9,.2,0,0],[-4.9,.2,0,0]],wo={x:0,z:0};let hitCool=0,brush=0;
+function bump(vy){
+  const live=on&&!ghost;
+  for(const[side,up0,fwd,body]of PTS){
+    const sh=Math.sin(B.h),ch=Math.cos(B.h),k=1-(B.dive||0)*.35,lx=side*k*Math.cos(B.bank),px=B.x+ch*lx+sh*fwd,pz=B.z-sh*lx+ch*fwd,py=B.y+up0-Math.sin(B.bank)*side*k+Math.sin(B.pitch)*fwd;
+    const T0=HIT.soft(px,pz);let H=HIT.hard(px,pz),leafy=false;
+    if(T0>py&&T0>H){if(body){H=T0;leafy=true}else if(live&&brush<=0){brush=.16;shed(px,py,pz,2,LEAF,sh*B.v,ch*B.v);B.v*=.985}}
+    if(H<=py)continue;
+    const deep=H-py;
+    if(deep<(body?leafy?2.2:1.3:.9)){B.y+=body?deep:deep*.6;
+      if(live&&body&&hitCool<=0&&(vy<-14||leafy)){hitCool=.35;B.v*=leafy?.9:.8;shake=Math.max(shake,leafy?.18:.4);if(leafy)shed(px,H,pz,5,LEAF,sh*B.v,ch*B.v);else{shed(px,H,pz,3,PLUME);dust(px,H,pz,5);B.ky=5}}
+      continue}
+    if(!HIT.out(px,py,pz,wo,leafy)){B.y+=Math.min(deep,.9);continue}
+    const nx=wo.x,nz=wo.z,G=leafy?HIT.soft:HIT.hard;for(let i=0,x=px,z=pz;i<22&&G(x,z)>py;i++){x+=nx*.35;z+=nz*.35;B.x+=nx*.35;B.z+=nz*.35}
+    if(!live){B.y+=.6;continue}
+    const into=Math.max(0,-(sh*nx+ch*nz)),pow=into*(body?1:.6)*clamp(B.v/30,.5,1.5)*(leafy?.6:1);
+    /* turn along the wall, to whichever side you were already going */
+    let tx=-nz,tz=nx;const sgn=(sh*tx+ch*tz)*1+(keys.l-keys.r)*.25*(tx*ch-tz*sh);if(sgn<0){tx=-tx;tz=-tz}
+    const o=.25+.75*pow,ax=tx+nx*o,az=tz+nz*o;if(hitCool<=0)B.hit={t:.3+.35*pow,to:Math.atan2(ax,az)};
+    B.kx=nx*(4+pow*17);B.kz=nz*(4+pow*17);if(!body)B.bank+=Math.sign(side)*-.22;
+    if(hitCool<=0){hitCool=.7;B.v*=1-.62*clamp(pow,0,1);B.hurt=Math.max(B.hurt,clamp(.25+pow,0,1));shake=Math.max(shake,.25+pow*1.1);const cost=pow>.25?Math.round(2+pow*4):1;S.energy=Math.max(1,S.energy-cost);
+      if(pow>.35&&B.trick){B.trick=null;B.ky=3}B.hits=(B.hits||0)+1;
+      shed(px,py,pz,leafy?8:3+Math.round(pow*8),leafy?LEAF:PLUME,nx*20,nz*20);if(!leafy)dust(px,py,pz,4+Math.round(pow*8),5);
+      if(pow>.25&&!leafy)scare(pow>.7?'Crash':'Bump');
+      if(pow>.25)float((leafy?'Rustle  −':'Energy −')+cost,B.x,B.y+7,B.z,'#ffb4a8',pow>.7)}
+    return}}
 function fly(dt){
   bumpCool-=dt;B.cool-=dt;B.low-=dt;
   const u=B,gy=Math.max(height(B.x,B.z),WATER);
   if(B.land){const L=B.land;L.t+=dt/L.d;const k=smooth(0,1,L.t);B.x=lerp(L.x,L.tx,k);B.z=lerp(L.z,L.tz,k);B.h=L.h+angle(L.th-L.h)*smooth(0,.7,L.t);B.y=lerp(L.y,L.ty,1-Math.pow(1-Math.min(1,L.t),2.2));B.bank=ease(B.bank,0,5,dt);B.pitch=ease(B.pitch,0,5,dt);B.v=26*(1-k);
     if(!L.puff&&L.t>.8){L.puff=1;dust(B.x,B.y-1.2,B.z,16)}if(L.t>=1){B.land=null;B.landed=true;B.sat=0}return}
   if(B.landed){B.sat=(B.sat||0)+dt;
-    B.y=ease(B.y,gy+.365*BS,8,dt);B.bank=ease(B.bank,0,6,dt);B.pitch=ease(B.pitch,0,6,dt);
+    B.y=ease(B.y,Math.max(gy,footing(B.x,B.z))+.365*BS,8,dt);B.bank=ease(B.bank,0,6,dt);B.pitch=ease(B.pitch,0,6,dt);
     const atFood=Math.hypot(B.x-STATION.x,B.z-STATION.z)<26;
-    if(atFood&&S.meat.length&&S.energy<96){eatT+=dt;if(eatT>1.8){eatT=0;takeMeat();S.eaten++;S.energy=Math.min(100,S.energy+32);float('Energy +32',B.x,B.y+7,B.z,'#b7f5c9',true)}}else eatT=0;
+    const M=atFood&&S.energy<96?S.meat[S.meat.length-1]:null;B.dish=M;
+    if(M){const a=Math.atan2(B.x-M.position.x,B.z-M.position.z),tx=M.position.x+Math.sin(a)*REACH*BS,tz=M.position.z+Math.cos(a)*REACH*BS,d=Math.hypot(tx-B.x,tz-B.z);B.h+=angle(a+Math.PI-B.h)*(1-Math.exp(-6*dt));
+      if(d>.22){eatT=0;const st=Math.min(d,dt*5.5);B.x+=(tx-B.x)/d*st;B.z+=(tz-B.z)/d*st;B.hop=(B.hop||0)+dt*9;B.y+=Math.abs(Math.sin(B.hop))*dt*7}
+      else{eatT+=dt;const top=M.children[2];if(top&&eatT>1.72&&eatT<2.6)top.visible=false;if(eatT>2.6){eatT=0;takeMeat();S.eaten++;S.energy=Math.min(100,S.energy+32);float('Energy +32',B.x,B.y+7,B.z,'#b7f5c9',true)}}}else eatT=0;
     if(B.tired){S.energy=Math.min(100,S.energy+dt*3);if(S.energy>=22){B.tired=false;say('Rested. Press ↑ to take off.',4)}}
     if(on&&!B.tired&&(keys.u||keys.f)){B.landed=false;B.y+=2.5;B.v=22;B.off=1.1;dust(B.x,B.y-3,B.z,14,8);hush()}
     return}
@@ -363,11 +434,11 @@ function fly(dt){
   for(const th of thermals)if(Math.hypot(th.x-B.x,th.z-B.z)<th.r){if(!keys.d&&!B.tired){climb+=10;if(on){S.energy=Math.min(100,S.energy+dt*.9)}}break}
   const r=Math.hypot(B.x,B.z);
   if(r>400){const want=Math.atan2(-B.x,-B.z);B.h+=angle(want-B.h)*Math.min(1,dt*(r-400)/14);if(on&&bumpCool<=0){bumpCool=6;say('The valley ends at the mountains.',2.5)}}
+  if(B.hit){B.hit.t-=dt;B.h+=angle(B.hit.to-B.h)*(1-Math.exp(-7*dt));turn*=.25;climb=Math.max(climb,1);if(B.hit.t<=0)B.hit=null}
   B.h+=turn*1.35*dt;B.v=ease(B.v,speed,1.6,dt);
-  const ox=B.x,oz=B.z;B.x+=Math.sin(B.h)*B.v*dt;B.z+=Math.cos(B.h)*B.v*dt;B.y+=climb*dt;
-  B.y=clamp(B.y,gy+3,200);
-  const roof=roofAt(B.x,B.z);
-  if(B.y<roof+2){if(roof-B.y<5||!on){B.y=roof+2}else{B.x=ox;B.z=oz;B.h+=Math.PI*.7;B.y+=2;shake=1;B.v=12;S.energy=Math.max(1,S.energy-4);if(bumpCool<=0){bumpCool=1.5;float('Bump  −4',B.x,B.y+7,B.z,'#ffb4a8')}}}
+  {const mx=Math.sin(B.h)*B.v+B.kx,mz=Math.cos(B.h)*B.v+B.kz,my=climb+B.ky,n=Math.max(1,Math.ceil(Math.hypot(mx,my,mz)*dt/.7)),s=dt/n;
+    for(let i=0;i<n;i++){B.x+=mx*s;B.z+=mz*s;B.y+=my*s;B.y=clamp(B.y,Math.max(height(B.x,B.z),WATER)+3,200);bump(my)}if(on&&!ghost)bumpPeople();
+    const f=Math.exp(-3.6*dt);B.kx*=f;B.kz*=f;B.ky*=f;B.hurt=Math.max(0,B.hurt-dt*1.7);hitCool-=dt;brush-=dt}
   B.bank=ease(B.bank,turn*.86,4.2,dt);B.pitch=ease(B.pitch,clamp(climb/40,-.55,.4),4,dt);
   /* tricks */
   if(B.trick){B.trick.t+=dt/TRICKS[B.trick.k].t;if(B.trick.t>=1){reward(B.trick.k);B.trick=null}}
@@ -376,8 +447,8 @@ function fly(dt){
     if(B.y-height(B.x,B.z)<15&&B.v>36&&B.low<=0&&people.some(p=>!p.donated&&Math.hypot(p.x-B.x,p.z-B.z)<22)){B.low=5;reward('low')}}
   /* land at the station, or rest anywhere when spent */
   const ds=Math.hypot(B.x-STATION.x,B.z-STATION.z),hg=B.y-gy;
-  if(on&&!B.trick&&!B.tired&&B.off<=0&&ds<20&&B.y-sy<16&&(keys.d||S.meat.length)){const a=Math.atan2(B.x-STATION.x,B.z-STATION.z),tx=STATION.x+Math.sin(a)*9.2,tz=STATION.z+Math.cos(a)*9.2;B.land={t:0,d:1.05,x:B.x,y:B.y,z:B.z,h:B.h,tx,tz,ty:height(tx,tz)+.365*BS,th:a+Math.PI};
-    if(!S.meat.length)say('No food yet. It comes when someone is moved enough to give.',5);else hush()}
+  if(on&&!B.trick&&!B.tired&&B.off<=0&&ds<20&&B.y-sy<16&&(keys.d||S.meat.length)){const a=Math.atan2(B.x-STATION.x,B.z-STATION.z),M=S.meat[S.meat.length-1],aa=M?Math.atan2(B.x-M.position.x,B.z-M.position.z):a,tx=M?M.position.x+Math.sin(aa)*REACH*BS:STATION.x+Math.sin(a)*9.2,tz=M?M.position.z+Math.cos(aa)*REACH*BS:STATION.z+Math.cos(a)*9.2;B.land={t:0,d:1.05,x:B.x,y:B.y,z:B.z,h:B.h,tx,tz,ty:footing(tx,tz)+.365*BS,th:aa+Math.PI};B.eatU=0;
+    if(!S.meat.length)say('No food yet. It comes when someone answers you.',5);else hush()}
   else if(B.tired&&hg<3.5){B.landed=true;B.sat=0;dust(B.x,B.y-1.2,B.z,12);say('Resting. You will be able to fly again shortly.',5)}}
 
 /* ------------------------------------------------ screen: labels, hearts, map ------------------------------------------------ */
@@ -430,8 +501,8 @@ function overlay(dt){
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;if(f.t>2.2){floats.splice(i,1);continue}const s=project(f.x,f.y+f.t*3,f.z);if(s.behind)continue;
     og.globalAlpha=clamp(2.2-f.t,0,1);og.font=(f.big?'500 17px ':'13px ')+MONO;og.textAlign='center';og.lineWidth=4;og.strokeStyle='rgba(0,0,0,.65)';og.strokeText(f.text,s.x,s.y);og.fillStyle=f.color;og.fillText(f.text,s.x,s.y);og.globalAlpha=1}
   if(S.last&&S.last.t>0){S.last.t-=dt;og.globalAlpha=clamp(S.last.t*2,0,1);og.textAlign='center';og.lineWidth=5;og.strokeStyle='rgba(0,0,0,.6)';
-    og.font='500 26px '+MONO;og.strokeText(S.last.text,W0/2,Hh*.3);og.fillStyle='#fff';og.fillText(S.last.text,W0/2,Hh*.3);
-    og.font='13px '+MONO;og.strokeText(S.last.sub,W0/2,Hh*.3+24);og.fillStyle='#ffd9d4';og.fillText(S.last.sub,W0/2,Hh*.3+24);og.globalAlpha=1}}
+    og.font='500 26px '+MONO;og.strokeText(S.last.text,W0/2,Math.max(Hh*.3,214));og.fillStyle='#fff';og.fillText(S.last.text,W0/2,Math.max(Hh*.3,214));
+    og.font='13px '+MONO;og.strokeText(S.last.sub,W0/2,Math.max(Hh*.3,214)+24);og.fillStyle='#ffd9d4';og.fillText(S.last.sub,W0/2,Math.max(Hh*.3,214)+24);og.globalAlpha=1}}
 /* minimap: the land is painted once */
 const map=$q('.g-map'),mg=map.getContext('2d'),MR=360,back=document.createElement('canvas');back.width=back.height=map.width;
 const gc={},gcC=new THREE.Color();
@@ -460,10 +531,10 @@ function hints(){
   if(S.energy<30&&S.meat.length)return'You are hungry. Land inside the red ring and eat.';
   if(S.energy<30)return'Hungry. Ride the pale rising air to save strength.';
   if(S.meat.length&&S.energy<75)return'Food is down. Dive into the red ring to land and eat.';
-  if(S.truck.state==='out')return'The truck is on its way. Follow it, or keep performing.';
-  if(people.some(p=>p.state==='love'))return'Someone is moved. Watch them walk to the clinic.';
-  if(S.clinic.length||S.tanks.some(t=>t!==null))return'Their cells are growing. Move more people meanwhile.';
-  return'Fly low over people and do tricks: Z roll, X loop, C spiral.'}
+  if(S.truck.state==='out')return'The truck is on its way. Follow it, or keep talking.';
+  if(people.some(p=>p.state==='love'))return'Someone answered. Watch them walk to the clinic.';
+  if(S.clinic.length||S.tanks.some(t=>t!==null))return'Their cells are growing. Ask more people meanwhile.';
+  return'Fly low over people and press Z, X or C to talk to them.'}
 let hudT=0;
 function hudUpdate(){
   hud.bar.style.width=S.energy+'%';hud.bar.parentElement.classList.toggle('low',S.energy<30);
@@ -473,24 +544,26 @@ function hudUpdate(){
   hud.steps.forEach((li,i)=>{li.classList.toggle('on',counts[i]>0);hud.n[i].textContent=counts[i]||''})}
 
 /* ------------------------------------------------ camera and frame ------------------------------------------------ */
-const pA=VU.pose(),pB=VU.pose(),pC=VU.pose(),mA=new THREE.Matrix4(),tip=V3(),hv=V3();let fovK=0,shT=0,camH=0;
+const pA=VU.pose(),pB=VU.pose(),pC=VU.pose(),mA=new THREE.Matrix4(),tip=V3(),hv=V3();let camT=0,fovK=0,shT=0,camH=0;
 function animateBird(dt){
   const up=on&&keys.u?1:0,want=B.land?.9:B.off>0?1:keys.f?1:B.trick?.55:up?.62:0;B.flapA=ease(B.flapA,want,want>B.flapA?7:3,dt);B.ph+=dt*lerp(5.5,B.off>0||B.land?11.5:9.2,B.flapA);
   const fast=clamp((B.v-32)/14,0,1)*(keys.d||B.v>40?1:0);B.dive=ease(B.dive,B.trick&&B.trick.k==='roll'?.8:fast,5,dt);
   VU.flying({bank:B.bank,turn:B.turn,dive:B.dive,flap:B.flapA,phase:B.ph,t:T,look:on?-.10:0},pA);
   if(B.land){const k=smooth(.05,.45,B.land.t),d=smooth(.80,1,B.land.t);VU.mixPose(pA,VU.FLARE,k*.95,pB);VU.beat(pB,B.ph,.55*k*(1-d));VU.mixPose(pB,VU.STAND,d,pA);pA.tuck=1-smooth(.1,.5,B.land.t)}
-  else if(B.landed){const eats=S.meat.length&&S.energy<96&&Math.hypot(B.x-STATION.x,B.z-STATION.z)<26;eats?VU.feeding(B.sat,1,pB):VU.resting(T,2,pB);B.eatK=ease(B.eatK??1,1,3,dt);if(B.sat<.5){VU.mixPose(VU.STAND,pB,smooth(0,.5,B.sat),pA)}else VU.mixPose(pB,pB,0,pA)}
+  else if(B.landed){const M=B.dish,eats=M&&eatT>0;if(eats)VU.feasting(eatT,0,{y:(M.position.y+.62-B.y)/BS,z:Math.hypot(M.position.x-B.x,M.position.z-B.z)/BS-.085},mealSt,pB);else{VU.resting(T,2,pB);mealSt.pull=mealSt.have=0;if(M){pB.lift+=Math.abs(Math.sin(B.hop||0))*.4;pB.fold-=.25}}B.eatK=ease(B.eatK??1,1,3,dt);if(B.sat<.5){VU.mixPose(VU.STAND,pB,smooth(0,.5,B.sat),pA)}else VU.mixPose(pB,pB,0,pA)}
   else if(B.off>.5){VU.mixPose(pA,VU.FLARE,smooth(.5,1.1,B.off)*.6,pB);VU.mixPose(pB,pB,0,pA)}
+  if(B.hurt>.01&&!B.landed&&!B.land){VU.mixPose(pA,VU.FLARE,B.hurt*.75,pB);VU.beat(pB,T*26,B.hurt*.35);VU.mixPose(pB,pB,0,pA)}
+  if(!B.landed)mealSt.pull=mealSt.have=0;
   bird.apply(pA,T,B.landed?.004:.012+clamp(B.v-26,0,24)*.0012);
   /* tip trails */
-  rig.updateMatrixWorld(true);const g=B.landed||B.land?0:clamp(Math.abs(B.bank)*.55+B.dive*.8+(B.trick?.9:0)-.25,0,1);
+  rig.updateMatrixWorld(true);B.dish&&B.landed?serve(gibs[0],bird,mealSt,B.dish.position.x,B.dish.position.y+.5,B.dish.position.z):gibs[0].visible=false;const g=B.landed||B.land?0:clamp(Math.abs(B.bank)*.55+B.dive*.8+(B.trick?.9:0)-.25,0,1);
   trails.forEach((tr,s)=>{bird.bone(VU.B.fl[s]+7,tip,.60);if(tr.q.length&&Math.hypot(tr.q[0][0]-tip.x,tr.q[0][1]-tip.y,tr.q[0][2]-tip.z)>9)tr.q.length=0;tr.q.unshift([tip.x,tip.y,tip.z,g]);if(tr.q.length>tr.n)tr.q.pop();for(let i=0;i<tr.n;i++){const q=tr.q[Math.min(i,tr.q.length-1)],w=.035+i*.0035;tr.p[i*6]=q[0];tr.p[i*6+1]=q[1]-w;tr.p[i*6+2]=q[2];tr.p[i*6+3]=q[0];tr.p[i*6+4]=q[1]+w;tr.p[i*6+5]=q[2];tr.a[i*2]=tr.a[i*2+1]=q[3]*.5*(1-i/tr.n)*smooth(0,3,i)}tr.g.attributes.position.needsUpdate=tr.g.attributes.al.needsUpdate=true})}
 function frame(dt){
   T+=dt;W.uT.value=T;
-  if(on||!calm){fly(dt);economy(dt);folk(dt,T)}
+  if(ghost){B.x=SPOT.x+Math.sin(T*.11)*9;B.z=SPOT.z+Math.sin(T*.17)*3;B.h=SPOT.h+Math.sin(T*.13)*.06;B.y=height(SPOT.x,SPOT.z)+34+Math.sin(T*.3)*.8;B.bank=B.pitch=B.turn=0;folk(dt,T);economy(dt)}else if(on||!calm){fly(dt);economy(dt);folk(dt,T)}
   const fx=Math.sin(B.h),fz=Math.cos(B.h);
   rig.position.set(B.x,B.y,B.z);rig.rotation.set(0,B.h,0);
-  const grounded=B.landed||B.land;bird.rotation.set(grounded?0:-B.pitch,0,grounded?0:-B.bank,'ZXY');trick.position.set(0,0,0);trick.rotation.set(0,0,0);
+  const grounded=B.landed||B.land;bird.rotation.set(grounded?0:-B.pitch-B.hurt*.35,0,grounded?0:-B.bank+Math.sin(T*24)*B.hurt*.22,'ZXY');trick.position.set(0,0,0);trick.rotation.set(0,0,0);
   if(B.trick){const e=smooth(0,1,B.trick.t),a=e*6.283;
     if(B.trick.k==='roll')trick.rotation.z=a;
     else if(B.trick.k==='loop'){trick.rotation.x=-a;trick.position.set(0,(1-Math.cos(a))*1.8,Math.sin(a)*1.8)}
@@ -498,7 +571,7 @@ function frame(dt){
   animateBird(dt);
   /* the others */
   const near=(x,z,r)=>(x-cam.position.x)**2+(z-cam.position.z)**2<r*r;
-  flock.forEach((f,i)=>{const vis=near(f.v.position.x,f.v.position.z,420);f.v.visible=vis;if(!vis)return;f.v.setLod(near(f.v.position.x,f.v.position.z,60)?(quality.tier>2?0:1):near(f.v.position.x,f.v.position.z,170)?1:2);if(!near(f.v.position.x,f.v.position.z,170)&&(frameN+i)%3)return;S.meat.length&&!f.up?VU.feeding(T,f.a,pC):VU.resting(T,f.a,pC);f.v.apply(pC,T,.004)});
+  flock.forEach((f,i)=>{const vis=near(f.v.position.x,f.v.position.z,420);f.v.visible=vis;if(!vis)return;f.v.setLod(near(f.v.position.x,f.v.position.z,60)?(quality.tier>2?0:1):near(f.v.position.x,f.v.position.z,170)?1:2);if(!near(f.v.position.x,f.v.position.z,170)&&(frameN+i)%3)return;if(f.plate)f.plate.visible=S.meat.length>0;if(S.meat.length&&!f.up){VU.feasting(T,f.a,{y:(f.plate.position.y+.42-f.v.position.y)/f.v.scale.x,z:.35},flSt,pC);f.v.apply(pC,T,.004);serve(gibs[1+i],f.v,flSt,f.plate.position.x,f.plate.position.y+.35,f.plate.position.z)}else{if(gibs[1+i])gibs[1+i].visible=false;VU.resting(T,f.a,pC);f.v.apply(pC,T,.004)}});
   thermals.forEach((th,k)=>{const vis=near(th.x,th.z,330);th.pts.visible=vis;if(vis){th.seed.forEach(([a,r,p],i)=>{const k=(p+T*.045)%1,an=a+T*.55+k*4;th.pos[i*3]=th.x+Math.cos(an)*r*th.r*.7;th.pos[i*3+1]=th.y+4+k*120;th.pos[i*3+2]=th.z+Math.sin(an)*r*th.r*.7});th.pts.geometry.attributes.position.needsUpdate=true}
     if(th.bird){const b=th.bird,an=T*.4+b.p,far=!near(th.x,th.z,200);b.v.position.set(th.x+Math.cos(an)*th.r,th.y+78+Math.sin(T*.13+b.p)*8,th.z+Math.sin(an)*th.r);b.v.rotation.set(0,-an,.38);b.v.setLod(far?2:1);if(!far||(frameN+k)%3===0){VU.flying({bank:-.38,turn:-.4,dive:0,flap:smooth(.86,.9,(T*.06+b.p)%1)*.7,phase:T*8,t:T+b.p*9},b.pose);b.v.apply(b.pose,T,.01)}}});
   for(const t of traffic){t.d+=t.v*t.dir*dt;if(t.d>t.R.L){t.d=t.R.L;t.dir=-1}else if(t.d<0){t.d=0;t.dir=1}place(t.car,t.R,t.d,t.dir)}
@@ -507,13 +580,14 @@ function frame(dt){
   puffs.l.forEach((q,i)=>{if(!q)return;q.t+=dt;const k=q.t/q.l;if(k>=1){puffs.p[i*3+1]=-999;puffs.l[i]=null;return}const d=Math.exp(-q.t*2.4);q.x+=q.vx*dt*d;q.y+=q.vy*dt*d;q.z+=q.vz*dt*d;puffs.p[i*3]=q.x;puffs.p[i*3+1]=q.y;puffs.p[i*3+2]=q.z;puffs.s[i*2]=q.s*(1+k*1.8);puffs.s[i*2+1]=(1-k)*.34});puffs.g.attributes.position.needsUpdate=puffs.g.attributes.sz.needsUpdate=true;
   if(frameN%60===0){const d=new Date(),m=d.getMinutes()/60,h=(d.getHours()%12+m)/12;hands.forEach(([a,b])=>{a.rotation.z=-h*6.283;b.rotation.z=-m*6.283})}
   {const q=smooth(22,70,Math.hypot(cam.position.x-STATION.x,cam.position.z-STATION.z));ringM.opacity=(S.meat.length?.95:.55)*(.35+.65*q);beam.material.uniforms.k.value=(S.meat.length?.62+Math.sin(T*3)*.10:.26)*q;beam.visible=q>.01}
+  drift(dt);
   /* camera: behind and above, so the ground stays readable; it leans and widens with speed */
-  const sit=B.landed||(B.land&&B.land.t>.5),back=sit?14.5:21.5,up=sit?6.4:9.4,h=sit?B.h+.75+Math.sin(T*.12)*.5:B.h-B.bank*.18;
+  camT=camSnap?B.h:camT+angle(B.h-camT)*(1-Math.exp(-(B.hit||B.hurt>.3?3.2:16)*dt));const sit=B.landed||(B.land&&B.land.t>.5),back=sit?14.5:21.5,up=sit?6.4:9.4,h=sit?B.h+.75+Math.sin(T*.12)*.5:camT-B.bank*.18;
   let cx=B.x-Math.sin(h)*back,cz=B.z-Math.cos(h)*back,cy=B.y+up-(sit?0:B.pitch*9);
-  cy=Math.max(cy,height(cx,cz)+(sit?2.6:5),roofAt(cx,cz)+4);
+  cy=Math.max(cy,height(cx,cz)+(sit?2.6:5),HIT.hard(cx,cz)+3.5,HIT.soft(cx,cz)+1.5);
   if(camSnap){cam.position.set(cx,cy,cz);camSnap=false}else cam.position.set(ease(cam.position.x,cx,6,dt),ease(cam.position.y,cy,4.5,dt),ease(cam.position.z,cz,6,dt));
   if(shake>.01&&!calm){cam.position.x+=(Math.random()-.5)*shake*2;cam.position.y+=(Math.random()-.5)*shake*2}shake*=Math.exp(-dt*5);
-  const ahead=sit?0:17;camH=ease(camH,sit?1.1:-2.5,4,dt);cam.lookAt(B.x+fx*ahead,B.y+camH,B.z+fz*ahead);if(!calm){cam.rotateZ(sit?0:B.bank*.10)}
+  const ahead=sit?0:17;camH=ease(camH,sit?1.1:-2.5,4,dt);cam.lookAt(B.x+Math.sin(camT)*ahead,B.y+camH,B.z+Math.cos(camT)*ahead);if(!calm){cam.rotateZ(sit?0:B.bank*.10)}
   fovK=ease(fovK,clamp((B.v-26)/22,-.2,1),3,dt);const fov=(sit?42:53)+fovK*(calm?0:9);if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}
   cam.updateMatrixWorld();sky.position.copy(cam.position);W.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);
   for(const b of[bird,...flock.map(f=>f.v),...thermals.filter(t=>t.bird).map(t=>t.bird.v)])if(b.visible)b.sun(SUN,cam,SUNC);
@@ -532,7 +606,7 @@ const PO={aoR:2.1,ao:.85,bloom:.22,threshold:1.25,rays:.42,sun:SUN,expo:.98,vig:
 function draw(){post.render(scene,cam,pw,ph,PO,'game',[0,0,pw,ph])}
 let pw=2,ph=2;
 function apply(){Tq=TIER[quality.tier];const s=Tq.sh>0;if(sun.castShadow!==s)sun.castShadow=s;if(s&&sun.shadow.mapSize.x!==Tq.sh){sun.shadow.mapSize.set(Tq.sh,Tq.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
-  Object.assign(sun.shadow.camera,{left:-Tq.sr,right:Tq.sr,top:Tq.sr,bottom:-Tq.sr,near:40,far:620});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=Tq.sh>2000?.22:.38;W.uSR.value=s?Tq.sr:0;GU.uGR.value=Tq.gr;grass.geometry.instanceCount=Tq.grass;grass.visible=Tq.grass>0;bird.setLod(quality.tier>=2?0:1);blob.visible=!s;flora.pos.set(1e9,0,0);size();tell()}
+  Object.assign(sun.shadow.camera,{left:-Tq.sr,right:Tq.sr,top:Tq.sr,bottom:-Tq.sr,near:40,far:620});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=Tq.sh>2000?.22:.38;W.uSR.value=s?Tq.sr:0;GU.uGR.value=Tq.gr;grass.geometry.instanceCount=Tq.grass;grass.visible=Tq.grass>0;bird.setLod(quality.tier>=2?0:1);blob.visible=!s&&!ghost;flora.pos.set(1e9,0,0);size();tell()}
 /* a simple round shadow for machines that draw no real ones */
 const blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(0.,0.,.02,.42*smoothstep(1.,.2,length(u-.5)*2.));}'}));blob.rotation.x=-Math.PI/2;blob.scale.set(9,6,1);blob.onBeforeRender=()=>{};scene.add(blob);
 const qb=document.querySelector('.crt-q'),LEVEL=['low','medium','high','very high'];
@@ -541,13 +615,13 @@ if(qb)qb.addEventListener('click',()=>{quality.set({auto:'high',high:'low',low:'
 
 /* ------------------------------------------------ control ------------------------------------------------ */
 const endBox=$q('.g-end'),startBox=$q('.g-start');
-function end(){leave();S.last=null;floats.length=0;endBox.querySelector('p').textContent=`${S.donors} people gave a little of themselves. It is up here with you now.`;endBox.hidden=false}
+function end(){leave();S.last=null;floats.length=0;endBox.querySelector('p').textContent=`You never said a word, and ${S.donors} people answered. A little of each of them is up here with you now.`;endBox.hidden=false}
 function reset(){
   Object.assign(S,{energy:80,delivered:0,eaten:0,clinic:[],clinicT:0,samples:0,courier:null,waiting:0,tanks:[null,null,null],ready:0,truck:{state:'idle',t:0,load:0,d:0},studio:null,studioT:0,donors:0,won:false,flockT:14,tricks:[],last:null});
   while(takeMeat());people.forEach(p=>Object.assign(p,{state:'wander',adm:0,donated:false,path:[],studio:false,x:p.hx+(p.x%9)-4,z:p.hz+(p.z%9)-4,tx:p.hx,tz:p.hz}));
-  Object.assign(B,{x:-118,z:128,h:3.14,v:26,bank:0,pitch:0,turn:0,land:null,off:0,dive:0,landed:false,tired:false,trick:null,turnSum:0});B.y=height(B.x,B.z)+42;camSnap=true;endBox.hidden=true;hush()}
-function take(){if(on||!endBox.hidden)return;on=true;screen.classList.add('flying');startBox.hidden=true;view.focus({preventScroll:true})}
-function leave(){if(!on)return;on=false;screen.classList.remove('flying');for(const k in keys)keys[k]=0;lit()}
+  Object.assign(B,{kx:0,ky:0,kz:0,hurt:0,hit:null,x:-118,z:128,h:3.14,v:26,bank:0,pitch:0,turn:0,land:null,off:0,dive:0,landed:false,tired:false,trick:null,turnSum:0});B.y=height(B.x,B.z)+42;camSnap=true;endBox.hidden=true;hush()}
+function take(){if(on||!endBox.hidden||!canFly())return;on=true;screen.classList.add('flying');startBox.hidden=true;view.focus({preventScroll:true})}
+function leave(){if(!on)return;on=false;startBox.hidden=!canFly()||S.won;screen.classList.remove('flying');for(const k in keys)keys[k]=0;lit()}
 $q('.g-go').addEventListener('click',e=>{e.stopPropagation();take()});
 view.addEventListener('click',take);
 endBox.querySelector('.g-book').addEventListener('click',()=>{onBook&&onBook()});
@@ -573,11 +647,16 @@ flora.update(cam,Tq.near,Tq.far,Tq.dens,true);
 try{await Promise.race([renderer.compileAsync(scene,cam),new Promise(r=>setTimeout(r,6000))])}catch(e){}
 let last=performance.now();
 (function loop(now){requestAnimationFrame(loop);
+  if(!canFly()&&quality.tier<2&&(half^=1))return;
   const dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;
   if(!isActive()){leave();return}
   if(document.hidden||document.documentElement.style.overflow==='hidden')return;
   if(!W0)size();
   blob.position.set(B.x,Math.max(height(B.x,B.z),WATER)+.35,B.z);frame(dt);gov.tick(now)})(last);
 screen.classList.add('ready');
-window.efGame={sim(sec){for(let t=0;t<sec;t+=.05){T+=.05;fly(.05);economy(.05);folk(.05,T)}camSnap=true},frame,S,B,keys,people,doTrick,reward,routeToClinic,height,roofAt,take,leave,reset,quality,places:{STATION,CLINIC,LAB,PLAZA,STUDIO},get on(){return on},renderer,scene,cam,PO,draw,flora};
+window.efGame={sim(sec){for(let t=0;t<sec;t+=.05){T+=.05;fly(.05);economy(.05);folk(.05,T)}camSnap=true},frame,S,B,keys,people,doTrick,reward,routeToClinic,height,roofAt,HIT,take,leave,reset,quality,places:{STATION,CLINIC,LAB,PLAZA,STUDIO},get on(){return on},renderer,scene,cam,PO,draw,flora};
+/* for the page: where the bird is on the screen, so the one flying in from outside can take its place */
+return{ok:()=>frameN>2,leave,ghost(g){if(g&&!ghost)camSnap=true;ghost=g;bird.visible=!g;blob.visible=!Tq.sh&&!g;if(!g)Object.assign(B,{kx:0,ky:0,kz:0,hurt:0,hit:null,v:26,land:null,landed:false,tired:false,trick:null,off:0,turnSum:0})},
+  aim(){const s=project(B.x,B.y,B.z);return{x:s.x,y:s.y,ppm:Hh/2/Math.tan(cam.fov*Math.PI/360)/s.d*BS}},
+  enter(){if(!endBox.hidden)reset();take();if(first){first=false;say('You are the vulture now. Press Z to say “look up” to the people below.',7)}}};
 }
