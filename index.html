@@ -130,6 +130,7 @@ section.s:first-child{border-top:0;padding-top:72px}
 .fly-read b{display:block;font-weight:300;font-size:20px;color:var(--ink);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .fly-read i{display:inline-block;margin-right:8px;font-style:normal;color:#e0453c}
 .fly-start p{text-shadow:0 0 10px #000,0 0 4px #000}
+.fly-att a{color:inherit;pointer-events:auto}
 .fly-places{left:32px;bottom:54px;width:360px}
 .fly-tabs{display:flex;gap:16px;margin-bottom:8px}
 .fly-tabs button{background:none;border:0;border-bottom:1px solid transparent;color:#a8a8a2;font:inherit;font-size:11px;padding:0 0 2px;cursor:pointer;text-shadow:0 0 6px #000}
@@ -2634,7 +2635,7 @@ const paint=city=>(m,part,kind)=>{if(PAINT[part]!=null&&m.color){m.color.set(PAI
   if(part==='water'&&m.emissive)m.emissive.set(0x0a1830)};
 
 /* ---- satellite colour for the ground, graded to evening; plain if it cannot be fetched ---- */
-const imagery={maxZoom:14,attribution:'Sentinel-2 cloudless 2016 © EOX (contains modified Copernicus data)',
+const imagery={maxZoom:14,attribution:'Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)',
   async load({z,x,y,signal}){
     try{const r=await fetch(`https://tiles.maps.eox.at/wmts?layer=s2cloudless_3857&style=default&tilematrixset=g&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix=${z}&TileCol=${x}&TileRow=${y}`,{signal});
       if(!r.ok)throw 0;return await createImageBitmap(await r.blob())}
@@ -2757,7 +2758,7 @@ group(true);
 const take=()=>{if(on||!W)return;on=true;root.classList.add('on');document.body.classList.add('flying');view.focus({preventScroll:true});
   scrollTo({top:0,behavior:'smooth'});if(!landed&&!msgAct)say(goal(W.S),6)};
 const leave=()=>{if(!on)return;on=false;root.classList.remove('on');document.body.classList.remove('flying');for(const k in keys)keys[k]=0;lit()};
-view.addEventListener('click',e=>{if(!e.target.closest('.fly-msg,.fly-places'))take()});
+view.addEventListener('click',e=>{if(!e.target.closest('.fly-msg,.fly-places,.fly-att'))take()});
 msg.querySelector('button').addEventListener('click',e=>{e.stopPropagation();const act=msgAct;if(act)act()});
 document.addEventListener('pointerdown',e=>{if(on&&!view.contains(e.target))leave()});
 addEventListener('blur',leave);
@@ -2891,7 +2892,8 @@ function frame(dt){
     drawRadar();
     const state=W.failed?'The land did not load. You can still fly, over blank ground.':W.map.ready?intro(W.S):'Loading '+W.S.k+'…';
     if(state!==shown){status.textContent=shown=state}
-    att.textContent=W.map.attributions.join(' · ').replace(/<[^>]+>/g,'').replace(/&copy;/g,'©')+(W.S.city?'':' · General area only, not the exact feeding spot.')}
+    att.textContent=W.map.attributions.join(' · ').replace(/<[^>]+>/g,'').replace(/&copy;/g,'©')+(W.S.city?'':' · General area only, not the exact feeding spot.');
+    att.innerHTML=att.innerHTML.replace('https://s2maps.eu','<a href="https://s2maps.eu" target="_blank" rel="noopener">https://s2maps.eu</a>')}
   renderer.render(scene,cam)}
 
 function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,-w*.035,-h*.06,w,h)}
