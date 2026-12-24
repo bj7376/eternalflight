@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Eternal Flight — Tissue donation for wild vultures</title>
+<link id="favicon" rel="icon" type="image/png" href="data:,">
 <meta name="description" content="Grow a small part of yourself into food for wild vultures.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
@@ -33,7 +34,9 @@ p{max-width:62ch}
 .bar{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;align-items:center;gap:32px;height:58px}
 .logo{display:flex;gap:10px;align-items:center;font-size:13px;letter-spacing:.06em;white-space:nowrap;cursor:pointer;background:none;border:0}
-.logo svg{transition:transform .9s}.logo:hover svg{transform:rotate(180deg)}
+.logo canvas{width:76px;height:42px;display:block}
+@media(max-width:1120px){.logo canvas{width:56px;height:31px}}
+@media(max-width:1120px) and (min-width:861px){.bar .wrap{gap:16px}.links{gap:14px}.logo>span{display:none}}
 .links{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;position:relative}
 .links::-webkit-scrollbar{display:none}
 .links a{color:var(--mute);text-decoration:none;font-size:12px;padding:19px 10px;white-space:nowrap;transition:color .2s}
@@ -66,7 +69,9 @@ section.s:first-child{border-top:0;padding-top:72px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 @media(max-width:860px){.grid3{grid-template-columns:1fr}}
 /* ---------- landing ---------- */
-.hero{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center;padding:80px 0 40px}
+.hero{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center;padding:52px 0 210px;position:relative}
+.hero>div{position:relative;z-index:1}
+.herobg{position:absolute;left:50%;width:100vw;height:460px;bottom:-70px;transform:translateX(-50%);pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 42%);mask-image:linear-gradient(transparent,#000 42%)}
 .hero h1{margin-bottom:14px;max-width:12ch}
 .hero .sub{font-size:17px;color:var(--ink);margin-bottom:22px;letter-spacing:-.02em}
 .hero p{color:#c8c8c3;max-width:46ch}
@@ -78,7 +83,8 @@ section.s:first-child{border-top:0;padding-top:72px}
 .feedbar ol{list-style:none;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:10px;font-size:11px;color:var(--dim)}
 .feedbar li{transition:color .3s;border-left:1px solid var(--line);padding-left:6px}
 .feedbar li.on{color:var(--ink);border-color:var(--ink)}
-@media(max-width:700px){.feedbar ol{grid-template-columns:repeat(4,1fr)}}
+#clinicbar ol{grid-template-columns:repeat(6,1fr)}
+@media(max-width:700px){.feedbar ol{grid-template-columns:repeat(4,1fr)}#clinicbar ol{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){.feed3d{aspect-ratio:4/3}}
 .feed3d::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:none;z-index:1}
 .hero3d{position:relative;aspect-ratio:3/2;background:radial-gradient(ellipse at 50% 45%,#181818 0%,#000 70%);border:1px solid var(--line);overflow:hidden}
@@ -337,7 +343,8 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
   section.s:first-child{padding-top:40px}
   .shead{margin-bottom:28px}
   h2{font-size:24px;margin-bottom:14px}
-  .hero{padding:36px 0 10px;gap:28px}
+  .hero{padding:36px 0 170px;gap:28px}
+  .herobg{height:300px;bottom:-60px}
   .hero h1{font-size:34px;margin-bottom:18px}
   .hero .ph,.hero3d{order:-1}
   .hero3d{aspect-ratio:1/1}
@@ -390,7 +397,7 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 <body class="landing">
 
 <div class="bar"><div class="wrap">
-  <button class="logo" data-home aria-label="Eternal Flight home"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"><circle cx="9" cy="9" r="8"/><path d="M2 11c4-1 9-4 14-8"/></svg><span>Eternal Flight</span></button>
+  <button class="logo" data-home aria-label="Eternal Flight home"><canvas id="logoc" aria-hidden="true"></canvas><span>Eternal Flight</span></button>
   <nav class="links" id="links" aria-label="Sections">
     <a href="#how">How it works</a><a href="#process">Process</a><a href="#stations">Stations</a><a href="#track">Track your tissue</a><a href="#faq">Questions</a>
     <i class="ink" id="ink"></i>
@@ -404,6 +411,7 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 <!-- =================== LANDING =================== -->
 <main class="view on" id="landing"><div class="wrap">
   <section class="hero">
+    <canvas class="herobg" id="herobg" aria-hidden="true"></canvas>
     <div>
       <h1>Become the bird above your head.</h1>
       <p>We take a tiny sample of muscle from your arm and grow it in a lab until there is enough to feed wild vultures. Then we send it to feeding stations in Korea, Mongolia, Nepal and Spain, each one close to a place where vultures breed or spend the winter and can no longer find enough food on their own. You don't just watch them from a distance. You become part of them.</p>
@@ -447,6 +455,8 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 
   <section class="s" id="how">
     <div class="shead"><div><h2>It starts with a short visit.</h2><p class="mute">You give your sample at a partner clinic. It takes about twenty minutes, most of it paperwork, and you walk home the same day.</p></div></div>
+    <div class="feed3d" id="clinic3d" role="img" aria-label="Animation: inside a partner clinic, a donor checks in, signs a consent form, has a sample taken from the upper arm, and leaves as a courier carries the chilled box away."><p class="h3-cap" aria-hidden="true"></p></div>
+    <div class="feedbar" id="clinicbar" aria-hidden="true"><div class="fbtrack"><i></i></div><ol><li data-a="0" data-b="4">Arrive</li><li data-a="4" data-b="9">Consent</li><li data-a="9" data-b="12">Numbing</li><li data-a="12" data-b="16.5">Sampling</li><li data-a="16.5" data-b="20">Chilled box</li><li data-a="20" data-b="26">Go home</li></ol></div>
     <div class="steps">
       <div class="grid3">
         <div><span class="label">Step 1</span><h3>Book</h3><p>Answer the screening questions, sign the consent form and choose a clinic and a feeding station.</p></div>
@@ -738,18 +748,12 @@ const startHash=location.hash.slice(1);
 if(secs.includes(startHash))showView('details','#'+startHash);
 </script>
 <script>
-/* ---------- why you: one set of dots, four states ---------- */
-(()=>{
-const fig=document.querySelector('.why'),cv=document.getElementById('whyc'),g=cv.getContext('2d'),
-  items=[...document.querySelectorAll('.pitch .reasons li')],
-  N=2568,PACKS=214,COLS=18;
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const P=Array.from({length:N},(_,i)=>({a:rnd(),b:rnd(),c:rnd(),k:.05+rnd()*.09,x:0,y:0,z:0,r:196,gg:64,bl:58,al:0}));
-/* vulture seen from above: x span, z toward the head */
+/* ---------- one vulture, seen from above, as points: used by the logo, tab icon, backdrop and Why you ---------- */
+window.efBird=(()=>{
 const WING=[[.08,.2],[.4,.27],[.66,.25],[.98,.21],[1,-.12],[.7,-.25],[.4,-.29],[.08,-.22]];
 const inPoly=(x,z)=>{let c=false;for(let i=0,j=WING.length-1;i<WING.length;j=i++){const[a,b]=WING[i],[d,e]=WING[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c};
-P.forEach((p,i)=>{
-  const side=i%2?1:-1,part=rnd();let x=0,y=0,z=0,sh=1;
+function point(rnd,side){
+  const part=rnd();let x=0,y=0,z=0,sh=1;
   if(part<.56){do{x=.08+rnd()*.92;z=-.3+rnd()*.58}while(!inPoly(x,z));x*=side;sh=.5+.5*(z+.3)/.58}
   else if(part<.70){const f=Math.floor(rnd()*6),t=rnd(),tip=[1.3,1.36,1.37,1.34,1.28,1.2][f];
     x=side*(.96+(tip-.96)*t);z=.2-f*.062+(.1-f*.042)*t+(rnd()-.5)*.032*(1-t*.6);sh=.75}
@@ -757,7 +761,101 @@ P.forEach((p,i)=>{
   else if(part<.92){const u=rnd()*6.283,v=Math.acos(2*rnd()-1);x=.062*Math.sin(v)*Math.cos(u);y=.055*Math.cos(v)+.02;z=.41+.075*Math.sin(v)*Math.sin(u)}
   else if(part<.935){const t=rnd();x=(rnd()-.5)*.035*(1-t);z=.47+t*.09;sh=1.1}
   else{const t=rnd();x=(rnd()*2-1)*(.08+.1*t);z=-.28-t*.3+Math.abs(x)*.25;sh=.65}
-  p.v={x,y,z,sh};
+  return{x,y,z,sh}}
+function seeded(seed){return()=>(seed=(seed*16807)%2147483647)/2147483647}
+return{point,seeded}
+})();
+
+/* ---------- brand mark: the dot vulture for the logo and the browser tab ---------- */
+(()=>{
+/* right half, centre outward; head at the top, fingered flight feathers at the tip */
+const BIG=['#.............','##............','##########.###','###########...','##############','##########....',
+           '#########.###.','##............','###...........'],
+  SMALL=['#.......','#.......','########','######..','########','####.##.','#.......','##......'];
+const dots=rows=>rows.flatMap((r,j)=>[...r].flatMap((c,i)=>c!=='#'?[]:(i?[i,-i]:[0]).map(x=>({x,z:j,n:Math.abs(x)/(r.length-1)}))));
+const big=dots(BIG),small=dots(SMALL);
+const red=(d,rows)=>Math.abs(d.x)<=(rows===9?2:1)&&d.z>=2&&d.z<=(rows===9?4:3);
+
+const btn=document.querySelector('.logo'),cv=document.getElementById('logoc'),g=cv.getContext('2d'),
+  dpr=Math.min(3,devicePixelRatio||1),W=76,H=42;
+cv.width=W*dpr;cv.height=H*dpr;
+let mx=.5,my=.5,yaw=0,pitch=0,burst=0,fast=false,phase=0,prev=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true});
+btn.addEventListener('pointerenter',()=>fast=true);btn.addEventListener('pointerleave',()=>fast=false);
+btn.addEventListener('pointerdown',()=>burst=1);
+function frame(now){
+  requestAnimationFrame(frame);
+  if(now-prev<33&&now>=prev)return;const dt=Math.min(.1,Math.max(0,(now-prev)/1000));prev=now;
+  phase+=dt*(fast?9:2.4);burst*=Math.pow(.03,dt);
+  yaw+=((mx-.1)*.8+Math.sin(phase*.23)*.12-yaw)*.12;pitch+=((my-.3)*.7-pitch)*.12;
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),u=2.65;
+  big.forEach((d,i)=>{
+    /* the silhouette faces the viewer; wing beats move the tips up and toward you */
+    const lift=Math.sin(phase-d.n*1.1)*7*Math.pow(d.n,1.6)+d.n*d.n*2,x=d.x*u,h=(4-d.z)*u*1.08+lift*.75,
+      X=x*cy+lift*sy,Z=-x*sy+lift*cy,Y=h*cp-Z*sp,D=h*sp+Z*cp,f=150/(150-D),a=i*2.4,b=burst*(3+i%9);
+    g.fillStyle=red(d,9)?'#e0453c':`rgba(240,240,236,${Math.max(.55,Math.min(1,.82+D/60))})`;
+    g.beginPath();g.arc(W/2+X*f+Math.cos(a)*b,H/2+1-Y*f+Math.sin(a)*b,1.08*f,0,6.283);g.fill()})}
+requestAnimationFrame(frame);
+
+/* tab icon: a coarser bird, so it still reads at 16 px */
+const ic=document.createElement('canvas');ic.width=ic.height=64;const x=ic.getContext('2d'),link=document.getElementById('favicon');
+window.efIcon=t=>{x.clearRect(0,0,64,64);x.fillStyle='#000';x.beginPath();x.roundRect?x.roundRect(0,0,64,64,12):x.rect(0,0,64,64);x.fill();
+  small.forEach(d=>{const lift=Math.sin(t*2.6-d.n)*11*Math.pow(d.n,1.5)+d.n*d.n*5;
+    x.fillStyle=red(d,8)?'#ff4a40':'#f0f0ec';x.beginPath();x.arc(32+d.x*4.1,14+d.z*5.6-lift,2.35,0,6.283);x.fill()});
+  return ic.toDataURL('image/png')};
+let t=0;if(link){link.href=efIcon(.6);setInterval(()=>{if(document.hidden)return;t+=.2;link.href=efIcon(t)},200)}
+})();
+
+/* ---------- backdrop: an arm that carries on into a wing ---------- */
+(()=>{
+const hero=document.querySelector('.hero'),cv=document.getElementById('herobg');if(!cv)return;
+const g=cv.getContext('2d'),rnd=efBird.seeded(23),
+  bird=Array.from({length:2600},(_,i)=>efBird.point(rnd,i%2?1:-1));
+/* arm: tubes along a path, in the same units as the bird (its left wingtip is at x = -1.37) */
+const arm=[],TUBE=(path,radii,n)=>{for(let i=0;i<n;i++){const u=rnd()*(path.length-1),k=Math.min(path.length-2,Math.floor(u)),f=u-k,
+    [ax,ay]=path[k],[bx,by]=path[k+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),r=radii[k]+(radii[k+1]-radii[k])*f,a=rnd()*6.283;
+    arm.push({x:ax+dx*f-dy/L*Math.cos(a)*r,y:ay+dy*f+dx/L*Math.cos(a)*r,z:Math.sin(a)*r,u:(k+f)/(path.length-1)})}};
+/* shoulder, upper arm, elbow, forearm, wrist, palm */
+TUBE([[-3.75,-.78],[-3.25,-.56],[-2.78,-.4],[-2.35,-.22],[-1.93,-.04],[-1.67,.02],[-1.48,.03]],[.2,.19,.13,.145,.065,.1,.08],2300);
+/* four fingers reaching into the flight feathers, and a thumb */
+[[[-1.5,.09],[-1.3,.15],[-1.12,.18]],[[-1.48,.045],[-1.24,.07],[-1.02,.075]],[[-1.48,0],[-1.25,-.015],[-1.04,-.035]],[[-1.5,-.045],[-1.31,-.08],[-1.14,-.125]]]
+  .forEach(f=>TUBE(f,[.032,.027,.016],110));
+TUBE([[-1.66,.08],[-1.53,.19],[-1.39,.25]],[.045,.033,.019],90);
+/* what travels: from the sample point on the upper arm, through the hand, into the breast */
+const ROUTE=[[-2.98,-.47],[-2.35,-.22],[-1.93,-.04],[-1.48,.03],[-1.05,.04],[-.55,.02],[-.05,0]],
+  flow=Array.from({length:90},()=>({o:rnd(),dx:(rnd()-.5)*.09,dy:(rnd()-.5)*.09}));
+const at=u=>{const s=u*(ROUTE.length-1),k=Math.min(ROUTE.length-2,Math.floor(s)),f=s-k;return[ROUTE[k][0]+(ROUTE[k+1][0]-ROUTE[k][0])*f,ROUTE[k][1]+(ROUTE[k+1][1]-ROUTE[k][1])*f]};
+let W=0,H=0,dpr=1,sc=100,cx=0,cy=0,on=true,prev=0;
+function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+  const small=W<700;sc=small?W/4.7:Math.min(W/5.6,H/1.75);cx=small?W*.72:Math.min(W*.71,W/2+sc*1.25);cy=H*.6}
+new ResizeObserver(size).observe(cv);size();
+new IntersectionObserver(es=>on=es[es.length-1].isIntersecting).observe(cv);
+function draw(t){
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const P=.98,sp=Math.sin(P),cp=Math.cos(P),dot=Math.max(1.1,sc/150);
+  const put=(X,Y,d,col)=>{g.fillStyle=col;g.fillRect(cx+X*sc-d/2,cy-Y*sc-d/2,d,d)};
+  arm.forEach((p,i)=>{const breathe=Math.sin(t*.9-p.u*4)*.008,d=dot*(1+p.z*2.2),near=Math.max(0,p.u-.72)/.28;
+    put(p.x,p.y+breathe,d,`rgba(232,${190+near*6|0},${170+near*6|0},${(.42+p.z*.9).toFixed(2)})`)});
+  bird.forEach(p=>{const ax=Math.abs(p.x),lift=Math.sin(t*1.3)*.13*Math.pow(ax/1.37,1.7)*(p.x<0?.25:1),
+      Y=(p.y+lift)*cp+p.z*sp,D=p.z*cp-(p.y+lift)*sp;
+    put(p.x,Y,dot*(1+D*.5),`rgba(208,205,196,${(.42*Math.min(1,p.sh)).toFixed(2)})`)});
+  flow.forEach(p=>{const u=(p.o+t*.07)%1,[x,y]=at(u),a=Math.sin(u*Math.PI)*.5+.4;put(x+p.dx*(1-u*.4),y+p.dy,dot*1.6,`rgba(224,69,60,${a.toFixed(2)})`)});
+  const beat=(t*.8)%1,[sx,sy]=ROUTE[0];put(sx,sy,dot*3.4,'#e0453c');
+  g.strokeStyle=`rgba(224,69,60,${(.7*(1-beat)).toFixed(2)})`;g.lineWidth=1;g.beginPath();g.arc(cx+sx*sc,cy-sy*sc,4+beat*16,0,6.283);g.stroke()}
+(function loop(now){requestAnimationFrame(loop);if(!on||!W||(now-prev<33&&now>=prev))return;prev=now;draw((now||0)/1000)})(0);
+})();
+</script>
+<script>
+/* ---------- why you: one set of dots, four states ---------- */
+(()=>{
+const fig=document.querySelector('.why'),cv=document.getElementById('whyc'),g=cv.getContext('2d'),
+  items=[...document.querySelectorAll('.pitch .reasons li')],
+  N=2568,PACKS=214,COLS=18;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const P=Array.from({length:N},(_,i)=>({a:rnd(),b:rnd(),c:rnd(),k:.05+rnd()*.09,x:0,y:0,z:0,r:196,gg:64,bl:58,al:0}));
+P.forEach((p,i)=>{
+  p.v=efBird.point(rnd,i%2?1:-1);
   /* one in nine dots is yours: breast and inner-wing muscle */
   p.mine=i%9===0;
   if(p.mine){const s=rnd()<.5?-1:1;p.m=rnd()<.55?{x:s*(.02+rnd()*.13),y:.07,z:-.1+rnd()*.24}:{x:s*(.12+rnd()*.4),y:.03,z:.1+rnd()*.12-rnd()*.04}}
@@ -1618,6 +1716,174 @@ function frame(now){
   r.render(scene,cam);
 }
 function size(){const w=box.clientWidth,h=box.clientHeight;if(!w)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.2?44:28;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(box);size();
+const vis=watch(box);(function loop(now){requestAnimationFrame(loop);if(vis())frame(now||0)})();
+})();
+
+/* =============================== CLINIC VISIT =============================== */
+(function(){
+const box=document.getElementById('clinic3d');if(!box)return;
+const r=mkRenderer();r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;box.appendChild(r.domElement);
+const cap=box.querySelector('.h3-cap');
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x000000,14,30);
+const cam=new THREE.PerspectiveCamera(28,2,.1,80);
+scene.add(new THREE.HemisphereLight(0xf2f4ff,0x222222,1.15));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(-3,8,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:6,bottom:-6});scene.add(sun);
+const lamp=new THREE.PointLight(0xfff1dd,4,5);lamp.position.set(.9,2.6,.8);scene.add(lamp);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o));
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=t=>Math.max(0,Math.min(1,t)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const add=(geo,m,x=0,y=0,z=0,parent=scene)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
+const bx=(a,b,c,m,x,y,z,parent)=>add(new THREE.BoxGeometry(a,b,c),m,x,y,z,parent);
+
+/* room */
+const white=mat(0xdcdcd6,{roughness:.5}),steel=mat(0xb4b4ae,{metalness:.7,roughness:.35}),dark=mat(0x1d1d1d,{roughness:.5}),red=mat(0x9b2a2a);
+const floor=add(new THREE.PlaneGeometry(22,7),mat(0x55554f,{roughness:.9}),0,0,.6);floor.rotation.x=-Math.PI/2;
+for(let x=-10;x<=10;x++)bx(.008,.002,7,mat(0x3c3c38),x,.001,.6);
+bx(22,3.6,.12,mat(0x4b4b47,{roughness:1}),0,1.8,-1.7);
+bx(22,.06,.04,white,0,1.0,-1.62);
+const door=x=>{bx(1.15,2.35,.05,mat(0x0b0b0b),x,1.17,-1.62);[[x-.62,1.19,.09,2.42],[x+.62,1.19,.09,2.42]].forEach(([a,b,w,h])=>bx(w,h,.1,white,a,b,-1.6));bx(1.33,.09,.1,white,x,2.42,-1.6)};
+door(-5.6);door(5.6);
+/* wall art drawn on canvas */
+const panel=(w,h,px,py,z,draw)=>{const c=document.createElement('canvas');c.width=Math.round(w*256);c.height=Math.round(h*256);const g=c.getContext('2d');
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const m=add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}),px,py,z);
+  const paint=(...a)=>{g.clearRect(0,0,c.width,c.height);draw(g,c.width,c.height,...a);tex.needsUpdate=true};return{m,paint}};
+/* consent screen: boxes tick as the donor answers */
+const screen=panel(1.3,.85,-2.6,1.95,-1.6,(g,w,h,n=0)=>{g.fillStyle='#0d0d0d';g.fillRect(0,0,w,h);g.fillStyle='#f0f0ec';g.fillRect(28,26,150,10);
+  for(let i=0;i<4;i++){const y=66+i*36;g.strokeStyle='#8e8e89';g.lineWidth=3;g.strokeRect(28,y,20,20);g.fillStyle='#55554f';g.fillRect(66,y+6,w-110-(i%2)*50,8);
+    if(i<n){g.strokeStyle='#f0f0ec';g.lineWidth=5;g.beginPath();g.moveTo(31,y+10);g.lineTo(37,y+17);g.lineTo(50,y+1);g.stroke()}}});screen.paint();
+/* a poster of the dot vulture */
+panel(1.5,.9,1.0,2.05,-1.6,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);const rnd=efBird.seeded(5);
+  for(let i=0;i<1100;i++){const p=efBird.point(rnd,i%2?1:-1);g.fillStyle=Math.abs(p.x)<.3&&p.z>-.04&&p.z<.2?'#e0453c':'#d8d6ce';g.fillRect(w/2+p.x*w*.34,h*.52-p.z*w*.34,3,3)}}).paint();
+/* reception desk */
+bx(.75,.98,1.0,white,-3.0,.49,.05);bx(.86,.05,1.1,dark,-3.0,1.0,.05);
+const pad=bx(.34,.02,.26,dark,-3.22,1.035,.3);bx(.3,.006,.22,new THREE.MeshBasicMaterial({color:0xcfd6dc}),-3.22,1.05,.3);
+bx(.05,.34,.5,dark,-2.8,1.22,-.2);
+/* treatment chair */
+const chairM=mat(0x2f3a3a,{roughness:.6});
+bx(.62,.13,.66,chairM,.72,.52,0);const back=bx(.14,.8,.64,chairM,.34,.92,0);back.rotation.z=.2;
+bx(.5,.07,.12,chairM,.9,.78,.36);bx(.07,.26,.07,steel,1.05,.63,.36);
+add(new THREE.CylinderGeometry(.08,.08,.46,12),steel,.72,.23,0);add(new THREE.CylinderGeometry(.34,.36,.05,20),steel,.72,.025,0);
+/* exam lamp */
+add(new THREE.CylinderGeometry(.02,.02,2.2,8),steel,-.05,1.1,-.75);const arm1=add(new THREE.CylinderGeometry(.018,.018,1,8),steel,.4,2.28,-.4);arm1.quaternion.setFromUnitVectors(UP,V(.9,.15,.7).normalize());
+const shade=add(new THREE.ConeGeometry(.2,.18,20,1,true),mat(0xdcdcd6,{side:THREE.DoubleSide}),.86,2.3,-.02);
+/* instrument trolley and the chilled box on its counter */
+bx(.6,.04,.44,steel,1.95,.86,-.55);[[1.7,-.73],[2.2,-.73],[1.7,-.37],[2.2,-.37]].forEach(([x,z])=>add(new THREE.CylinderGeometry(.012,.012,.86,6),steel,x,.43,z));
+[0,1,2].forEach(i=>add(new THREE.CylinderGeometry(.025,.025,.11,10),white,1.82+i*.1,.94,-.6));
+bx(.85,.86,.62,white,3.2,.43,-.35);bx(.9,.04,.66,dark,3.2,.88,-.35);
+const cool=new THREE.Group();scene.add(cool);
+bx(.46,.24,.3,white,0,0,0,cool);bx(.47,.05,.31,red,0,-.03,0,cool);bx(.4,.02,.24,dark,0,.125,0,cool);
+const lidH=new THREE.Group();lidH.position.set(0,.12,-.15);cool.add(lidH);bx(.46,.05,.3,white,0,.025,.15,lidH);bx(.2,.03,.03,dark,0,.07,.15,lidH);
+const COOL=V(3.2,1.02,-.35);
+
+/* ---- people: joints in, limbs drawn between them ---- */
+const J=['hip','chest','head','ls','le','lh','rs','re','rh','lp','lk','lf','rp','rk','rf'];
+function person({top,pants,skin,shoes,sleeve,hair}){
+  const g=new THREE.Group();scene.add(g);
+  const bone=(m,r1,r2=r1*.8)=>{const c=add(new THREE.CylinderGeometry(r2,r1,1,12),m,0,0,0,g),a=add(new THREE.SphereGeometry(r1,12,10),m,0,0,0,g),b=add(new THREE.SphereGeometry(r2,12,10),m,0,0,0,g),d=V(0,0,0);
+    return(p,q)=>{c.position.copy(p).lerp(q,.5);d.copy(q).sub(p);c.scale.y=Math.max(.001,d.length());c.quaternion.setFromUnitVectors(UP,d.normalize());a.position.copy(p);b.position.copy(q)}};
+  const torso=bone(top,.14,.17),neck=bone(skin,.05,.05),head=add(new THREE.SphereGeometry(.125,20,16),skin,0,0,0,g),
+    cap_=add(new THREE.SphereGeometry(.132,20,12,0,6.283,0,1.45),hair,0,0,0,g),
+    sh=bone(top,.075,.075),hips=bone(pants,.1,.1),
+    ua=[0,1].map(()=>bone(skin,.058,.046)),sl=[0,1].map(()=>bone(sleeve||top,.07,.062)),fa=[0,1].map(()=>bone(skin,.044,.03)),hd=[0,1].map(()=>add(new THREE.SphereGeometry(.042,10,8),skin,0,0,0,g)),
+    th=[0,1].map(()=>bone(pants,.085,.062)),sn=[0,1].map(()=>bone(pants,.06,.046)),ft=[0,1].map(()=>bx(.2,.08,.11,shoes,0,0,0,g)),
+    mid=V(0,0,0),dir=V(0,0,0);
+  const set=p=>{torso(p.hip,p.chest);dir.copy(p.head).sub(p.chest).normalize();neck(p.chest,mid.copy(p.head));head.position.copy(p.head);cap_.position.copy(p.head);cap_.quaternion.setFromUnitVectors(UP,V(-.45,1,0).normalize());
+    sh(p.ls,p.rs);hips(p.lp,p.rp);
+    ['l','r'].forEach((s,i)=>{const S=p[s+'s'],E=p[s+'e'],H=p[s+'h'];ua[i](S,E);sl[i](S,mid.copy(S).lerp(E,sleeve?.3:.95));fa[i](E,H);hd[i].position.copy(H);
+      th[i](p[s+'p'],p[s+'k']);sn[i](p[s+'k'],p[s+'f']);ft[i].position.copy(p[s+'f']).add(V(.05,0,0))})};
+  return{g,set}}
+const pose=a=>{const o={};J.forEach((k,i)=>o[k]=V(...a[i]));return o};
+const STAND=()=>pose([[0,.92,0],[0,1.36,0],[.02,1.66,0],[0,1.38,-.2],[0,1.1,-.26],[.03,.84,-.27],[0,1.38,.2],[0,1.1,.26],[.03,.84,.27],[0,.9,-.1],[0,.5,-.11],[0,.06,-.11],[0,.9,.1],[0,.5,.11],[0,.06,.11]]);
+const SIT=()=>pose([[0,.66,0],[-.1,1.08,0],[-.1,1.39,0],[-.09,1.1,-.2],[.02,.85,-.3],[.3,.8,-.28],[-.09,1.1,.2],[.03,.86,.33],[.32,.82,.35],[0,.66,-.11],[.42,.66,-.13],[.5,.08,-.13],[0,.66,.11],[.42,.66,.13],[.5,.08,.13]]);
+const walk=ph=>{const p=STAND(),b=Math.abs(Math.sin(ph))*.025;J.forEach(k=>{if(!/[fk]$/.test(k))p[k].y+=b});
+  [['l',0],['r',Math.PI]].forEach(([s,o])=>{const a=Math.sin(ph+o);p[s+'f'].x=a*.26;p[s+'f'].y=.06+Math.max(0,Math.cos(ph+o))*.09;p[s+'k'].x=a*.14+.05;p[s+'e'].x=-a*.09;p[s+'h'].x=-a*.2});return p};
+const blend=(a,b,k)=>{const o={};J.forEach(j=>o[j]=a[j].clone().lerp(b[j],k));return o};
+const skin=mat(0xc79f86),skin2=mat(0xa8826a),skin3=mat(0xd0ab92);
+const donor=person({top:mat(0x6d7f8c),sleeve:mat(0x6d7f8c),pants:mat(0x2b2b30),skin,shoes:dark,hair:mat(0x231b16)});
+const desk=person({top:mat(0x3f4a44),pants:dark,skin:skin2,shoes:dark,hair:mat(0x111111)});
+const nurse=person({top:mat(0xe6e6e0),sleeve:mat(0xe6e6e0),pants:mat(0xc9c9c3),skin:skin3,shoes:white,hair:mat(0x3a2a20)});
+const courier=person({top:mat(0x8c2a2a),pants:dark,skin:skin2,shoes:dark,hair:mat(0x161616)});
+/* needle, vial and the mark it leaves */
+const needle=new THREE.Group();scene.add(needle);
+add(new THREE.CylinderGeometry(.006,.006,.16,8),steel,0,.08,0,needle);add(new THREE.CylinderGeometry(.022,.022,.13,12),white,0,.22,0,needle);add(new THREE.CylinderGeometry(.03,.03,.02,12),dark,0,.29,0,needle);
+const swab=add(new THREE.SphereGeometry(.035,10,8),white);
+const vial=new THREE.Group();scene.add(vial);add(new THREE.CylinderGeometry(.028,.028,.1,12),mat(0xdfeaf0,{transparent:true,opacity:.55}),0,0,0,vial);
+add(new THREE.SphereGeometry(.018,10,8),mat(0xb3261f,{emissive:0x4a0a08}),0,-.02,0,vial);add(new THREE.CylinderGeometry(.031,.031,.03,12),dark,0,.065,0,vial);
+const mark=add(new THREE.SphereGeometry(.017,12,10),new THREE.MeshBasicMaterial({color:0xd9302a}));
+const halo=add(new THREE.RingGeometry(.03,.037,32),new THREE.MeshBasicMaterial({color:0xe0453c,transparent:true,side:THREE.DoubleSide,depthTest:false}));halo.castShadow=false;
+
+/* ---- timeline ---- */
+const T=26,CAP=[[0,'Arrive','You check in at a partner clinic.'],[4,'Screening and consent','A short questionnaire. Then you sign the consent form and choose a feeding station.'],
+  [9,'Numbing','A clinician numbs a small spot on your upper arm.'],[12,'Sampling','A fine needle takes a piece of muscle the size of a grain of rice.'],
+  [16.5,'Chilled box','Your sample goes into a cold box, labelled with your donor number.'],[20,'Go home','A courier takes it to our lab the same day. You walk home with one small dot.']];
+let lastCap=-1;function setCap(t){let i=0;CAP.forEach((c,k)=>{if(t>=c[0])i=k});if(i===lastCap||!cap)return;lastCap=i;cap.innerHTML=`<b>${CAP[i][1]}</b>${CAP[i][2]}`;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
+const bar=document.getElementById('clinicbar'),fill=bar&&bar.querySelector('i'),lis=bar?[...bar.querySelectorAll('li')]:[];
+/* camera keys: time, position, target */
+const KEY=[[0,[-3.4,2.5,9.4],[-3.4,1.1,0]],[3.5,[-3.3,2.3,7],[-3.2,1.15,0]],[5,[-3.0,2.0,4.9],[-2.95,1.35,0]],[7.6,[-3.0,2.0,4.9],[-2.95,1.35,0]],
+  [9.2,[1.2,2.3,6],[.95,1.05,0]],[11.4,[1.35,1.9,4],[.95,1.05,0]],[12.6,[1.25,1.55,2.5],[.8,1.05,.2]],[15.6,[1.25,1.55,2.5],[.8,1.05,.2]],
+  [17,[2.3,2.2,5.2],[2.1,1.05,-.2]],[19.5,[2.3,2.2,5.6],[2.3,1.05,-.2]],[21,[.4,3,12.5],[.4,1.0,0]],[26,[.4,3,12.5],[.4,1.0,0]]];
+const cp=V(0,0,0),ct=V(0,0,0);
+function camera(t){let i=0;while(i<KEY.length-2&&t>=KEY[i+1][0])i++;const[a,p,q]=KEY[i],[b,u,w]=KEY[i+1],k=ease(seg(t,a,b));
+  cp.set(...p).lerp(V(...u),k);ct.set(...q).lerp(V(...w),k);
+  const far=cam.aspect<1.5?1.3:1;cam.position.copy(ct).add(cp.sub(ct).multiplyScalar(far));cam.lookAt(ct)}
+/* move a person between two floor points, facing the way they go */
+function stride(who,from,to,t,a,b,idle){const k=seg(t,a,b);who.g.position.set(from[0]+(to[0]-from[0])*k,0,from[1]+(to[1]-from[1])*k);
+  if(k>0&&k<1){who.g.rotation.y=Math.atan2(-(to[1]-from[1]),to[0]-from[0]);who.set(walk((t-a)*7))}else who.set(idle)}
+function frame(now){
+  const tt=(now||0)/1000,t=tt%T;setCap(t);
+  if(fill){fill.style.width=(t/T*100)+'%';lis.forEach(li=>li.classList.toggle('on',t>=+li.dataset.a&&t<+li.dataset.b))}
+  camera(t);
+  /* donor: in, desk, chair, out */
+  const sign=STAND();sign.rh.set(.34,1.08,.22+Math.sin(tt*9)*.02*seg(t,4,4.3)*(1-seg(t,7.3,7.6)));sign.re.set(.16,1.1,.3);sign.head.x=.1;sign.head.y=1.63;
+  donor.g.visible=true;
+  if(t<8){donor.g.rotation.y=0;stride(donor,[-5.6,-1.2],[-3.62,.3],t,.3,3.6,t<3.6?STAND():sign);if(t>=3.6)donor.g.rotation.y=0}
+  else if(t<10){stride(donor,[-3.62,.3],[.72,.72],t,8,9.7,STAND());if(t>=9.7){const k=ease(seg(t,9.7,10));donor.g.position.set(.72,0,.72*(1-k));donor.g.rotation.y=0;donor.set(blend(STAND(),SIT(),k))}}
+  else if(t<20.4){donor.g.position.set(.72,0,0);donor.g.rotation.y=0;donor.set(SIT())}
+  else if(t<21.4){const k=ease(seg(t,20.4,21.4));donor.g.position.set(.72,0,.8*k);donor.g.rotation.y=0;donor.set(blend(SIT(),STAND(),k))}
+  else{stride(donor,[.72,.8],[-5.6,-1.2],t,21.4,25.4,STAND());donor.g.visible=t<25.4}
+  /* receptionist */
+  desk.g.position.set(-2.38,0,.05);desk.g.rotation.y=Math.PI;desk.set(STAND());
+  screen.paint(Math.floor(seg(t,4.4,7.4)*4.01));
+  /* the spot on the near upper arm */
+  const dot=V(.72-.012,.935,.343);
+  /* clinician: waits by the trolley, steps in, swabs, samples, puts the vial away */
+  const near=ease(seg(t,9.6,10.6))*(1-ease(seg(t,18.2,19.2)));
+  const home=V(1.95,0,-.05),by=V(1.34,0,.5);nurse.g.position.copy(home).lerp(by,near);
+  const away=ease(seg(t,16.6,17.6))*(1-ease(seg(t,18.2,19.2)));nurse.g.position.lerp(V(2.55,0,.15),away);
+  nurse.g.rotation.y=Math.PI;
+  const local=w=>V(nurse.g.position.x-w.x,w.y,nurse.g.position.z-w.z);
+  const sw=ease(seg(t,10.4,11))*(1-ease(seg(t,11.6,12))),ne=ease(seg(t,12,12.8))*(1-ease(seg(t,15,15.6))),push=ease(seg(t,13,13.7))*(1-ease(seg(t,14.3,15)));
+  const axis=V(.62,.55,.56).normalize(),tip=dot.clone().addScaledVector(axis,.14*(1-push)-.02*push),grip=tip.clone().addScaledVector(axis,.22);
+  const touch=dot.clone().add(V(.04+Math.cos(tt*7)*.012,.01,.05+Math.sin(tt*7)*.012));
+  const toBox=ease(seg(t,17,18)),hold=V(1.12,1.1,.34),slot=COOL.clone().add(V(0,.12,0)),vw=hold.clone().lerp(slot,toBox);vw.y+=Math.sin(toBox*Math.PI)*.3;
+  const n=STAND();const reach=(h,w,k)=>{const L=local(w);n[h+'h'].lerp(L,k);n[h+'e'].lerp(n[h+'s'].clone().lerp(L,.5).add(V(-.02,-.14,h==='r'?.08:-.08)),k)};
+  if(sw>0)reach('r',touch.clone().add(V(.03,.02,.02)),sw);
+  if(ne>0)reach('r',grip,ne);
+  const carry=ease(seg(t,15.2,16))*(1-ease(seg(t,18,18.5)));if(carry>0)reach('l',vw,carry);
+  n.head.x=.12*near;n.chest.x=.08*near;nurse.set(n);
+  swab.visible=sw>.6;swab.position.copy(touch);
+  needle.visible=ne>.5;needle.position.copy(tip);needle.quaternion.setFromUnitVectors(UP,axis);
+  vial.visible=t>15.4&&t<18.1;vial.position.copy(vw);
+  const marked=t>13.6&&t<25.4;mark.visible=marked;halo.visible=marked&&t<20.4;
+  if(marked){const m=t<20.4?dot:V(0,0,0);if(t>=20.4){donor.g.updateMatrixWorld(true);m.copy(V(.0,1.21,.3)).applyMatrix4(donor.g.matrixWorld)}
+    mark.position.copy(m);const b=(tt*.9)%1;halo.position.copy(m).add(V(0,0,.03));halo.scale.setScalar(1+b*2.2);halo.material.opacity=1-b}
+  /* cold box: lid stays open until the vial is in, then the courier takes it */
+  lidH.rotation.x=-1.9*ease(seg(t,16.2,16.8))*(1-ease(seg(t,18.2,18.7)));
+  cool.position.copy(COOL);
+  courier.g.visible=t>18.4&&t<25;
+  if(t<21.2){stride(courier,[5.6,-1.2],[3.95,.0],t,18.8,20.8,STAND());if(t>=20.8)courier.g.rotation.y=Math.PI}
+  else stride(courier,[3.95,0],[5.6,-1.2],t,21.2,23.8,STAND());
+  const lift=ease(seg(t,20.8,21.2));
+  if(lift>0){const c=STAND();if(t>=21.2){const w=walk((t-21.2)*7);['lk','lf','rk','rf'].forEach(k=>c[k].copy(w[k]))}
+    c.lh.set(.34,1.0,-.2);c.rh.set(.34,1.0,.2);c.le.set(.1,1.08,-.3);c.re.set(.1,1.08,.3);
+    if(t>=23.8)courier.g.visible=false;courier.set(c);courier.g.updateMatrixWorld(true);
+    const held=V(.42,1.03,0).applyMatrix4(courier.g.matrixWorld);cool.position.lerp(held,lift);cool.visible=t<23.8}
+  else cool.visible=true;
+  r.domElement.style.opacity=String(Math.min(seg(t,0,.6),1-seg(t,25.3,26)));
+  r.render(scene,cam)}
+function size(){const w=box.clientWidth,h=box.clientHeight;if(!w)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.2?36:28;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(box);size();
 const vis=watch(box);(function loop(now){requestAnimationFrame(loop);if(vis())frame(now||0)})();
 })();
