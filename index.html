@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>if(matchMedia('(min-width:900px) and (pointer:fine)').matches)document.documentElement.classList.add('pcgame')</script>
 <title>Eternal Flight — Tissue donation for wild vultures</title>
 <link id="favicon" rel="icon" type="image/png" href="data:,">
 <meta name="description" content="Grow a small part of yourself into food for wild vultures.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script>if(matchMedia('(min-width:900px) and (pointer:fine)').matches)document.documentElement.classList.add('pcgame')</script>
 <style>
 :root{--bg:#000;--ink:#f0f0ec;--mute:#8e8e89;--dim:#55554f;--line:rgba(240,240,236,.13);--hard:rgba(240,240,236,.55);--tw:17.75px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -98,64 +98,6 @@ section.s:first-child{border-top:0;padding-top:72px}
 @keyframes settle{from{transform:scale(1.06);filter:grayscale(1) brightness(.5)}}
 .hero-actions{display:flex;gap:18px;align-items:center;margin-top:34px;flex-wrap:wrap}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:48px}}
-/* ---------- flight game (desktop): the whole first screen, the introduction floats on it ---------- */
-.fly{display:none}
-.pcgame .herobg{display:none}
-.pcgame body.landing .bar{background:linear-gradient(rgba(0,0,0,.8),rgba(0,0,0,0));backdrop-filter:none;border-bottom-color:transparent;transition:background .3s,border-color .3s}
-.pcgame body.landing.scrolled .bar{background:rgba(0,0,0,.9);border-bottom-color:var(--line)}
-.pcgame #landing>.wrap{position:relative;display:flow-root}
-.pcgame .fly{display:block;margin:-59px calc(50% - 50vw) 0}
-.pcgame body.landing .bar .wrap{max-width:none}
-.pcgame .hero{display:block;position:absolute;left:calc(50% - 50vw);width:100vw;top:0;height:max(600px,calc(100vh - 59px));padding:0;z-index:4;pointer-events:none}
-.pcgame .hero>div:not(.herobg){position:absolute}
-.pcgame .hero>div:not(.herobg):not(.hero3d){left:32px;top:26px;width:330px;text-shadow:0 0 10px #000,0 0 4px #000;transition:opacity .4s}
-.pcgame .hero h1{font-size:28px;margin-bottom:12px;max-width:18ch}
-.pcgame .hero p{font-size:12px;line-height:1.7;margin-bottom:0}
-.pcgame .hero .lede{display:none}.pcgame .hero .lede-s{display:block}
-.pcgame .hero-actions{margin-top:16px;pointer-events:auto;width:max-content}
-.pcgame .hero-actions .btn{padding:9px 14px}
-.pcgame .hero .hero3d{right:32px;bottom:58px;width:236px;aspect-ratio:4/3;background:rgba(0,0,0,.82);pointer-events:auto;transition:opacity .4s}
-.pcgame .hero .h3-cap{padding:22px 12px 9px;font-size:0}
-.pcgame .hero .h3-cap span{font-size:10px}.pcgame .hero .h3-cap b{font-size:15px;margin:0}
-.pcgame body.flying .hero>div{opacity:.38}.pcgame body.flying .hero>div:hover{opacity:1}
-.lede-s{display:none}
-.fly-view{position:relative;height:max(659px,100vh);overflow:hidden;cursor:pointer;outline:0;background:#04050d}
-.fly-view>canvas:not(.fly-radar){position:absolute;inset:0;width:100%;height:100%;display:block}
-.fly-radar{position:absolute;right:32px;top:176px;width:112px;height:112px;z-index:2;pointer-events:none}
-.fly-goal{top:144px;right:32px;font-size:12px;color:var(--ink);text-align:right;white-space:pre;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000;font-variant-numeric:tabular-nums}
-.fly.on .fly-view{cursor:default}
-.fly-view>div{position:absolute;z-index:2}
-.fly-read{top:84px;right:32px;display:flex;gap:26px;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000}
-.fly-read span{display:block;font-size:11px;color:var(--mute);text-align:right}
-.fly-read b{display:block;font-weight:300;font-size:20px;color:var(--ink);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.fly-read i{display:inline-block;margin-right:8px;font-style:normal;color:#e0453c}
-.fly-start p{text-shadow:0 0 10px #000,0 0 4px #000}
-.fly-att a{color:inherit;pointer-events:auto}
-.fly-places{left:32px;bottom:54px;width:360px}
-.fly-tabs{display:flex;gap:16px;margin-bottom:8px}
-.fly-tabs button{background:none;border:0;border-bottom:1px solid transparent;color:#a8a8a2;font:inherit;font-size:11px;padding:0 0 2px;cursor:pointer;text-shadow:0 0 6px #000}
-.fly-tabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
-.fly-sites{display:flex;flex-wrap:wrap;gap:2px}
-.fly-sites button{background:rgba(0,0,0,.62);border:0;color:#c0c0ba;font:inherit;font-size:11px;padding:4px 9px;cursor:pointer}
-.fly-sites button[hidden]{display:none}
-.fly-sites button:hover{color:var(--ink)}
-.fly-sites button[aria-pressed="true"]{background:var(--ink);color:#000}
-.fly-keys{left:32px;bottom:18px;display:flex;gap:14px;align-items:flex-end;pointer-events:none;font-size:11px;color:#a8a8a2;text-shadow:0 0 6px #000}
-.fly-keys>span{display:flex;align-items:center;gap:6px}
-.fly-keys>span>span{display:flex;gap:3px}
-.fly-keys kbd{font:inherit;color:var(--ink);min-width:28px;height:26px;padding:0 7px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);border:1px solid rgba(240,240,236,.35);border-bottom-width:3px;transition:transform .08s,background .08s,color .08s}
-.fly-keys kbd.on{background:var(--ink);color:#000;transform:translateY(2px);border-bottom-width:1px}
-.fly-start{left:50%;bottom:70px;transform:translateX(-50%);text-align:center;width:max-content;max-width:40%;text-shadow:0 0 8px #000,0 0 3px #000;transition:opacity .3s}
-.fly-start p{font-size:11.5px;color:#c8c8c3;margin-bottom:9px}
-.fly-start .btn{text-shadow:none;padding:10px 16px}
-.fly.on .fly-start{opacity:0;pointer-events:none;visibility:hidden}
-.fly-msg{left:50%;top:84px;transform:translate(-50%,-8px);background:rgba(0,0,0,.82);padding:9px 15px;font-size:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;width:max-content;max-width:36%}
-.fly-msg.on{opacity:1;transform:translate(-50%,0)}
-.fly-msg button{display:none;margin:7px auto 0;background:none;border:0;border-bottom:1px solid var(--hard);color:var(--ink);font:inherit;cursor:pointer}
-.fly-msg.act.on{pointer-events:auto}.fly-msg.act button{display:block}
-.fly-att{right:10px;bottom:5px;font-size:9.5px;color:#85857e;text-align:right;max-width:36%;pointer-events:none;text-shadow:0 0 4px #000}
-.pcgame .cue{justify-content:center;width:100%;margin:22px 0 40px}
-@media(max-width:1180px){.fly-start p{display:none}.fly-start{bottom:64px}.fly-places{width:300px}.pcgame .hero .hero3d{width:190px;bottom:60px}.fly-keys{gap:10px}}
 .cue{display:flex;align-items:center;gap:14px;margin:30px 0 70px;background:none;border:0;cursor:pointer;color:var(--mute);font-size:12px}
 .cue i{display:block;width:1px;height:40px;background:var(--line);position:relative;overflow:hidden}
 .cue i::after{content:"";position:absolute;left:0;top:-40px;width:1px;height:40px;background:var(--ink);animation:drip 1.8s cubic-bezier(.6,0,.3,1) infinite}
@@ -602,6 +544,63 @@ body.landing .toast{display:none}
   footer{padding:28px 0 40px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- desktop: the game on an old screen ---------- */
+.crt{display:none}
+.cue .c-game{display:none}
+.pcgame .cue .c-game{display:inline}.pcgame .cue .c-page{display:none}
+.pcgame .hero{min-height:calc(100vh - 150px);padding:28px 0 190px;grid-template-columns:5fr 7fr}
+.pcgame .cue{margin:8px 0 40px}
+.pcgame .crt{display:block;height:270vh;margin:0 calc(50% - 50vw)}
+.crt-stick{position:sticky;top:59px;height:calc(100vh - 59px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tv{position:relative;width:min(1240px,calc(100vw - 48px));height:min(760px,calc(100vh - 132px));padding:12px;border-radius:30px;background:linear-gradient(#1c1c1b,#0b0b0b);box-shadow:0 0 0 1px #2b2b29,0 30px 80px rgba(0,0,0,.8)}
+.g-screen{position:relative;width:100%;height:100%;overflow:hidden;border-radius:20px;background:#000;clip-path:inset(50% 50% 50% 50% round 20px)}
+.crt.open .g-screen{animation:crtOn .75s cubic-bezier(.3,.7,.2,1) forwards}
+.crt.shut .g-screen{animation:crtOff .45s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes crtOn{0%{clip-path:inset(49.7% 49% 49.7% 49% round 20px);filter:brightness(5)}38%{clip-path:inset(49.6% 0% 49.6% 0% round 20px);filter:brightness(5)}100%{clip-path:inset(0% 0% 0% 0% round 20px);filter:brightness(1)}}
+@keyframes crtOff{0%{clip-path:inset(0% 0% 0% 0% round 20px);filter:brightness(1)}55%{clip-path:inset(49.6% 0% 49.6% 0% round 20px);filter:brightness(5)}100%{clip-path:inset(49.9% 50% 49.9% 50% round 20px);filter:brightness(6)}}
+.g-screen::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;border-radius:20px;background:repeating-linear-gradient(rgba(0,0,0,0) 0 2px,rgba(0,0,0,.13) 2px 3px);box-shadow:inset 0 0 90px rgba(0,0,0,.5),inset 0 0 3px rgba(255,255,255,.25)}
+.g-view{position:absolute;inset:0;outline:0;cursor:pointer;background:#05060a}
+.g-view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g-view>canvas.g-over{pointer-events:none}
+.g-hud{position:absolute;z-index:3;pointer-events:none;color:#fff;font-size:12px}
+.g-stat{left:18px;top:16px;background:rgba(8,8,10,.74);border-radius:6px;padding:10px 14px;width:210px}
+.g-stat div{display:flex;justify-content:space-between;gap:10px}
+.g-energy{height:6px;background:rgba(255,255,255,.18);margin:6px 0 9px;border-radius:3px;overflow:hidden}
+.g-energy i{display:block;height:100%;width:80%;background:#8fe0a6;transition:width .2s}
+.g-energy.low i{background:#ff5a48}
+.g-fed{font-variant-numeric:tabular-nums}
+.g-top{left:250px;right:250px;top:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.g-steps{list-style:none;display:flex;background:rgba(8,8,10,.74);border-radius:6px;padding:4px}
+.g-steps li{padding:4px 10px;color:#8b8b84;font-size:11px;white-space:nowrap;border-radius:4px}
+.g-steps li+li{margin-left:2px}
+.g-steps li b{font-weight:500;margin-left:6px;color:#fff}
+.g-steps li.on{background:var(--ink);color:#000}.g-steps li.on b{color:#c2261c}
+.g-hint{background:rgba(8,8,10,.74);border-radius:6px;padding:7px 14px;max-width:100%}
+.g-screen canvas.g-map{position:absolute;right:16px;top:16px;width:170px;height:170px;border-radius:50%;border:2px solid rgba(255,255,255,.85);z-index:3;pointer-events:none}
+.g-screen:not(.flying) .g-keys{right:362px}
+.g-keys{left:18px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px 12px;background:rgba(8,8,10,.74);border-radius:6px;padding:9px 12px;font-size:11px;color:#c9c9c2;max-width:calc(100% - 36px)}
+.g-keys span{display:flex;align-items:center;gap:5px}
+.g-keys kbd{font:inherit;min-width:21px;text-align:center;padding:1px 6px;border:1px solid rgba(255,255,255,.45);border-bottom-width:2px;border-radius:4px;color:#fff}
+.g-keys kbd.on{background:#fff;color:#000}
+.g-start{position:absolute;z-index:5;right:16px;bottom:16px;width:min(330px,calc(100% - 32px));background:rgba(8,8,10,.88);border-radius:8px;padding:16px 18px;font-size:12px;line-height:1.7;color:#d8d8d2}
+.g-start b{display:block;font-weight:500;font-size:15px;color:#fff;margin-bottom:4px}
+.g-start .btn{margin-top:12px}
+.g-screen:not(.ready) .g-go{opacity:.4}
+.g-note{position:absolute;z-index:4;left:50%;top:112px;transform:translateX(-50%);background:rgba(8,8,10,.86);border-radius:6px;padding:10px 16px;color:#fff;font-size:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;max-width:min(520px,90%)}
+.g-note.on{opacity:1}
+.g-note button{display:block;margin:8px auto 0;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;cursor:pointer;pointer-events:auto}
+.g-note button[hidden]{display:none}
+.g-end{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(4,4,6,.82);padding:24px}
+.g-end[hidden],.g-start[hidden]{display:none}
+.g-end h3{font-size:26px;font-weight:400;margin-bottom:10px}
+.g-end p{color:#c8c8c2;margin-bottom:22px;max-width:44ch}
+.g-end .hero-actions{justify-content:center}
+.crt-foot{width:min(1240px,calc(100vw - 48px));display:flex;justify-content:space-between;gap:16px;font-size:11px;color:var(--mute)}
+.crt-foot button{background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap}
+@media(max-width:1180px){.g-top{left:240px;right:200px}.g-steps li{padding:4px 6px}.g-screen canvas.g-map{width:140px;height:140px}.crt-foot .f-note{max-width:60ch}}
+@media(max-width:1040px){.g-top{left:18px;right:18px;top:104px}.g-note{top:190px}}
+@media(prefers-reduced-motion:reduce){.crt.open .g-screen{animation:none;clip-path:none}.crt.shut .g-screen{animation:none}}
 </style>
 </head>
 <body class="landing">
@@ -623,30 +622,36 @@ body.landing .toast{display:none}
     <div class="herobg" id="herobg" aria-hidden="true"></div>
     <div>
       <h1>Become the bird above your head.</h1>
-      <p class="lede">We take a tiny sample of muscle from your arm and grow it in a lab until there is enough to feed wild vultures. Then we send it to feeding stations in Korea, Mongolia, Nepal and Spain, each one close to a place where vultures breed or spend the winter and can no longer find enough food on their own. You don't just watch them from a distance. You become part of them.</p><p class="lede-s">We grow a tiny sample of your arm muscle into food for wild vultures, and send it to feeding stations in Korea, Mongolia, Nepal and Spain. You become part of them.</p>
+      <p>We take a tiny sample of muscle from your arm and grow it in a lab until there is enough to feed wild vultures. Then we send it to feeding stations in Korea, Mongolia, Nepal and Spain, each one close to a place where vultures breed or spend the winter and can no longer find enough food on their own. You don't just watch them from a distance. You become part of them.</p>
       <div class="hero-actions"><button class="btn" data-open><span>Book a visit</span></button><button class="textlink" data-details>See how it works</button></div>
     </div>
     <div class="hero3d" id="hero3d" role="img" aria-label="Animation: a small sample is taken from an arm, its cells are grown in a vessel, packed as food, and eaten by a vulture."><p class="h3-cap" aria-hidden="true"></p></div>
   </section>
-  <section class="fly" id="fly">
-    <div class="fly-view" tabindex="0" role="application" aria-label="Flight game. Steer a vulture over real cities to collect donated samples, then take them to a feeding station. Arrow keys turn, climb and dive, space flaps, escape leaves.">
-      <div class="fly-places"><div class="fly-tabs" role="group" aria-label="Kind of place"><button type="button" data-g="city">Cities</button><button type="button" data-g="station">Feeding stations</button></div><div class="fly-sites" role="group" aria-label="Choose a place"></div></div>
-      <div class="fly-read"><span>Height<b class="f-alt">–</b></span><span><em class="f-what" style="font-style:normal">Next sample</em><b><i>↑</i><em class="f-dist" style="font-style:normal">–</em></b></span></div>
-      <div class="fly-goal"></div>
-      <canvas class="fly-radar" width="240" height="240" aria-hidden="true"></canvas>
-      <div class="fly-msg" aria-live="polite"><span></span><button type="button">Send yours here</button></div>
-      <div class="fly-start"><p class="f-status">Loading the land below…</p><button type="button" class="btn"><span>Take the controls</span></button></div>
-      <div class="fly-keys" aria-hidden="true">
-        <span><span><kbd data-k="l">←</kbd><kbd data-k="r">→</kbd></span>turn</span>
-        <span><span><kbd data-k="u">↑</kbd></span>climb</span>
-        <span><span><kbd data-k="d">↓</kbd></span>dive</span>
-        <span><span><kbd data-k="f" style="min-width:74px">space</kbd></span>flap</span>
-        <span><span><kbd data-k="x">esc</kbd></span>let go</span>
+  <button class="cue" id="cue"><i></i><span class="c-page">Scroll down</span><span class="c-game">Scroll to switch on the game</span></button>
+
+  <section class="crt" id="crt" aria-label="Flight game: play as a vulture over a made-up town">
+    <div class="crt-stick">
+      <div class="tv">
+        <div class="g-screen">
+          <div class="g-view" tabindex="0" aria-label="Game view. Press Enter to take off, Escape to let go."><canvas class="g-over"></canvas></div>
+          <div class="g-hud g-stat"><div><span>Energy</span></div><p class="g-energy"><i></i></p><div><span>Meals delivered</span><span class="g-fed">0 / 8</span></div></div>
+          <div class="g-hud g-top">
+            <ol class="g-steps"><li>Impress<b></b></li><li>Sample<b></b></li><li>Grow<b></b></li><li>Deliver<b></b></li><li>Eat<b></b></li></ol>
+            <p class="g-hint">Loading the town…</p>
+          </div>
+          <canvas class="g-map" width="340" height="340" aria-hidden="true"></canvas>
+          <div class="g-hud g-keys" aria-hidden="true">
+            <span><kbd data-k="l">←</kbd><kbd data-k="r">→</kbd>turn</span><span><kbd data-k="u">↑</kbd>climb</span><span><kbd data-k="d">↓</kbd>dive</span><span><kbd data-k="f">space</kbd>flap</span>
+            <span><kbd>Z</kbd>roll</span><span><kbd>X</kbd>loop</span><span><kbd>C</kbd>spiral</span><span><kbd>esc</kbd>let go</span>
+          </div>
+          <div class="g-note" role="status"><span></span><button type="button" hidden></button></div>
+          <div class="g-start"><b>You are a vulture over Kinvale.</b>Food only comes if people give it. Impress them with tricks, and watch their gift travel from their arm to your table.<br><button type="button" class="btn g-go"><span>Take off</span></button></div>
+          <div class="g-end" hidden><h3>The flock has eaten.</h3><p></p><div class="hero-actions"><button type="button" class="btn g-book"><span>Become one of them</span></button><button type="button" class="textlink g-again">Fly again</button></div></div>
+        </div>
       </div>
-      <div class="fly-att"></div>
+      <div class="crt-foot"><span class="f-note">A made-up town with time sped up. Nothing here is real. 3D models by Kenney (CC0).</span><button type="button" class="crt-skip">Scroll on to learn more ↓</button></div>
     </div>
   </section>
-  <button class="cue" id="cue"><i></i>Scroll down</button>
 
   <section class="pitch">
     <h2>Why you?</h2>
@@ -866,7 +871,7 @@ function showView(v,anchor){
 }
 $$('[data-details]').forEach(b=>b.addEventListener('click',()=>{showView('details');history.replaceState(null,'','#how')}));
 $('[data-home]').addEventListener('click',()=>showView('landing'));
-$('#cue').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});
+$('#cue').onclick=()=>{const c=$('#crt');if(c.offsetHeight)window.scrollTo({top:c.offsetTop+c.offsetParent.offsetTop+innerHeight*.45,behavior:'smooth'});else $('.pitch').scrollIntoView({behavior:'smooth'})};
 $$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});history.replaceState(null,'',a.getAttribute('href'))}));
 
 /* ---------- scroll spy + progress ---------- */
@@ -1414,7 +1419,7 @@ addEventListener('resize',()=>{if(on)size()});
 items[0].classList.add('on');
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three-map-terrain":"https://cdn.jsdelivr.net/npm/three-map-terrain@3.5.7/dist/index.mjs"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -2370,7 +2375,7 @@ const vis=watch(box);(function loop(now){requestAnimationFrame(loop);if(vis())fr
 
 /* =============================== BACKDROP: over the vulture's shoulder =============================== */
 (function(){
-const box=document.getElementById('herobg');if(!box||document.documentElement.classList.contains('pcgame'))return;
+const box=document.getElementById('herobg');if(!box)return;
 const r=mkRenderer();r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.1;box.appendChild(r.domElement);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x000000,9,30);
 const cam=new THREE.PerspectiveCamera(30,3,.1,80),CAMY=3.2;cam.position.set(0,CAMY,0);
@@ -2507,407 +2512,22 @@ const vis=watch(box);(function loop(now){requestAnimationFrame(loop);if(vis())fr
 
 
 <script type="module">
-/* =============================== FLIGHT GAME (desktop only) ===============================
-   Ground: AWS Terrain Tiles (height) + Sentinel-2 cloudless by EOX (colour).
-   Buildings / roads / water / trees: OpenStreetMap via OpenFreeMap, drawn by three-map-terrain.
-   World is Z-up, X east, Y north. */
-import * as THREE from 'three';
-(async function(){
-const root=document.getElementById('fly');
-if(!root||!document.documentElement.classList.contains('pcgame')||!window.efShared)return;
-const $q=s=>root.querySelector(s),view=$q('.fly-view'),status=$q('.f-status'),msg=$q('.fly-msg'),att=$q('.fly-att');
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* st = index in STATIONS: the station itself, or where a city's samples are sent. General areas only. */
-const PLACES=[
-  ['Seoul',37.5700,126.9830,1,3],['Busan',35.1050,129.0370,1,4],['Incheon',37.4730,126.6300,1,3],['Daegu',35.8700,128.5950,1,4],
-  ['Daejeon',36.3520,127.3850,1,5],['Gwangju',35.1500,126.9150,1,5],['Ulaanbaatar',47.9180,106.9170,1,0],['Kathmandu',27.7080,85.3120,1,2],
-  ['Madrid',40.4170,-3.7040,1,1],['Barcelona',41.3850,2.1750,1,1],
-  ['Cheorwon',38.2620,127.2180,0,3],['Goseong',34.9800,128.3000,0,4],['Seosan',36.6260,126.3840,0,5],
-  ['Ikh Nart',45.7230,108.6450,0,0],['Monfragüe',39.8320,-6.0450,0,1],['Chitwan',27.5800,84.4900,0,2]
-].map(([k,lat,lon,city,st])=>({k,lat,lon,city:!!city,st}));
-const stationOf=st=>PLACES.findIndex(p=>!p.city&&p.st===st);
-const SIZE=600,ZOOM=14,EXAG=1.25,CELL=4,PODS=6;
-
-let lib;
-try{lib=await import('three-map-terrain')}catch(e){status.textContent='The map could not load. Check your connection and reload.';return}
-
-let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){status.textContent='This browser cannot draw 3D.';return}
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
-view.prepend(renderer.domElement);
-const HAZE=0x6d5266;
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(HAZE,480,1600);
-const cam=new THREE.PerspectiveCamera(55,2,1,20000);cam.up.set(0,0,1);
-const hemi=new THREE.HemisphereLight(0xaab8ee,0x4a3428,2.4);hemi.position.set(0,0,1);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffb073,3.4);sun.position.set(-700,-180,260);scene.add(sun);
-const rim=new THREE.DirectionalLight(0x9db4ff,1.1);rim.position.set(400,600,500);scene.add(rim);
-
-/* dusk sky that travels with the camera */
-const sky=new THREE.Mesh(new THREE.SphereGeometry(7000,32,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 d;void main(){float h=d.z;vec3 c=mix(vec3(.427,.322,.400),vec3(.17,.20,.42),smoothstep(0.,.14,h));c=mix(c,vec3(.02,.03,.09),smoothstep(.14,.55,h));
-   float s=max(dot(d,normalize(vec3(-.96,-.25,.05))),0.);c+=vec3(.95,.48,.2)*(pow(s,10.)*.6+pow(s,900.)*1.6)*(1.-smoothstep(0.,.28,h));
-   vec2 q=floor(vec2(atan(d.y,d.x)*260.,h*420.));float st=step(.9975,fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453));c+=st*smoothstep(.12,.45,h)*.7;
-   gl_FragColor=vec4(c,1.);}`}));
-sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
-
-/* ---- the bird: the site's vulture head and legs, with wings, tail and back laid feather by feather ---- */
-const V3=(x,y,z)=>new THREE.Vector3(x,y,z),rnd=(()=>{let s=17;return()=>(s=(s*16807)%2147483647)/2147483647})();
-const featherGeo=(()=>{const NL=9,NW=4,pos=[],idx=[],col=[];
-  for(let i=0;i<=NL;i++){const t=i/NL,w=Math.pow(Math.sin(Math.PI*Math.min(.98,t*.9+.07)),.7)*.5;
-    for(let j=0;j<=NW;j++){const s=j/NW*2-1,c=(j===NW/2?.55:1)*(.7+.5*t);pos.push(t,Math.sin(t*Math.PI)*.04-s*s*.03,s*w*.3);col.push(c,c,c)}}
-  for(let i=0;i<NL;i++)for(let j=0;j<NW;j++){const a=i*(NW+1)+j,b=a+NW+1;idx.push(a,a+1,b,a+1,b+1,b)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g})();
-const plume=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide,roughness:.62,emissive:0x1c130b});
-function plumage(list,parent){const m=new THREE.InstancedMesh(featherGeo,plume,list.length),M=new THREE.Matrix4(),R=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();
-  list.forEach((f,i)=>{const x=V3(...f.d).normalize(),z=V3().crossVectors(x,V3(...(f.n||[0,1,0]))).normalize(),y=V3().crossVectors(z,x);
-    q.setFromRotationMatrix(R.makeBasis(x,y,z));M.compose(V3(...f.p),q,V3(f.len,f.len,f.len*(f.w||1)));m.setMatrixAt(i,M);m.setColorAt(i,c.set(f.c).multiplyScalar(1.55+rnd()*.5))});
-  m.frustumCulled=false;parent.add(m)}
-function wingFeathers(){ /* right wing, +x outward, +z forward */
-  const inner=[],outer=[];
-  const row=(list,n,x0,x1,z,y,len,w,c,sweep=.05)=>{for(let i=0;i<n;i++){const k=(i+.5)/n;list.push({p:[x0+(x1-x0)*k+(rnd()-.5)*.02,y+rnd()*.006,z(k)],d:[sweep+(rnd()-.5)*.08,-.02,-1],len:len*(.9+rnd()*.2),w,c})}};
-  row(inner,17,0,.97,()=>0,0,.46,.62,0x22180f);
-  row(inner,19,0,.97,()=>.11,.022,.29,.75,0x37271b);
-  row(inner,22,0,.97,()=>.2,.04,.18,.9,0x4a3626);
-  row(inner,26,0,.97,()=>.27,.045,.11,1,0x3f2e20);
-  for(let i=0;i<9;i++){const k=i/8;outer.push({p:[.02+k*.3,-.004*i,.04+k*.09],d:[.12+k*k*1.25,.03+k*.1,-1+k*.95],len:.5+Math.sin(k*2.4)*.17,w:.5,c:0x140f0b})}
-  row(outer,9,0,.36,k=>.14+k*.03,.024,.27,.8,0x33241a,.2);
-  row(outer,11,0,.38,k=>.22+k*.02,.042,.17,.9,0x46331f,.25);
-  row(outer,12,0,.36,()=>.27,.046,.11,1,0x3a2a1d,.35);
-  return[inner,outer]}
-function makeFlyer(){
-  const src=window.efShared.makeVulture(),v=new THREE.Group();
-  const head=src.userData.head,legs=src.userData.legs;v.add(head,legs);
-  head.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.set(0x140d08)});
-  const body=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),new THREE.MeshStandardMaterial({color:0x22180f,roughness:1,emissive:0x0d0906}));body.scale.set(.25,.21,.54);v.add(body);
-  const back=[];
-  for(let r=0;r<13;r++){const u=.82-r*.135,s=Math.sqrt(1-u*u),n=Math.round(9+9*s);
-    for(let k=0;k<n;k++){const a=-2.4+4.8*(k+(r%2)*.5)/n,p=[Math.sin(a)*s*.25,Math.cos(a)*s*.21,u*.54];
-      back.push({p,n:[p[0]/.06,p[1]/.044,p[2]/.29],d:[(rnd()-.5)*.2+p[0]*.3,p[1]*.15,-1],len:.17+rnd()*.07,w:1.1,c:r<4?0x4a3727:0x35261a})}}
-  for(let i=0;i<150;i++){const a=rnd()*6.283,cx=Math.cos(a),cy=Math.sin(a);back.push({p:[cx*.13,.2+cy*.12,.43+rnd()*.12],n:[cx,cy,.3],d:[cx*.6,cy*.6,-1],len:.13+rnd()*.12,w:.42,c:0x8a7052})}
-  for(let i=0;i<13;i++){const k=i/6-1;back.push({p:[k*.11,-.01-Math.abs(k)*.008,-.42],d:[k*.42,-.04,-1],len:.56-.13*Math.abs(k),w:.75,c:0x17110c})}
-  plumage(back,v);
-  const[IN,OUT]=wingFeathers(),wings=[];
-  [-1,1].forEach(s=>{const sh=new THREE.Group();sh.position.set(s*.2,.09,.05);sh.scale.x=s;v.add(sh);plumage(IN,sh);
-    const el=new THREE.Group();el.position.x=.96;sh.add(el);plumage(OUT,el);wings.push({sh,el,s})});
-  v.scale.setScalar(1.15);v.userData={wings,head,legs};return v}
-function fold(v){v.userData.wings.forEach(w=>{w.sh.rotation.order='ZYX';w.sh.rotation.set(.95,w.s*1.45,-w.s*.14);w.sh.scale.set(w.s*.56,1,.66);w.sh.position.set(w.s*.22,.11,.1);w.el.rotation.set(0,0,0);w.el.scale.set(.8,1,1)})}
-function spread(v,a,b){v.userData.wings.forEach(w=>{w.sh.rotation.order='XYZ';w.sh.rotation.set(0,0,w.s*a);w.sh.scale.set(w.s,1,1);w.sh.position.set(w.s*.2,.09,.05);w.el.rotation.set(0,0,b);w.el.scale.set(1,1,1)})}
-
-const bird=makeFlyer(),BS=1.3;bird.userData.legs.visible=false;
-const holder=new THREE.Group();holder.rotation.x=Math.PI/2;holder.add(bird);
-const rig=new THREE.Group();rig.add(holder);rig.scale.setScalar(BS);scene.add(rig);
-const fill=new THREE.PointLight(0xffdcb8,46,34,1);scene.add(fill);
-const shade=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false}));scene.add(shade);
-/* air rushing past when fast */
-const NS=46,spos=new Float32Array(NS*6),sgeo=new THREE.BufferGeometry();sgeo.setAttribute('position',new THREE.BufferAttribute(spos,3));
-const streaks=new THREE.LineSegments(sgeo,new THREE.LineBasicMaterial({color:0xdfe8ff,transparent:true,opacity:0,depthWrite:false}));streaks.frustumCulled=false;scene.add(streaks);
-const sseed=Array.from({length:NS},()=>[(Math.random()-.5)*34,(Math.random()-.3)*18,Math.random()]);
-
-/* ---- city look: lit windows on the walls, lane marks and lamps on the roads ---- */
-const HASH='float efH(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}';
-function patch(m,body){m.defines=Object.assign(m.defines||{},{USE_UV:''});
-  m.onBeforeCompile=sh=>{
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.0)).xyz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;\n'+HASH).replace('#include <color_fragment>','#include <color_fragment>\n'+body)};
-  m.customProgramCacheKey=()=>body;return m}
-const wallMat=patch(new THREE.MeshLambertMaterial({color:0x8b8890,side:THREE.DoubleSide}),`
-  vec2 g=vUv/vec2(3.6,3.3),c=floor(g),f=fract(g),blk=floor(vW.xy/13.0);
-  diffuseColor.rgb*=mix(vec3(.55,.56,.66),vec3(1.15,.98,.86),efH(blk));
-  float win=step(.18,f.x)*step(f.x,.82)*step(.3,f.y)*step(f.y,.8)*step(1.0,g.y);
-  float near=clamp(1.6-max(fwidth(g.x),fwidth(g.y))*2.2,0.0,1.0);
-  float lit=step(.66,efH(c+blk*7.13));
-  diffuseColor.rgb*=1.0-win*near*.65;
-  totalEmissiveRadiance+=mix(vec3(.075,.05,.028),vec3(1.0,.68,.33)*win*lit,near)*step(0.0,vUv.y);`);
-const roofMat=patch(new THREE.MeshLambertMaterial({color:0x6b6d7a}),`
-  vec2 blk=floor(vW.xy/9.0);diffuseColor.rgb*=.65+.7*efH(blk);
-  float unit=step(.93,efH(floor(vUv/3.0)));diffuseColor.rgb*=1.0-unit*.45;`);
-const floorMat=new THREE.MeshLambertMaterial({color:0x33333a});
-const ROAD=`
-  float mid=step(abs(vUv.x-.5),.04)*step(fract(vUv.y/9.0),.5);
-  diffuseColor.rgb+=mid*.35;
-  float lamp=step(.4,abs(vUv.x-.5))*step(fract(vUv.y/32.0),.08);
-  totalEmissiveRadiance+=vec3(1.0,.6,.22)*lamp*1.5+vec3(.055,.032,.012);`;
-const PAINT={surface:0x2b2c33,deck:0x34353c,structure:0x3b3b42,rails:0x55545a,lines:0x6a6258,water:0x24406a,crowns:0x2f4a36,trunks:0x2a241e,bushes:0x2a4030};
-const paint=city=>(m,part,kind)=>{if(PAINT[part]!=null&&m.color){m.color.set(PAINT[part]);m.vertexColors=false;m.needsUpdate=true}
-  if(city&&kind==='faces'&&(part==='surface'||part==='deck'))patch(m,ROAD);
-  if(part==='water'&&m.emissive)m.emissive.set(0x0a1830)};
-
-/* ---- satellite colour for the ground, graded to evening; plain if it cannot be fetched ---- */
-const imagery={maxZoom:14,attribution:'Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)',
-  async load({z,x,y,signal}){
-    try{const r=await fetch(`https://tiles.maps.eox.at/wmts?layer=s2cloudless_3857&style=default&tilematrixset=g&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fjpeg&TileMatrix=${z}&TileCol=${x}&TileRow=${y}`,{signal});
-      if(!r.ok)throw 0;return await createImageBitmap(await r.blob())}
-    catch(e){if(signal&&signal.aborted)throw e;const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle='#62645c';g.fillRect(0,0,8,8);return c}}};
-const groundMaterial=({texture})=>new THREE.MeshLambertMaterial(texture?{map:texture,color:0xeae4ee}:{color:0x5c5e68});
-
-/* ---- the seal around each place ---- */
-function seal(R,H){
-  const geo=new THREE.CylinderGeometry(R,R,H,180,1,true);geo.rotateX(Math.PI/2);geo.translate(0,0,H/2);
-  const u={uBird:{value:new THREE.Vector3()},uT:{value:0},uHit:{value:0},uR:{value:R},uH:{value:H}};
-  const m=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
-    vertexShader:'varying vec3 lp;varying vec3 wp;void main(){lp=position;wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
-    fragmentShader:`uniform vec3 uBird;uniform float uT,uHit,uR,uH;varying vec3 lp;varying vec3 wp;
-     void main(){vec2 p=vec2(atan(lp.y,lp.x)*uR,lp.z)/14.0;vec2 r=vec2(1.,1.732),h=r*.5,a=mod(p,r)-h,b=mod(p-h,r)-h,g=abs(dot(a,a)<dot(b,b)?a:b);
-       float line=1.-smoothstep(0.,.03,.5-max(g.x,dot(g,normalize(r))));float near=exp(-distance(wp,uBird)/48.);float k=clamp(1.-lp.z/uH,0.,1.);
-       float scan=smoothstep(.97,1.,sin(lp.z*.07-uT*1.4));
-       float al=line*(.08*k+near*.6+uHit*.3*k)+pow(k,6.)*.28+scan*.06*k;
-       gl_FragColor=vec4(vec3(.42,.72,1.)*al,1.);}`}));
-  m.frustumCulled=false;return{mesh:m,u}}
-
-/* ---- roofs, remembered on a grid so the bird can bump into them ---- */
-function stamp(W,mesh){
-  const p=mesh.geometry.attributes.position,ix=mesh.geometry.index,n=ix?ix.count:p.count,a=V3(),b=V3(),c=V3();
-  mesh.updateWorldMatrix(true,false);
-  const set=(i,j,z)=>{const key=i*100000+j,old=W.roof.get(key);if(old===undefined||z>old)W.roof.set(key,z)};
-  for(let i=0;i+2<n;i+=3){
-    [a,b,c].forEach((v,k)=>{v.fromBufferAttribute(p,ix?ix.getX(i+k):i+k).applyMatrix4(mesh.matrixWorld)});
-    const z=Math.max(a.z,b.z,c.z),x0=Math.floor(Math.min(a.x,b.x,c.x)/CELL),x1=Math.floor(Math.max(a.x,b.x,c.x)/CELL),y0=Math.floor(Math.min(a.y,b.y,c.y)/CELL),y1=Math.floor(Math.max(a.y,b.y,c.y)/CELL);
-    if((x1-x0)*(y1-y0)>900)continue;
-    for(let X=x0;X<=x1;X++)for(let Y=y0;Y<=y1;Y++){const px=(X+.5)*CELL,py=(Y+.5)*CELL,
-      d1=(px-b.x)*(a.y-b.y)-(a.x-b.x)*(py-b.y),d2=(px-c.x)*(b.y-c.y)-(b.x-c.x)*(py-c.y),d3=(px-a.x)*(c.y-a.y)-(c.x-a.x)*(py-a.y);
-      if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)))set(X,Y,z)}
-    [a,b,c].forEach(v=>set(Math.floor(v.x/CELL),Math.floor(v.y/CELL),z))}}
-const roofAt=(W,x,y)=>W.roof.get(Math.floor(x/CELL)*100000+Math.floor(y/CELL));
-
-/* ---- one world at a time ---- */
-function build(i){
-  const S=PLACES[i],upm=SIZE/(40075016*Math.cos(S.lat*Math.PI/180)/2**ZOOM),N=S.city?3:5;
-  const map=new lib.Map({location:{lat:S.lat,lon:S.lon},source:imagery,options:{zoom:ZOOM,nTiles:N,tileSize:SIZE,tileSegments:S.city?40:52,exaggeration:EXAG,imageryZoomOffset:0},material:{create:groundMaterial}});
-  const g=new THREE.Group();g.add(map.terrain);scene.add(g);
-  const W={S,map,g,upm,roof:new Map(),failed:false};
-  const src=()=>({source:{api:'openfreemap'}});
-  const tint=layer=>{layer.onMaterial=paint(S.city);return layer};
-  const bld=map.addLayer(new lib.Buildings({source:{api:'openfreemap'},edges:false,maxDistance:S.city?2600:3200,
-    material:part=>part==='walls'?wallMat:part==='roofs'?roofMat:floorMat}));
-  bld.onDrawn=(tile,d)=>setTimeout(()=>{for(const[o,info]of d.parts)if(info&&info.part==='roofs'&&o.isMesh&&o.geometry.attributes.position)stamp(W,o)},0);
-  const roads=map.addLayer(new lib.Roads({...src(),maxDistance:3200}));tint(roads);
-  const water=map.addLayer(new lib.Water(src()));tint(water);
-  tint(map.addLayer(new lib.Vegetation({...src(),avoid:[water,roads,bld],maxPerTile:S.city?500:1200,spacing:14,maxDistance:S.city?900:1300})));
-  const P=map.getPosition({lat:S.lat,lon:S.lon,alt:0});W.x=P.x;W.y=P.y;
-  const[w,s,e,n]=map.bounds,lo=map.getPosition({lat:s,lon:w,alt:0}),hi=map.getPosition({lat:n,lon:e,alt:0});
-  W.cx=(lo.x+hi.x)/2;W.cy=(lo.y+hi.y)/2;W.R=Math.min(hi.x-lo.x,hi.y-lo.y)/2-24;
-  W.seal=seal(W.R,650*upm*EXAG);W.seal.mesh.position.set(W.cx,W.cy,-20);g.add(W.seal.mesh);
-
-  /* rising air */
-  W.thermals=[[-420,260],[520,610],[700,-420],[-610,-520]].map(([dx,dy],k)=>{
-    const c=80,pos=new Float32Array(c*3),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-    const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xfff1c9,size:2.2,sizeAttenuation:false,transparent:true,opacity:.6,depthWrite:false}));pts.frustumCulled=false;
-    const t={x:P.x+dx*upm,y:P.y+dy*upm,r:95*upm,z:null,pts,pos,seed:Array.from({length:c},()=>[Math.random()*6.28,Math.sqrt(Math.random()),Math.random()]),birds:[]};
-    g.add(pts);
-    if(k<2)for(let j=0;j<2;j++){const v=makeFlyer();v.userData.legs.visible=false;const h=new THREE.Group();h.rotation.x=Math.PI/2;h.add(v);const o=new THREE.Group();o.add(h);g.add(o);t.birds.push({o,v,p:j*3+k,h:150+j*70})}
-    return t});
-
-  if(S.city){ /* samples to pick up, spread round the city */
-    const geo=new THREE.IcosahedronGeometry(2.1,0),red=new THREE.MeshBasicMaterial({color:0xff5a48,fog:false}),
-      halo=new THREE.MeshBasicMaterial({color:0xff5a48,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),
-      col=new THREE.CylinderGeometry(.35,.35,160,8,1,true);col.rotateX(Math.PI/2);col.translate(0,0,80);
-    const turn=Math.random()*6.28;
-    W.pods=Array.from({length:PODS},(_,k)=>{const a=turn+k/PODS*6.283+(Math.random()-.5)*.5,r=W.R*(.26+.5*((k*5)%PODS)/PODS);
-      const o=new THREE.Group(),core=new THREE.Mesh(geo,red),glow=new THREE.Mesh(new THREE.SphereGeometry(5,16,12),halo);
-      o.add(core,glow,new THREE.Mesh(col,halo));o.visible=false;g.add(o);return{o,core,x:W.cx+Math.cos(a)*r,y:W.cy+Math.sin(a)*r,z:null,got:false}});
-    W.got=0;W.time=0;W.done=false;
-  }else{ /* feeding station: red ring, a light column, birds already waiting */
-    const mark=new THREE.Group(),red=new THREE.MeshBasicMaterial({color:0xff5446,fog:false});
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(55*upm,.16,6,96),red);mark.add(ring);
-    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,420*upm,10,1,true),new THREE.MeshBasicMaterial({color:0xff5446,transparent:true,opacity:.55,depthWrite:false,fog:false}));
-    beam.rotation.x=Math.PI/2;beam.position.z=210*upm;mark.add(beam);
-    const meat=new THREE.Mesh(window.efShared.packGeo,window.efShared.packMat);meat.rotation.x=Math.PI/2;meat.scale.setScalar(2);meat.position.z=.4;mark.add(meat);
-    W.waiting=[[-3.4,1.2,-1.2],[2.8,2.6,2.4],[1.4,-3.4,.3]].map(([x,y,a])=>{const v=makeFlyer();fold(v);
-      const h=new THREE.Group();h.rotation.x=Math.PI/2;h.add(v);const o=new THREE.Group();o.add(h);o.position.set(x,y,.85);o.rotation.z=a;o.scale.setScalar(1.05);mark.add(o);return v});
-    mark.position.set(P.x,P.y,0);g.add(mark);W.mark=mark;W.ring=ring}
-
-  map.init().then(()=>{if(groundZ(W,W.x,W.y)===undefined)W.failed=true}).catch(()=>{W.failed=true});
-  return W}
-function drop(W){scene.remove(W.g);try{W.map.clean()}catch(e){}
-  W.g.traverse(o=>{if(o.geometry&&o.geometry!==featherGeo&&o.geometry!==window.efShared.packGeo)o.geometry.dispose()})}
-
-function groundZ(W,x,y){
-  try{const l=W.map.getLocation({x,y,z:0}),p=W.map.getTerrainPositionSync({lat:l.lat,lon:l.lon},{loadTile:false});return p?p.z:undefined}catch(e){return undefined}}
-
-/* ---- flight ---- */
-let W=null,cur=0,on=false,visible=false,landed=false,cleared=true,shake=0,hitCool=0,snap=true,msgT=0,msgAct=null,T=0,shown='';
-const B={x:0,y:0,z:0,h:0,bank:0,pitch:0,v:40,flap:0,gz:0};
-const keys={l:0,r:0,u:0,d:0,f:0};
-const focus=new THREE.Vector3();
-
-function place(){
-  B.h=.75;const d=W.S.city?.3*W.R:520*W.upm;
-  B.x=W.x-Math.sin(B.h)*d;B.y=W.y-Math.cos(B.h)*d;
-  B.gz=groundZ(W,B.x,B.y)??0;B.z=B.gz+150*W.upm;B.v=40;B.bank=B.pitch=0;landed=false;cleared=true;W.fresh=true;snap=true;shake=0;
-  bird.userData.legs.visible=false}
-function say(text,secs=4,label='',act=null){msg.firstElementChild.textContent=text;msg.classList.add('on');msg.classList.toggle('act',!!act);
-  msg.querySelector('button').textContent=label;msgAct=act;msgT=secs}
-const quiet=()=>{msg.classList.remove('on','act');msgT=0;msgAct=null};
-const intro=S=>S.city?`${PODS} donated samples are waiting over ${S.k}. The city is sealed.`:`Find the feeding station near ${S.k}.`;
-const goal=S=>S.city?'Fly through the red samples. Mind the buildings, and the seal around the city.':'Follow the red column down. Rising air (pale dots) lifts you.';
-
-const sites=$q('.fly-sites'),tabs=[...root.querySelectorAll('.fly-tabs button')];
-function group(city){tabs.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='city')===city));
-  [...sites.children].forEach(b=>b.hidden=PLACES[b.dataset.i].city!==city)}
-function choose(i){
-  cur=i;if(W)drop(W);W=build(i);W.map.focus=focus;
-  group(W.S.city);[...sites.children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
-  quiet();status.textContent='Loading '+W.S.k+'…';shown='';att.textContent='';place()}
-PLACES.forEach((S,i)=>{const b=document.createElement('button');b.type='button';b.textContent=S.k;b.dataset.i=i;
-  b.addEventListener('click',e=>{e.stopPropagation();choose(i);if(on){view.focus({preventScroll:true});say(goal(W.S),5)}});sites.appendChild(b)});
-tabs.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();group(b.dataset.g==='city')}));
-group(true);
-
-const take=()=>{if(on||!W)return;on=true;root.classList.add('on');document.body.classList.add('flying');view.focus({preventScroll:true});
-  scrollTo({top:0,behavior:'smooth'});if(!landed&&!msgAct)say(goal(W.S),6)};
-const leave=()=>{if(!on)return;on=false;root.classList.remove('on');document.body.classList.remove('flying');for(const k in keys)keys[k]=0;lit()};
-view.addEventListener('click',e=>{if(!e.target.closest('.fly-msg,.fly-places,.fly-att'))take()});
-msg.querySelector('button').addEventListener('click',e=>{e.stopPropagation();const act=msgAct;if(act)act()});
-document.addEventListener('pointerdown',e=>{if(on&&!view.contains(e.target))leave()});
-addEventListener('blur',leave);
-const MAP={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'f'};
-function lit(){root.querySelectorAll('.fly-keys kbd').forEach(k=>{if(k.dataset.k!=='x')k.classList.toggle('on',!!keys[k.dataset.k])})}
-addEventListener('keydown',e=>{
-  if(!on){if(e.code==='Enter'&&visible&&(document.activeElement===view||document.activeElement===document.body)){e.preventDefault();take()}return}
-  if(e.code==='Escape'){e.preventDefault();leave();return}
-  if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.target.closest&&e.target.closest('button')&&(e.code==='Space'||e.code==='Enter'))return;
-  const k=MAP[e.code];if(!k)return;e.preventDefault();keys[k]=1;lit()});
-addEventListener('keyup',e=>{const k=MAP[e.code];if(k&&keys[k]){keys[k]=0;lit()}});
-
-const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const ease=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
-function bump(text){shake=1;B.v=16;if(hitCool<=0&&!msgAct){say(text,1.8);hitCool=1.2}}
-function target(){ /* what the arrow points at */
-  if(!W.S.city)return W;
-  let best=null,d=1e9;for(const p of W.pods){if(p.got)continue;const q=Math.hypot(p.x-B.x,p.y-B.y);if(q<d){d=q;best=p}}
-  return best}
-const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-
-function collect(dt){
-  for(const p of W.pods){
-    const gz=groundZ(W,p.x,p.y);if(gz===undefined)continue;
-    const want=Math.max(gz+22*W.upm,(roofAt(W,p.x,p.y)??-1e9)+6);p.z=p.z===null?want:ease(p.z,want,3,dt);
-    p.o.visible=!p.got;p.o.position.set(p.x,p.y,p.z);p.core.rotation.set(T*1.3,T*.9,0);
-    if(on&&!p.got&&Math.hypot(p.x-B.x,p.y-B.y)<9&&Math.abs(p.z-B.z)<11){
-      p.got=true;p.o.visible=false;W.got++;
-      if(W.got<PODS)say(`${W.got} of ${PODS} picked up.`,1.6);
-      else{W.done=true;const to=stationOf(W.S.st),name=PLACES[to].k;
-        say(`All ${PODS} from ${W.S.k} in ${clock(W.time)}. Now take them out to the birds.`,1e9,'Fly to '+name,()=>{choose(to);if(on){view.focus({preventScroll:true});say(goal(W.S),5)}else take()})}}}
-  if(on&&!W.done)W.time+=dt}
-
-function fly(dt){
-  const u=W.upm;hitCool-=dt;
-  const g=groundZ(W,B.x,B.y);if(g!==undefined){if(W.fresh){B.z=g+150*u;W.fresh=false;snap=true}B.gz=g}
-  if(landed){
-    B.z=ease(B.z,Math.max(B.gz,roofAt(W,B.x,B.y)??-1e9)+.95,6,dt);B.bank=ease(B.bank,0,6,dt);B.pitch=ease(B.pitch,0,6,dt);
-    if(on&&(keys.u||keys.f)){landed=false;cleared=false;bird.userData.legs.visible=false;B.z=B.gz+5;B.v=32;quiet()}
-    return}
-  if(!on&&calm)return;
-  let turn=0,climb=-1.4,speed=40;
-  if(on){
-    turn=keys.r-keys.l;
-    if(keys.u){climb=20;speed=32}
-    if(keys.d){climb=-34;speed=72}
-    if(keys.f){climb+=14;speed+=16;B.flap+=dt*11}
-  }else{ /* left alone, it circles */
-    const dx=W.x-B.x,dy=W.y-B.y,dist=Math.hypot(dx,dy),orbit=W.S.city?W.R*.34:300*u;
-    const want=Math.atan2(dx,dy)-(dist<orbit*1.6?Math.PI/2*Math.min(1,1.6-dist/orbit):0);turn=Math.max(-.55,Math.min(.55,angle(want-B.h)));
-    climb=((B.gz+160*u-B.z)/u)*.6;speed=30}
-  for(const th of W.thermals){if(Math.hypot(th.x-B.x,th.y-B.y)<th.r){if(!keys.d)climb+=12;break}}
-  B.h+=turn*1.25*dt;B.v=ease(B.v,speed,1.5,dt);
-  const ox=B.x,oy=B.y;
-  B.x+=Math.sin(B.h)*B.v*u*dt;B.y+=Math.cos(B.h)*B.v*u*dt;
-  B.z+=climb*u*EXAG*dt;B.z=Math.max(B.gz+4*u,Math.min(B.gz+520*u,B.z));
-  /* the seal: bounce off it */
-  const rx=B.x-W.cx,ry=B.y-W.cy,r=Math.hypot(rx,ry);
-  if(r>W.R-7){const nx=rx/r,ny=ry/r,hx=Math.sin(B.h),hy=Math.cos(B.h),out=hx*nx+hy*ny;
-    if(out>0)B.h=Math.atan2(hx-2*out*nx,hy-2*out*ny);
-    B.x=W.cx+nx*(W.R-7);B.y=W.cy+ny*(W.R-7);W.seal.u.uHit.value=1;if(on)bump('The seal holds. There is no way out.')}
-  /* buildings: skim over a low edge, bounce off a tall wall */
-  const roof=roofAt(W,B.x,B.y);
-  if(roof!==undefined&&B.z<roof+1.4){
-    if(!on||roof-B.z<5){B.z=roof+1.4;if(on&&roof-B.gz>2)bump('Too low. You clipped a roof.')}
-    else{B.x=ox;B.y=oy;B.h+=Math.PI*.75;B.z+=2;bump('You hit a building.')}}
-  B.bank=ease(B.bank,turn*.65,5,dt);B.pitch=ease(B.pitch,Math.max(-.5,Math.min(.38,climb/55)),4,dt);
-  if(W.S.city)return;
-  const dist=Math.hypot(W.x-B.x,W.y-B.y)/u,h=(B.z-B.gz)/u;
-  if(!cleared&&dist>110)cleared=true;
-  if(on&&cleared&&dist<80&&h<28&&g!==undefined){
-    landed=true;B.x=W.x-Math.sin(B.h)*5;B.y=W.y-Math.cos(B.h)*5;bird.userData.legs.visible=true;
-    const L=window.myLine,st=W.S.st;
-    say(L?`Donor ${L.no} has arrived. They are eating. Press ↑ to take off.`:'You have arrived, and they are eating. Press ↑ to take off.',1e9,'Send yours here',()=>{leave();window.openModal&&window.openModal({station:st})})}}
-
-const hud={alt:$q('.f-alt'),dist:$q('.f-dist'),arrow:$q('.fly-read i'),what:$q('.f-what'),goal:$q('.fly-goal')};
-const radar=$q('.fly-radar'),rg=radar.getContext('2d');
-function drawRadar(){
-  const s=radar.width,c=s/2,k=(c-5)/W.R,pt=(x,y)=>[c+(x-W.cx)*k,c-(y-W.cy)*k];
-  rg.clearRect(0,0,s,s);
-  rg.fillStyle='rgba(0,0,0,.55)';rg.beginPath();rg.arc(c,c,c-4,0,6.29);rg.fill();
-  rg.strokeStyle='#6bb6ff';rg.lineWidth=2;rg.stroke();
-  const dot=(x,y,r,col)=>{const[a,b]=pt(x,y);rg.fillStyle=col;rg.beginPath();rg.arc(a,b,r,0,6.29);rg.fill()};
-  W.thermals.forEach(t=>dot(t.x,t.y,4,'rgba(255,241,201,.35)'));
-  if(W.S.city)W.pods.forEach(p=>{if(!p.got)dot(p.x,p.y,5,'#ff5a48')});else dot(W.x,W.y,6,'#ff5a48');
-  const[a,b]=pt(B.x,B.y);rg.save();rg.translate(a,b);rg.rotate(B.h);rg.fillStyle='#fff';rg.beginPath();rg.moveTo(0,-10);rg.lineTo(7,8);rg.lineTo(0,4);rg.lineTo(-7,8);rg.fill();rg.restore()}
-
-let hudT=0;
-function frame(dt){
-  fly(dt);
-  if(W.S.city)collect(dt);
-  focus.set(B.x,B.y,B.z);
-  rig.position.set(B.x,B.y,B.z);rig.rotation.z=Math.PI-B.h;
-  bird.rotation.set(landed?0:-B.pitch,0,landed?0:B.bank,'ZXY');
-  if(landed){fold(bird);bird.userData.head.position.y=.32-.34*Math.max(0,Math.sin(T*3.2))}
-  else{const beat=keys.f?Math.sin(B.flap):0;spread(bird,.07+beat*.42+Math.sin(T*1.7)*.02,.13+beat*.25);bird.userData.head.position.set(0,.25,.66)}
-  fill.position.set(B.x-Math.sin(B.h)*7+Math.cos(B.h)*3,B.y-Math.cos(B.h)*7-Math.sin(B.h)*3,B.z+8);
-  const under=Math.max(B.gz,roofAt(W,B.x,B.y)??-1e9);
-  shade.position.set(B.x,B.y,under+.5);shade.scale.set(landed?1.7:2.6,landed?1:1.5,1);shade.rotation.z=-B.h;shade.material.opacity=landed?.18:Math.max(.08,.36-(B.z-under)/(900*W.upm));
-  const fx=Math.sin(B.h),fy=Math.cos(B.h),fast=Math.max(0,Math.min(1,(B.v-44)/26));
-  streaks.material.opacity=calm?0:fast*.45;
-  sseed.forEach(([side,up,p],i)=>{const k=((p-T*1.9)%1+1)%1,d=k*46-18,len=2+fast*6,x=B.x+fy*side+fx*d,y=B.y-fx*side+fy*d,z=B.z+up;
-    spos.set([x,y,z,x-fx*len,y-fy*len,z],i*6)});sgeo.attributes.position.needsUpdate=true;
-  if(W.waiting){W.waiting.forEach((v,i)=>{v.userData.head.position.y=.32-.34*Math.max(0,Math.sin(T*2.4+i*2.1))});
-    const mz=groundZ(W,W.x,W.y);if(mz!==undefined)W.mark.position.z=Math.max(mz,roofAt(W,W.x,W.y)??-1e9);
-    W.ring.scale.setScalar(1+Math.sin(T*2.6)*.05);W.ring.position.z=.8}
-  for(const th of W.thermals){const tz=groundZ(W,th.x,th.y);if(tz!==undefined)th.z=tz;const base=th.z??B.gz;
-    th.seed.forEach(([a,r,p],i)=>{const k=(p+T*.05)%1,an=a+T*.5+k*4;th.pos[i*3]=th.x+Math.cos(an)*r*th.r*.7;th.pos[i*3+1]=th.y+Math.sin(an)*r*th.r*.7;th.pos[i*3+2]=base+k*360*W.upm});
-    th.pts.geometry.attributes.position.needsUpdate=true;
-    th.birds.forEach(b=>{const an=T*.42+b.p;b.o.position.set(th.x+Math.cos(an)*th.r,th.y+Math.sin(an)*th.r,base+b.h*W.upm);b.o.rotation.z=an+Math.PI;b.v.rotation.z=.35;spread(b.v,.07,.12)})}
-  W.seal.u.uT.value=T;W.seal.u.uBird.value.set(B.x,B.y,B.z);W.seal.u.uHit.value*=Math.exp(-dt*2.5);
-  /* camera: behind and above; on the ground it walks slowly round the meal */
-  const back=landed?10:15,up=landed?4:5.6,h=landed?B.h+Math.sin(T*.18)*1.1:B.h-B.bank*.12;
-  const cx=B.x-Math.sin(h)*back,cy=B.y-Math.cos(h)*back;let cz=B.z+up-(landed?0:B.pitch*7);
-  const cg=groundZ(W,cx,cy);if(cg!==undefined)cz=Math.max(cz,cg+3);
-  const cr=roofAt(W,cx,cy);if(cr!==undefined)cz=Math.max(cz,cr+2.5);
-  if(snap){cam.position.set(cx,cy,cz);snap=false}else cam.position.set(ease(cam.position.x,cx,7,dt),ease(cam.position.y,cy,7,dt),ease(cam.position.z,cz,5,dt));
-  if(shake>.01&&!calm){cam.position.x+=(Math.random()-.5)*shake*1.6;cam.position.z+=(Math.random()-.5)*shake*1.6}shake*=Math.exp(-dt*5);
-  const ahead=landed?0:10;cam.lookAt(B.x+fx*ahead,B.y+fy*ahead,B.z+(landed?.5:-.5));
-  const fov=calm?55:55+fast*13;if(Math.abs(cam.fov-fov)>.05){cam.fov=ease(cam.fov,fov,4,dt);cam.updateProjectionMatrix()}
-  sky.position.copy(cam.position);
-  if(msgT>0){msgT-=dt;if(msgT<=0)quiet()}
-  if((hudT-=dt)<=0){hudT=.1;
-    const to=target();
-    hud.alt.textContent=Math.round((B.z-B.gz)/W.upm/EXAG)+' m';
-    hud.what.textContent=W.S.city?'Next sample':'Feeding station';
-    hud.dist.textContent=landed?'here':to?Math.round(Math.hypot(to.x-B.x,to.y-B.y)/W.upm)+' m':'done';
-    hud.arrow.style.transform=`rotate(${to?angle(Math.atan2(to.x-B.x,to.y-B.y)-B.h):0}rad)`;
-    hud.goal.textContent=W.S.city?`Samples ${W.got} / ${PODS}  ·  ${clock(W.time)}`:W.S.k;
-    drawRadar();
-    const state=W.failed?'The land did not load. You can still fly, over blank ground.':W.map.ready?intro(W.S):'Loading '+W.S.k+'…';
-    if(state!==shown){status.textContent=shown=state}
-    att.textContent=W.map.attributions.join(' · ').replace(/<[^>]+>/g,'').replace(/&copy;/g,'©')+(W.S.city?'':' · General area only, not the exact feeding spot.');
-    att.innerHTML=att.innerHTML.replace('https://s2maps.eu','<a href="https://s2maps.eu" target="_blank" rel="noopener">https://s2maps.eu</a>')}
-  renderer.render(scene,cam)}
-
-function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.setViewOffset(w,h,-w*.035,-h*.06,w,h)}
-new ResizeObserver(size).observe(view);
-new IntersectionObserver(e=>{const r=e[e.length-1];visible=r.isIntersecting;if(on&&r.intersectionRatio<.3)leave()},{threshold:[0,.3,.6]}).observe(view);
-let last=performance.now(),started=false;
-(function loop(now){requestAnimationFrame(loop);
-  const dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;
-  if(!visible||document.hidden||document.documentElement.style.overflow==='hidden')return;
-  if(!started){started=true;size();choose(cur)}
-  T+=dt;frame(dt)})(last);
-const scrolled=()=>document.body.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',scrolled,{passive:true});scrolled();
-window.efFly={B,keys,PLACES,choose,roofAt,get world(){return W},get on(){return on},get landed(){return landed}};
-})();
+/* desktop: switch the screen on as it scrolls into the middle, and off again further down */
+const crt=document.getElementById('crt');
+if(crt&&document.documentElement.classList.contains('pcgame')){
+  const screen=crt.querySelector('.g-screen'),view=crt.querySelector('.g-view');
+  let open=false,loading=false;
+  const load=()=>{if(loading)return;loading=true;import('./game.js').then(m=>m.start({screen,isActive:()=>open&&!!crt.offsetParent,onBook:()=>window.openModal&&window.openModal({station:3})}))
+    .catch(e=>{console.error(e);crt.querySelector('.g-hint').textContent='The game could not load. Check your connection and reload.'})};
+  const check=()=>{
+    if(!crt.offsetParent)return;
+    const r=crt.getBoundingClientRect(),vh=innerHeight;
+    if(scrollY>20||r.top<vh*.6)load();
+    const now=r.top<vh*.3&&r.bottom>vh*1.12;
+    if(now!==open){open=now;crt.classList.toggle('open',now);crt.classList.toggle('shut',!now);if(!now&&document.activeElement===view)view.blur();if(now)view.focus({preventScroll:true})}};
+  addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check();
+  crt.querySelector('.crt-skip').addEventListener('click',()=>document.querySelector('.pitch').scrollIntoView({behavior:'smooth'}));
+}
 </script>
 </body>
 </html>
