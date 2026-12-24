@@ -69,9 +69,9 @@ section.s:first-child{border-top:0;padding-top:72px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 @media(max-width:860px){.grid3{grid-template-columns:1fr}}
 /* ---------- landing ---------- */
-.hero{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center;padding:52px 0 210px;position:relative}
-.hero>div{position:relative;z-index:1}
-.herobg{position:absolute;left:50%;width:100vw;height:460px;bottom:-70px;transform:translateX(-50%);pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 42%);mask-image:linear-gradient(transparent,#000 42%)}
+.hero{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center;padding:52px 0 228px;position:relative}
+.hero>div:not(.herobg){position:relative;z-index:1}
+.herobg{position:absolute;left:50%;width:100vw;height:390px;bottom:-20px;transform:translateX(-50%);pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 90%,transparent)}
 .hero h1{margin-bottom:14px;max-width:12ch}
 .hero .sub{font-size:17px;color:var(--ink);margin-bottom:22px;letter-spacing:-.02em}
 .hero p{color:#c8c8c3;max-width:46ch}
@@ -343,8 +343,8 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
   section.s:first-child{padding-top:40px}
   .shead{margin-bottom:28px}
   h2{font-size:24px;margin-bottom:14px}
-  .hero{padding:36px 0 170px;gap:28px}
-  .herobg{height:300px;bottom:-60px}
+  .hero{padding:36px 0 220px;gap:28px}
+  .herobg{height:270px;bottom:-10px}
   .hero h1{font-size:34px;margin-bottom:18px}
   .hero .ph,.hero3d{order:-1}
   .hero3d{aspect-ratio:1/1}
@@ -411,7 +411,7 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 <!-- =================== LANDING =================== -->
 <main class="view on" id="landing"><div class="wrap">
   <section class="hero">
-    <canvas class="herobg" id="herobg" aria-hidden="true"></canvas>
+    <div class="herobg" id="herobg" aria-hidden="true"></div>
     <div>
       <h1>Become the bird above your head.</h1>
       <p>We take a tiny sample of muscle from your arm and grow it in a lab until there is enough to feed wild vultures. Then we send it to feeding stations in Korea, Mongolia, Nepal and Spain, each one close to a place where vultures breed or spend the winter and can no longer find enough food on their own. You don't just watch them from a distance. You become part of them.</p>
@@ -807,44 +807,6 @@ window.efIcon=t=>{x.clearRect(0,0,64,64);x.fillStyle='#000';x.beginPath();x.roun
 let t=0;if(link){link.href=efIcon(.6);setInterval(()=>{if(document.hidden)return;t+=.2;link.href=efIcon(t)},200)}
 })();
 
-/* ---------- backdrop: an arm that carries on into a wing ---------- */
-(()=>{
-const hero=document.querySelector('.hero'),cv=document.getElementById('herobg');if(!cv)return;
-const g=cv.getContext('2d'),rnd=efBird.seeded(23),
-  bird=Array.from({length:2600},(_,i)=>efBird.point(rnd,i%2?1:-1));
-/* arm: tubes along a path, in the same units as the bird (its left wingtip is at x = -1.37) */
-const arm=[],TUBE=(path,radii,n)=>{for(let i=0;i<n;i++){const u=rnd()*(path.length-1),k=Math.min(path.length-2,Math.floor(u)),f=u-k,
-    [ax,ay]=path[k],[bx,by]=path[k+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),r=radii[k]+(radii[k+1]-radii[k])*f,a=rnd()*6.283;
-    arm.push({x:ax+dx*f-dy/L*Math.cos(a)*r,y:ay+dy*f+dx/L*Math.cos(a)*r,z:Math.sin(a)*r,u:(k+f)/(path.length-1)})}};
-/* shoulder, upper arm, elbow, forearm, wrist, palm */
-TUBE([[-3.75,-.78],[-3.25,-.56],[-2.78,-.4],[-2.35,-.22],[-1.93,-.04],[-1.67,.02],[-1.48,.03]],[.2,.19,.13,.145,.065,.1,.08],2300);
-/* four fingers reaching into the flight feathers, and a thumb */
-[[[-1.5,.09],[-1.3,.15],[-1.12,.18]],[[-1.48,.045],[-1.24,.07],[-1.02,.075]],[[-1.48,0],[-1.25,-.015],[-1.04,-.035]],[[-1.5,-.045],[-1.31,-.08],[-1.14,-.125]]]
-  .forEach(f=>TUBE(f,[.032,.027,.016],110));
-TUBE([[-1.66,.08],[-1.53,.19],[-1.39,.25]],[.045,.033,.019],90);
-/* what travels: from the sample point on the upper arm, through the hand, into the breast */
-const ROUTE=[[-2.98,-.47],[-2.35,-.22],[-1.93,-.04],[-1.48,.03],[-1.05,.04],[-.55,.02],[-.05,0]],
-  flow=Array.from({length:90},()=>({o:rnd(),dx:(rnd()-.5)*.09,dy:(rnd()-.5)*.09}));
-const at=u=>{const s=u*(ROUTE.length-1),k=Math.min(ROUTE.length-2,Math.floor(s)),f=s-k;return[ROUTE[k][0]+(ROUTE[k+1][0]-ROUTE[k][0])*f,ROUTE[k][1]+(ROUTE[k+1][1]-ROUTE[k][1])*f]};
-let W=0,H=0,dpr=1,sc=100,cx=0,cy=0,on=true,prev=0;
-function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
-  const small=W<700;sc=small?W/4.7:Math.min(W/5.6,H/1.75);cx=small?W*.72:Math.min(W*.71,W/2+sc*1.25);cy=H*.6}
-new ResizeObserver(size).observe(cv);size();
-new IntersectionObserver(es=>on=es[es.length-1].isIntersecting).observe(cv);
-function draw(t){
-  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const P=.98,sp=Math.sin(P),cp=Math.cos(P),dot=Math.max(1.1,sc/150);
-  const put=(X,Y,d,col)=>{g.fillStyle=col;g.fillRect(cx+X*sc-d/2,cy-Y*sc-d/2,d,d)};
-  arm.forEach((p,i)=>{const breathe=Math.sin(t*.9-p.u*4)*.008,d=dot*(1+p.z*2.2),near=Math.max(0,p.u-.72)/.28;
-    put(p.x,p.y+breathe,d,`rgba(232,${190+near*6|0},${170+near*6|0},${(.42+p.z*.9).toFixed(2)})`)});
-  bird.forEach(p=>{const ax=Math.abs(p.x),lift=Math.sin(t*1.3)*.13*Math.pow(ax/1.37,1.7)*(p.x<0?.25:1),
-      Y=(p.y+lift)*cp+p.z*sp,D=p.z*cp-(p.y+lift)*sp;
-    put(p.x,Y,dot*(1+D*.5),`rgba(208,205,196,${(.42*Math.min(1,p.sh)).toFixed(2)})`)});
-  flow.forEach(p=>{const u=(p.o+t*.07)%1,[x,y]=at(u),a=Math.sin(u*Math.PI)*.5+.4;put(x+p.dx*(1-u*.4),y+p.dy,dot*1.6,`rgba(224,69,60,${a.toFixed(2)})`)});
-  const beat=(t*.8)%1,[sx,sy]=ROUTE[0];put(sx,sy,dot*3.4,'#e0453c');
-  g.strokeStyle=`rgba(224,69,60,${(.7*(1-beat)).toFixed(2)})`;g.lineWidth=1;g.beginPath();g.arc(cx+sx*sc,cy-sy*sc,4+beat*16,0,6.283);g.stroke()}
-(function loop(now){requestAnimationFrame(loop);if(!on||!W||(now-prev<33&&now>=prev))return;prev=now;draw((now||0)/1000)})(0);
-})();
 </script>
 <script>
 /* ---------- why you: one set of dots, four states ---------- */
@@ -1885,6 +1847,139 @@ function frame(now){
   r.render(scene,cam)}
 function size(){const w=box.clientWidth,h=box.clientHeight;if(!w)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.2?36:28;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(box);size();
+const vis=watch(box);(function loop(now){requestAnimationFrame(loop);if(vis())frame(now||0)})();
+})();
+
+/* =============================== BACKDROP: over the vulture's shoulder =============================== */
+(function(){
+const box=document.getElementById('herobg');if(!box)return;
+const r=mkRenderer();r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.1;box.appendChild(r.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x000000,9,30);
+const cam=new THREE.PerspectiveCamera(30,3,.1,80),CAMY=3.2;cam.position.set(0,CAMY,0);
+scene.add(new THREE.HemisphereLight(0x9aa4b8,0x0a0806,.75));
+const rim=new THREE.DirectionalLight(0xdfe8ff,3.4);rim.position.set(-5,4,-6);scene.add(rim);
+const key=new THREE.DirectionalLight(0xffe9d2,.85);key.position.set(-2,3,3);scene.add(key);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),X=V(1,0,0),UP=V(0,1,0);
+let seed=41;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+
+/* ---- one feather: a curved blade from quill (0) to tip (+x), upper face +y ---- */
+const feather=(()=>{const NL=9,NW=4,pos=[],idx=[],col=[];
+  for(let i=0;i<=NL;i++){const t=i/NL,w=Math.pow(Math.sin(Math.PI*Math.min(.98,t*.9+.07)),.7)*.5;
+    for(let j=0;j<=NW;j++){const s=j/NW*2-1;pos.push(t,Math.sin(t*Math.PI)*.07-s*s*.05+t*t*-.04,s*w*.3);
+      const shade=(j===NW/2?.55:1)*(.72+.45*t);col.push(shade,shade,shade)}}
+  for(let i=0;i<NL;i++)for(let j=0;j<NW;j++){const a=i*(NW+1)+j,b=a+NW+1;idx.push(a,a+1,b,a+1,b+1,b)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g})();
+const plume=mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:.62});
+function plumage(list,parent){const m=new THREE.InstancedMesh(feather,plume,list.length),M=new THREE.Matrix4(),B=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();
+  list.forEach((f,i)=>{const x=f.dir.clone().normalize(),z=new THREE.Vector3().crossVectors(x,f.n).normalize(),y=new THREE.Vector3().crossVectors(z,x);
+    q.setFromRotationMatrix(B.makeBasis(x,y,z));M.compose(f.p,q,V(f.len,f.len,f.len*(f.wide||1)));m.setMatrixAt(i,M);
+    c.set(f.c).multiplyScalar(.82+rnd()*.36);m.setColorAt(i,c)});
+  m.frustumCulled=false;parent.add(m);return m}
+
+/* ---- the vulture: faces -z, seen from behind ---- */
+const bird=new THREE.Group();scene.add(bird);
+const RX=.52,RY=.56,RZ=.9;
+const core=new THREE.Mesh(new THREE.SphereGeometry(1,40,28),mat(0x17110d,{roughness:1}));core.scale.set(RX*.95,RY*.95,RZ*.95);bird.add(core);
+const surf=(u,a)=>{const s=Math.sqrt(Math.max(0,1-u*u));return{p:V(Math.sin(a)*s*RX,Math.cos(a)*s*RY,u*RZ),n:V(Math.sin(a)*s/RX,Math.cos(a)*s/RY,u/RZ).normalize()}};
+{const list=[];
+  for(let row=0;row<22;row++){const u=-.86+row/21*1.74,n=Math.round(14+16*Math.sqrt(1-u*u));
+    for(let k=0;k<n;k++){const a=-2.5+5*(k+(row%2)*.5+rnd()*.3)/n,{p,n:nn}=surf(u,a),
+      back=V(0,-.12,1).addScaledVector(nn,-V(0,-.12,1).dot(nn)).normalize().addScaledVector(nn,.1);
+      back.x+=(rnd()-.5)*.14;
+      list.push({p:p.addScaledVector(nn,.012),n:nn,dir:back,len:(.2+.3*(row/21))*(.85+rnd()*.3),wide:1.15,c:Math.abs(a)>1.1?0x241a14:0x35271d})}}
+  /* folded wings: coverts and long flight feathers running back past the tail */
+  [-1,1].forEach(s=>{for(let i=0;i<13;i++){const k=i/12;
+    list.push({p:V(s*(.48-k*.04),.2-k*.42,-.3+k*.25),n:V(s,.45,0).normalize(),dir:V(-s*.1*(1-k),-.14-k*.1,1),len:1.0+.55*Math.sin(k*Math.PI*.8+.3),wide:.75,c:0x1d1510})}
+    for(let i=0;i<9;i++){const k=i/8;list.push({p:V(s*(.5-k*.06),.3-k*.3,-.45+k*.15),n:V(s,.6,0).normalize(),dir:V(0,-.12-k*.12,1),len:.55+.2*rnd(),wide:1.2,c:0x3a2b20})}});
+  /* tail */
+  for(let i=0;i<11;i++){const s=i/5-1;list.push({p:V(s*.16,-.05,RZ*.72),n:UP,dir:V(s*.22,-.22,1),len:.75-.18*Math.abs(s),wide:.8,c:0x17110d})}
+  plumage(list,bird)}
+/* neck, rising from the shoulders */
+const curve=new THREE.CatmullRomCurve3([V(0,.2,-.52),V(-.02,.47,-.76),V(-.08,.68,-.82),V(-.17,.82,-.92)]);
+{const list=[],seg=26,rad=t=>.22-.105*t;
+  for(let i=0;i<=seg;i++){const t=i/seg,c=curve.getPoint(t),s=new THREE.Mesh(new THREE.SphereGeometry(rad(t),18,14),mat(t<.45?0x241a13:0x4a3c31,{roughness:1}));s.position.copy(c);bird.add(s)}
+  for(let i=0;i<520;i++){const t=.18+rnd()*.8,c=curve.getPoint(t),T=curve.getTangent(t),a=rnd()*6.283,
+      n=new THREE.Vector3().crossVectors(T,X).normalize().applyAxisAngle(T,a);
+    list.push({p:c.addScaledVector(n,rad(t)*.96),n,dir:T.clone().negate().addScaledVector(n,.22),len:.07+rnd()*.06,wide:.9,c:t<.5?0x3a2c20:0x6e5d4e})}
+  /* the ruff: a loose collar of long pale-tipped feathers */
+  const c=curve.getPoint(.16),T=curve.getTangent(.16);
+  for(let i=0;i<260;i++){const a=i*2.399,n=new THREE.Vector3().crossVectors(T,X).normalize().applyAxisAngle(T,a),p=c.clone().addScaledVector(n,.19+rnd()*.04).addScaledVector(T,(rnd()-.5)*.16);
+    list.push({p,n,dir:n.clone().multiplyScalar(.8).addScaledVector(T,-.65).add(V((rnd()-.5)*.4,(rnd()-.5)*.4,(rnd()-.5)*.4)),len:.2+rnd()*.18,wide:.4,c:0x7a634c})}
+  plumage(list,bird)}
+/* head, built facing +x, then turned toward the person */
+const head=new THREE.Group();head.position.copy(curve.getPoint(1)).add(V(0,.04,0));bird.add(head);
+{const skull=new THREE.Mesh(new THREE.SphereGeometry(.155,32,24),mat(0x7a6a5c,{roughness:1}));skull.scale.set(1.12,.98,.9);head.add(skull);
+  const mask=new THREE.Mesh(new THREE.SphereGeometry(.112,24,18),mat(0x231b18,{roughness:.9}));mask.position.set(.09,-.022,0);mask.scale.set(1,.92,1.06);head.add(mask);
+  const list=[];for(let i=0;i<420;i++){const u=rnd()*2-1,a=rnd()*6.283,s=Math.sqrt(1-u*u),n=V(s*Math.cos(a),Math.abs(s*Math.sin(a))*(rnd()<.8?1:-1),u);if(n.x>.45&&n.y<.45)continue;
+    list.push({p:V(n.x*.172,n.y*.15,n.z*.138),n,dir:V(-1,-.15,0).addScaledVector(n,.16),len:.028+rnd()*.03,wide:1.2,c:0x6e5f51})}
+  plumage(list,head);
+  const extrude=(pts,depth,col,o)=>{const s=new THREE.Shape();s.moveTo(...pts[0]);for(let i=1;i<pts.length;i++){const p=pts[i];p.length===4?s.quadraticCurveTo(...p):s.lineTo(...p)}
+    const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:.022,bevelSize:.016,bevelSegments:4,curveSegments:16});g.translate(0,0,-depth/2);
+    const m=new THREE.Mesh(g,mat(col,o));head.add(m);return m};
+  extrude([[.12,.06],[.19,.09,.26,.074],[.25,-.035],[.14,-.042]],.072,0x6f747e,{roughness:.5});                       // cere
+  extrude([[.25,.078],[.36,.075,.385,-.035],[.39,-.085,.352,-.118],[.348,-.06,.3,-.05],[.25,-.038]],.048,0x2a2623,{roughness:.3}); // hooked tip
+  extrude([[.13,-.062],[.3,-.072],[.28,-.108,.13,-.108]],.05,0x55504c,{roughness:.5});                               // lower jaw
+  [-1,1].forEach(s=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,16,12),mat(0x070504,{roughness:.08,metalness:.2}));eye.position.set(.105,.028,s*.128);head.add(eye);
+    const nostril=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),mat(0x14100e));nostril.position.set(.205,.035,s*.056);nostril.scale.set(1.7,.8,.6);head.add(nostril)})}
+
+/* ---- the person, standing still and facing the bird ---- */
+const man=new THREE.Group();scene.add(man);
+{const skin=mat(0xd6ccc0,{emissive:0x3a342e}),cloth=mat(0xc4c1b8,{emissive:0x2b2a27}),dk=mat(0x8f8c84,{emissive:0x1d1c1a});
+  const cap=(a,b,r1,m)=>{const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CapsuleGeometry(r1,d.length(),6,14),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(UP,d.normalize());man.add(o)};
+  const torso=new THREE.Mesh(new THREE.LatheGeometry([[0,.86],[.15,.88],[.14,1.04],[.17,1.26],[.2,1.4],[.14,1.49],[.05,1.53],[0,1.54]].map(p=>new THREE.Vector2(...p)),32),cloth);torso.scale.z=.64;man.add(torso);
+  cap(V(0,1.52,0),V(0,1.58,0),.048,skin);const hd=new THREE.Mesh(new THREE.SphereGeometry(.112,24,18),skin);hd.scale.set(.92,1.12,.96);hd.position.set(0,1.69,0);man.add(hd);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.12,24,14,0,6.283,0,1.35),mat(0x3a332d));hair.scale.set(.93,1.12,.98);hair.position.set(0,1.695,-.008);man.add(hair);
+  [-1,1].forEach(s=>{const sh=new THREE.Mesh(new THREE.SphereGeometry(.072,16,12),cloth);sh.position.set(s*.165,1.405,0);man.add(sh);cap(V(s*.19,1.41,0),V(s*.228,1.12,0),.05,cloth);cap(V(s*.228,1.12,0),V(s*.245,.84,.02),.034,skin);
+    cap(V(s*.09,.86,0),V(s*.11,.47,0),.072,dk);cap(V(s*.11,.47,0),V(s*.12,.07,0),.05,dk);const f=new THREE.Mesh(new THREE.BoxGeometry(.1,.07,.22),mat(0x222220));f.position.set(s*.12,.035,.05);man.add(f)})}
+const ARM=V(.262,1.27,.05);
+const mark=new THREE.Mesh(new THREE.SphereGeometry(.032,16,12),new THREE.MeshBasicMaterial({color:0xff4438,fog:false}));mark.position.copy(ARM);man.add(mark);
+const glowTex=inner=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,inner);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)};
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,70,55,.9)'),transparent:true,depthWrite:false,fog:false}));glow.position.copy(ARM);man.add(glow);
+const pool=new THREE.Mesh(new THREE.CircleGeometry(1.5,48),new THREE.MeshBasicMaterial({map:glowTex('rgba(205,210,225,.2)'),transparent:true,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.y=.005;man.add(pool);
+
+/* ground: a quiet field of points that gives the distance its depth */
+{const p=[];for(let z=-5;z>-34;z-=.75)for(let x=-22;x<=22;x+=.75)p.push(x+(rnd()-.5)*.3,0,z+(rnd()-.5)*.3);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x55544f,size:.035})))}
+
+/* ---- the dotted line between them ---- */
+const ND=30,dots=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshBasicMaterial({fog:false}),ND);dots.frustumCulled=false;scene.add(dots);
+const path=new THREE.QuadraticBezierCurve3(V(0,0,0),V(0,0,0),V(0,0,0)),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),col=new THREE.Color();
+
+/* place everything by where it should land on screen */
+let W=1,H=1,F=1,HZ=0;
+const world=(px,py,d)=>V((px-W/2)/F*d,CAMY-(py-HZ)/F*d,-d);
+function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;const small=W<700;
+  r.setSize(W,H,false);cam.aspect=W/H;F=H/2/Math.tan(cam.fov*Math.PI/360);HZ=H*.24;cam.setViewOffset(W,H,0,H/2-HZ,W,H);cam.updateProjectionMatrix();
+  /* person: feet near the bottom, about a third of the frame tall */
+  const manH=H*(small?.36:.42),feet=H*.9,d=(1.8*F)/manH;man.position.set((W*(small?.2:.2)-W/2)/F*d,0,-d);
+  cam.position.y=CAMY;const ground=CAMY-(feet-HZ)/F*d;man.position.y=ground;scene.children.forEach(o=>{if(o.isPoints)o.position.y=ground});
+  /* bird: head a third down the frame, shoulders running out of the bottom */
+  const hpx=Math.min(H*.34,small?70:125),dh=(.42*F)/hpx,at=world(W*(small?.76:.8),H*.4,dh);
+  bird.position.copy(at).sub(head.position);
+  man.rotation.y=Math.atan2(-man.position.x+at.x,-man.position.z+at.z);
+  const look=man.position.clone().add(V(0,1.3,0)).sub(at).normalize(),side=V(-.93,-.12,-.36).lerp(look,.25).normalize(),
+    z=new THREE.Vector3().crossVectors(side,UP).normalize(),y=new THREE.Vector3().crossVectors(z,side);
+  head.userData.q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,y,z));head.quaternion.copy(head.userData.q);
+  man.updateMatrixWorld(true);path.v0.copy(man.localToWorld(ARM.clone()));
+  path.v2.copy(at).addScaledVector(side,.43).add(V(0,-.08,0));
+  path.v1.copy(path.v0).lerp(path.v2,.5).add(V(0,.95,0))}
+new ResizeObserver(size).observe(box);size();
+let mx=0;addEventListener('pointermove',e=>mx=e.clientX/innerWidth-.5,{passive:true});
+function frame(now){
+  const t=now/1000;if(!W)return;
+  cam.position.x+=(mx*.12-cam.position.x)*.04;
+  core.scale.y=RY*(.95+Math.sin(t*1.5)*.008);
+  if(head.userData.q){head.quaternion.copy(head.userData.q);head.rotateY(Math.sin(t*.45)*.07);head.rotateZ(Math.sin(t*.7)*.03)}
+  /* dots hop from the person to the bird, one beat at a time */
+  const beat=t*3.2,step=Math.floor(beat),k=beat-step,hop=(step+THREE.MathUtils.smoothstep(k,0,.55))/ND;
+  for(let i=0;i<ND;i++){const u=(i/ND+hop)%1,p=path.getPoint(u),d=-p.z,wave=Math.max(0,1-Math.abs(((u*3-t*.55)%1+1)%1-.5)*5),
+    px=(1.7+1.7*u)*(W<700?.75:1)*(1+wave*.55)*Math.min(1,u*9,.45+(1-u)*6);
+    M.compose(p,Q,V(1,1,1).multiplyScalar(px*d/F));dots.setMatrixAt(i,M);dots.setColorAt(i,col.setRGB(1,.06+wave*.25,.04+wave*.2))}
+  dots.instanceMatrix.needsUpdate=true;if(dots.instanceColor)dots.instanceColor.needsUpdate=true;
+  glow.scale.setScalar(.22+((t*.9)%1)*.3);glow.material.opacity=1-((t*.9)%1);
+  r.render(scene,cam)}
 const vis=watch(box);(function loop(now){requestAnimationFrame(loop);if(vis())frame(now||0)})();
 })();
 
