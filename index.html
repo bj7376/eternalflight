@@ -348,7 +348,7 @@ body.landing .toast{display:none}
 .bk-wait li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid currentColor;margin-right:14px}
 .bk-wait li.ok{color:var(--ink)}
 .bk-wait li.ok::before{background:#e0453c;border-color:#e0453c}
-.bk-card{width:100%;max-width:500px;height:auto;display:block;border:1px solid var(--line);animation:fade .8s}
+.bk-card{width:100%;max-width:520px;height:auto;display:block;border:1px solid var(--line);animation:fade .8s}
 .bk-file{border-left:1px solid var(--line);padding:22px;overflow:auto;background:#0a0a0a;position:relative;font-size:12px}
 .bk-file h3{font-size:13px;margin-bottom:12px}
 .bk-file dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px}
@@ -397,6 +397,30 @@ body.landing .toast{display:none}
 @keyframes okburst{from{opacity:1;transform:rotate(var(--a)) translateY(-26px)}to{opacity:0;transform:rotate(var(--a)) translateY(-50px) scale(.3)}}
 .bk-pill{display:inline-block;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#34d399;background:rgba(52,211,153,.14);border-radius:20px;padding:6px 11px;margin-right:10px;animation:fade .5s .5s both}
 .bk-match{font-size:12px;color:var(--mute)}
+.bk-map{height:236px;margin-top:14px;border:1px solid var(--line);position:relative;z-index:0;font-size:12px;color:var(--mute);padding:0}
+.bk-map.leaflet-container{background:#0d0d0d;font:11px/1.4 "IBM Plex Mono",monospace}
+.bk-map .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.95) contrast(.88)}
+.bk-map img.leaflet-tile{object-fit:fill;filter:none;transition:none;max-width:none}
+.modal .bk-map .leaflet-control-attribution{background:rgba(0,0,0,.75);color:var(--mute)}.modal .bk-map .leaflet-control-attribution a{color:var(--ink)}
+.bk-map .leaflet-bar a{background:#111;color:var(--ink);border-color:#333}
+.bk-map .leaflet-tooltip{background:#000;color:var(--ink);border:1px solid var(--hard);border-radius:0;box-shadow:none}.bk-map .leaflet-tooltip::before{display:none}
+.pin-you{background:#e0453c;border-radius:50%;box-shadow:0 0 0 7px rgba(224,69,60,.3)}
+.pin-c{background:#f0f0ec;border:3px solid #000;border-radius:3px}.pin-c.on{background:#34d399}
+.bk-loc{display:flex;gap:16px;justify-content:space-between;align-items:center;margin:8px 0;font-size:12px;color:var(--mute)}
+.bk-clinics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bk-clinics button{text-align:left;padding:9px 11px;font-size:11px}
+.bk-clinics b{display:block;font-weight:400;font-size:12px}
+.bk-main:has(.bk-map){padding-top:22px;padding-bottom:22px}
+.bk-main:has(.bk-map) .bk-go{margin-top:16px}
+.bk-note{font-size:11px;color:var(--dim);flex:1;min-width:180px;line-height:1.5}
+#printsheet{display:none}
+@media print{
+  @page{size:letter portrait;margin:0}
+  html.printing,html.printing body{background:#fff;overflow:visible!important;margin:0;padding:0;height:auto}
+  html.printing body>*:not(#printsheet){display:none!important}
+  html.printing #printsheet{display:block}
+  #printsheet img{display:block;width:100%;height:99vh;object-fit:contain;filter:none}
+}
 .bk-file p{margin-top:18px;font-size:11px;color:var(--dim)}
 .bk-push{position:absolute;top:62px;right:14px;width:min(300px,calc(100% - 28px));background:#1b1b1b;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12px;transform:translateY(-12px);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;z-index:3}
 .bk-push.on{opacity:1;transform:none}
@@ -416,6 +440,8 @@ body.landing .toast{display:none}
   .bk-days{gap:6px}
   .bk-ai-grid{grid-template-columns:1fr;gap:10px}
   .bk-ai canvas{height:190px}
+  .bk-map{height:210px}
+  .bk-clinics{grid-template-columns:1fr}
   .bk-ai{padding-bottom:84px}
   .bk-finds{display:block;position:absolute;left:12px;right:12px;bottom:14px;height:66px;min-height:0;margin:0;z-index:2}
   .bk-finds>div{position:absolute;inset:0;box-shadow:0 -6px 24px rgba(0,0,0,.6)}
@@ -692,10 +718,10 @@ body.landing .toast{display:none}
       <dl>
         <dt>Donor</dt><dd id="f-no"></dd>
         <dt>Painkillers</dt><dd id="f-q0"></dd><dt>Antibiotics</dt><dd id="f-q1"></dd><dt>Lead</dt><dd id="f-q2"></dd><dt>Age</dt><dd id="f-q3"></dd>
-        <dt>Station</dt><dd id="f-st"></dd><dt>Consent</dt><dd id="f-co"></dd><dt>Visit</dt><dd id="f-vi"></dd>
+        <dt>Station</dt><dd id="f-st"></dd><dt>Consent</dt><dd id="f-co"></dd><dt>Clinic</dt><dd id="f-cl"></dd><dt>Visit</dt><dd id="f-vi"></dd>
       </dl>
       <div class="bk-sig"><span>Signature</span><canvas id="f-sig" width="240" height="96" aria-hidden="true"></canvas></div>
-      <p>Nothing you tap here is sent or stored. Eternal Flight is a speculative artwork.</p>
+      <p>Nothing you type or draw here is sent or stored. Eternal Flight is a speculative artwork.</p>
     </aside>
   </div>
   <div class="bk-push" id="bk-push" role="status"></div>
@@ -775,7 +801,7 @@ const Q=[
   {k:'Lead',q:'Do you shoot with lead ammunition, or work with lead?',why:'Vultures are badly harmed by even small amounts of lead.',wait:7,hold:'A blood test comes first.',note:'We’ll add a lead test to your visit and hold your sample until the result is in.'},
   {k:'Age',q:'Are you 18 or older?',why:'Only adults can consent to donating.',yes:true}];
 function file(id,text,bad){const d=$('#'+id);d.textContent=text;d.classList.toggle('bad',!!bad);d.classList.remove('new');void d.offsetWidth;d.classList.add('new')}
-function screen(step,html){timers.forEach(clearTimeout);timers=[];main.innerHTML=`<div class="fade">${html}</div>`;main.scrollTop=0;
+function screen(step,html){dropMap();timers.forEach(clearTimeout);timers=[];main.innerHTML=`<div class="fade">${html}</div>`;main.scrollTop=0;
   $$('#bk-steps li').forEach((l,i)=>{l.className=i===step?'on':i<step?'done':''})}
 const focusFirst=()=>{const b=main.querySelector('button');b&&b.focus({preventScroll:true})};
 /* places the drawn signature inside a box, keeping its shape */
@@ -826,7 +852,7 @@ function signing(){
   const accept=()=>{if(B.signed)return;B.signed=true;
     const p=8*dpr,x=Math.max(0,box[0]-p),y=Math.max(0,box[1]-p),w=Math.min(cv.width,box[2]+p)-x,h=Math.min(cv.height,box[3]+p)-y;
     B.sig=document.createElement('canvas');B.sig.width=w;B.sig.height=h;B.sig.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);
-    fit($('#f-sig').getContext('2d'),B.sig,0,0,240,96);file('f-co','Signed');later(visit,500)};
+    fit($('#f-sig').getContext('2d'),B.sig,0,0,240,96);file('f-co','Signed');later(clinic,500)};
   cv.onpointerdown=e=>{if(B.signed||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);last=at(e);line(last,[last[0]+.1,last[1]])};
   cv.onpointermove=e=>{if(!last||B.signed)return;const p=at(e);line(last,p);last=p};
   cv.onpointerup=cv.onpointercancel=()=>last=null;
@@ -834,19 +860,63 @@ function signing(){
   $('#sig-x').onclick=()=>{if(B.signed)return;reset();const w=cv.width,h=cv.height;line([w*.44,h*.25],[w*.56,h*.75]);line([w*.56,h*.25],[w*.44,h*.75]);accept()};
   reset();cv.focus({preventScroll:true});$('.bk-sign').scrollIntoView({block:'nearest'})}
 
+/* ---------- where the donor is: guessed from the time zone, or given by the donor ---------- */
+const CITY={'Asia/Seoul':['Seoul',37.57,126.98],'Asia/Tokyo':['Tokyo',35.68,139.76],'Asia/Shanghai':['Shanghai',31.23,121.47],'Asia/Ulaanbaatar':['Ulaanbaatar',47.92,106.92],'Asia/Kathmandu':['Kathmandu',27.72,85.32],
+  'Europe/London':['London',51.51,-.13],'Europe/Madrid':['Madrid',40.42,-3.7],'Europe/Paris':['Paris',48.86,2.35],'Europe/Berlin':['Berlin',52.52,13.4],'America/New_York':['New York',40.71,-74.01],'America/Los_Angeles':['Los Angeles',34.05,-118.24]};
+function guess(){const c=CITY[Intl.DateTimeFormat().resolvedOptions().timeZone]||CITY['Asia/Seoul'];return{la:c[1],lo:c[2],city:c[0],src:'guess'}}
+const NAMES=['Harbour Lane Clinic','Northfield Day Clinic','Linden Sampling Rooms','Ashgrove Clinic','Fairwind Health','The Quiet Arm','Small Mark Medical','Kite Street Clinic'];
+function clinics(h){const pool=[...NAMES].sort(()=>Math.random()-.5);
+  return[[.4,1.4],[1.6,3.2],[3.5,6.4]].map(([a,b],i)=>{const km=a+Math.random()*(b-a),t=Math.random()*6.283;
+    return{n:pool[i],km:km.toFixed(1),la:h.la+km*Math.cos(t)/111,lo:h.lo+km*Math.sin(t)/(111*Math.cos(h.la*Math.PI/180))}})}
+let leaf=null,map=null,layer=null;
+function loadMap(){return leaf||(leaf=new Promise((ok,no)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>ok(window.L);s.onerror=()=>{leaf=null;no()};document.head.appendChild(s)}))}
+function dropMap(){if(map){map.remove();map=layer=null}}
+function clinic(){
+  B.clinics=B.clinics||clinics(B.here);B.clinic=B.clinic||B.clinics[0];
+  screen(3,`<h2>Find your clinic.</h2><p>The map is real. The clinics are invented.</p>
+    <div class="bk-map" id="map"></div>
+    <div class="bk-loc"><span id="where"></span><button class="textlink" id="locate">Use my location</button></div>
+    <div class="bk-clinics" id="clinics"></div>
+    <div class="bk-go"><button class="btn" id="to-time"><span>Choose a time</span></button><span class="bk-note">Your location stays in this window. The map pictures come from OpenStreetMap, which can tell what area is on screen.</span></div>`);
+  const run=B;
+  const pins=()=>{if(!map)return;layer.clearLayers();const L=window.L,pt=c=>[c.la,c.lo];
+    L.marker(pt(B.here),{icon:L.divIcon({className:'pin-you',iconSize:[14,14]}),title:'You'}).addTo(layer);
+    B.clinics.forEach(c=>{const m=L.marker(pt(c),{icon:L.divIcon({className:'pin-c'+(c===B.clinic?' on':''),iconSize:[14,14]}),title:c.n}).addTo(layer).on('click',()=>choose(c));
+      if(c===B.clinic)m.bindTooltip(c.n,{permanent:true,direction:'top',offset:[0,-8]})});
+    map.fitBounds([B.here,...B.clinics].map(pt),{padding:[34,34],animate:false})};
+  const draw=()=>{$('#where').textContent=B.here.src==='gps'?'Clinics near you.':B.here.src==='pin'?'Clinics near your pin.':`Clinics around ${B.here.city}. Tap the map to move.`;
+    $('#clinics').innerHTML=B.clinics.map((c,i)=>`<button class="bk-chip${c===B.clinic?' on':''}" data-c="${i}"><b>${c.n}</b>${c.km} km away</button>`).join('');
+    main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(B.clinics[+b.dataset.c]));
+    file('f-cl',B.clinic.n);pins()};
+  const choose=c=>{B.clinic=c;draw()};
+  const move=here=>{B.here=here;B.clinics=clinics(here);B.clinic=B.clinics[0];draw()};
+  draw();
+  $('#locate').onclick=()=>{const fail=()=>{if(run===B&&$('#where'))$('#where').textContent='Couldn’t get your location. Tap the map to move.'};
+    if(!navigator.geolocation)return fail();$('#where').textContent='Finding you…';
+    navigator.geolocation.getCurrentPosition(p=>{if(run===B&&$('#where'))move({la:+p.coords.latitude.toFixed(2),lo:+p.coords.longitude.toFixed(2),src:'gps'})},fail,{timeout:8000})};
+  $('#to-time').onclick=visit;$('#to-time').focus({preventScroll:true});
+  loadMap().then(L=>{const el=$('#map');if(run!==B||!el||map)return;
+    map=L.map(el,{scrollWheelZoom:false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
+    layer=L.layerGroup().addTo(map);pins();
+    map.on('click',e=>{const p=e.latlng.wrap();move({la:+p.lat.toFixed(3),lo:+p.lng.toFixed(3),src:'pin'})});
+    later(()=>{if(map){map.invalidateSize();pins()}},600)
+  }).catch(()=>{const el=$('#map');if(el)el.textContent='The map couldn’t load. You can still choose a clinic below.'})}
+
 function visit(){
   const days=[];let d=new Date(2034,0,10+B.wait);
   while(days.length<3){if(d.getDay()%6)days.push(d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''));d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
   const times=[['09:20','13:40'],['10:40','16:10'],['11:00','17:30']];
   B.slot=B.slot||`${days[0]}, ${times[0][0]}`;
-  screen(3,`<h2>Pick a time.</h2><p>A partner clinic near you has these openings${B.wait?`, after your ${B.wait}-day wait`:''}.</p>
+  screen(3,`<h2>Pick a time.</h2><p>${B.clinic.n} has these openings${B.wait?`, after your ${B.wait}-day wait`:''}.</p>
     <span class="bk-label">Visit</span><div class="bk-days">${days.map((day,i)=>`<div><b>${day}</b>${times[i].map(h=>`<button class="bk-chip" data-t="${day}, ${h}">${h}</button>`).join('')}</div>`).join('')}</div>
     <p style="margin-top:22px">Your donor pack includes a tattoo voucher. If you’d like a tattoo, take it to a partner tattoo studio once the dot has healed.</p>
     <label class="bk-label" for="bk-name">Name on your card, if you like</label><input id="bk-name" maxlength="24" autocomplete="off">
-    <div class="bk-go"><button class="btn" id="bk-book"><span>Book my visit</span></button></div>`);
+    <div class="bk-go"><button class="btn" id="bk-book"><span>Book my visit</span></button><button class="textlink" id="bk-back">Change clinic</button></div>`);
   const sync=()=>{main.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===B.slot));file('f-vi',B.slot)};
   main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{B.slot=b.dataset.t;sync()});
-  sync();$('#bk-book').focus({preventScroll:true});$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();assess()}}
+  sync();$('#bk-back').onclick=clinic;$('#bk-book').focus({preventScroll:true});$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();assess()}}
 
 /* a drawn stand-in for a body scan: nothing is measured, every number is invented */
 function figure(){const r=efBird.seeded(5),P=[],cap=(a,b,rx,rz,n)=>{for(let i=0;i<n;i++){const t=r(),q=r()*6.283;P.push([a[0]+(b[0]-a[0])*t+Math.cos(q)*rx,a[1]+(b[1]-a[1])*t,Math.sin(q)*rz])}};
@@ -887,41 +957,105 @@ function assess(){
     $('#ai-n').textContent=Math.round(B.score*Math.min(1,k/.96));$('#ai-bar').style.transform=`scaleX(${k})`;
     if(k<1)requestAnimationFrame(frame);else later(done,1900)})(t0)}
 
-function card(){
-  const c=document.createElement('canvas');c.width=1200;c.height=700;const g=c.getContext('2d'),F=(px,w=300)=>`${w} ${px}px "IBM Plex Mono",monospace`;
+/* ---------- the globe on the card: from the donor to the station ---------- */
+const STLL=[[45.7,108.7],[39.85,-6],[27.5,84.4],[38.2,127.3],[34.97,128.32],[36.78,126.45]],RAD=Math.PI/180;
+const vec=(la,lo)=>[Math.cos(la*RAD)*Math.cos(lo*RAD),Math.cos(la*RAD)*Math.sin(lo*RAD),Math.sin(la*RAD)],
+  vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)},
+  cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const ends=()=>{const a=[B.here.la,B.here.lo],b=STLL[STATIONS.indexOf(B.st)];return{a,b,d:Math.acos(Math.max(-1,Math.min(1,vdot(vec(...a),vec(...b)))))}};
+const km=()=>Math.max(1,Math.round(ends().d*6371));
+const F=(px,w=300)=>`${w} ${px}px "IBM Plex Mono",monospace`;
+/* an orthographic globe, zoomed in when the two places are close together */
+function globe(g,cx,cy,R,pal,t){
+  const{a,b,d}=ends(),A=vec(...a),Bv=vec(...b),C=unit([A[0]+Bv[0],A[1]+Bv[1],A[2]+Bv[2]]),E=unit(cross([0,0,1],C)),N=cross(C,E),
+    Rg=R*Math.min(11,Math.max(1,.5/Math.sin(d/2||.001)));
+  g.save();g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();
+  if(window.efLandAt){const s=R/34;let row=0;
+    for(let y=-R;y<R;y+=s*.87,row++)for(let x=-R+(row%2)*s/2;x<R;x+=s){
+      if(x*x+y*y>R*R)continue;const X=x/Rg,Y=-y/Rg,q=1-X*X-Y*Y;if(q<0)continue;const Z=Math.sqrt(q),v=[0,1,2].map(i=>E[i]*X+N[i]*Y+C[i]*Z);
+      if(!window.efLandAt(Math.asin(v[2])/RAD,Math.atan2(v[1],v[0])/RAD))continue;
+      g.fillStyle=pal.land;g.globalAlpha=.45+.55*Math.sqrt(Math.max(0,1-(x*x+y*y)/(R*R)));g.fillRect(cx+x-s*.22,cy+y-s*.22,s*.44,s*.44)}}
+  g.restore();g.globalAlpha=1;g.strokeStyle=pal.line;g.lineWidth=R/150;g.beginPath();g.arc(cx,cy,R,0,6.283);g.stroke();
+  const at=v=>[cx+vdot(v,E)*Rg,cy-vdot(v,N)*Rg],p=at(A),q=at(Bv),dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1;
+  let nx=-dy/len,ny=dx/len;if(ny>0){nx=-nx;ny=-ny}if(len<2){nx=0;ny=-1}
+  const h=Math.min(R*.75,Math.max(R*.34,len*.55)),m=[(p[0]+q[0])/2+nx*h,(p[1]+q[1])/2+ny*h],
+    bz=k=>[(1-k)*(1-k)*p[0]+2*(1-k)*k*m[0]+k*k*q[0],(1-k)*(1-k)*p[1]+2*(1-k)*k*m[1]+k*k*q[1]];
+  for(let i=1;i<26;i++){const k=i/26,near=Math.max(0,1-Math.abs(k-(t*.35)%1.2)*7),[x,y]=bz(k);g.fillStyle=pal.accent;g.globalAlpha=.55+.45*near;g.beginPath();g.arc(x,y,R/95*(1+near*1.3),0,6.283);g.fill()}
+  g.globalAlpha=1;g.fillStyle=pal.accent;g.beginPath();g.arc(p[0],p[1],R/28,0,6.283);g.fill();
+  g.strokeStyle=pal.ink;g.lineWidth=R/90;g.beginPath();g.arc(q[0],q[1],R/22,0,6.283);g.stroke();g.fillStyle=pal.ink;g.beginPath();g.arc(q[0],q[1],R/55,0,6.283);g.fill();
+  const left=p[0]<=q[0];g.font=F(Math.round(R/9.5),400);g.textBaseline='top';
+  const tag=(text,x,y,side)=>{g.textAlign=side;const w=g.measureText(text).width,x0=side==='right'?x-w:x;g.fillStyle=pal.bg;g.globalAlpha=.8;g.fillRect(x0-4,y-2,w+8,R/9.5+6);g.globalAlpha=1;g.fillStyle=pal.ink;g.fillText(text,x,y)};
+  tag('You',p[0],p[1]+R/14,left?'right':'left');tag(B.st.n,q[0],q[1]+R/11,left?'left':'right');g.textAlign='left';g.textBaseline='alphabetic'}
+
+function card(c,t){
+  const g=c.getContext('2d');
   g.fillStyle='#000';g.fillRect(0,0,1200,700);g.strokeStyle='rgba(240,240,236,.55)';g.lineWidth=2;g.strokeRect(24,24,1152,652);
-  const rnd=efBird.seeded(77);for(let i=0;i<2200;i++){const p=efBird.point(rnd,i%2?1:-1);g.fillStyle=Math.abs(p.x)<.3&&p.z>-.04&&p.z<.2?'#e0453c':`rgba(240,240,236,${.35+.4*p.sh})`;g.fillRect(890+p.x*190,205-p.z*190,3,3)}
+  globe(g,945,208,152,{bg:'#000',land:'#f0f0ec',line:'rgba(240,240,236,.35)',ink:'#f0f0ec',accent:'#e0453c'},t);
+  g.fillStyle='#8e8e89';g.font=F(19);g.textAlign='center';g.fillText(`Your tissue travels ${km().toLocaleString('en-US')} km`,945,394);g.textAlign='left';
   g.fillStyle='#f0f0ec';g.font=F(30);g.fillText('Eternal Flight',64,92);g.fillStyle='#8e8e89';g.font=F(20);g.fillText('Donor card',64,124);
   g.fillStyle='#f0f0ec';g.font=F(68);g.fillText(B.no,64,300);
   if(B.name){g.font=F(30);g.fillText(B.name,64,352)}
-  g.fillStyle='rgba(240,240,236,.2)';g.fillRect(64,400,1072,1);
-  [['Visit',B.slot.replace(',',' 2034,')],['Feeding station',`${B.st.n}, ${B.st.c}`],['Tattoo voucher','Included']].forEach(([k,v],i)=>{const y=452+i*52;g.fillStyle='#8e8e89';g.font=F(22);g.fillText(k,64,y);g.fillStyle='#f0f0ec';g.fillText(v,330,y)});
-  if(B.sig)fit(g,B.sig,800,430,336,130);
-  g.fillStyle='rgba(240,240,236,.3)';g.fillRect(800,566,336,1);g.fillStyle='#8e8e89';g.font=F(18);g.fillText('Signature',800,594);
-  g.fillStyle='#55554f';g.font=F(17);g.fillText('A speculative artwork by Byoungjae Kim. This is not a real appointment.',64,646);
+  g.fillStyle='rgba(240,240,236,.2)';g.fillRect(64,414,1072,1);
+  [['Visit',B.slot.replace(',',' 2034,')],['Clinic',`${B.clinic.n}, ${B.clinic.km} km`],['Feeding station',`${B.st.n}, ${B.st.c}`],['Tattoo voucher','Included']].forEach(([k,v],i)=>{const y=456+i*46;g.fillStyle='#8e8e89';g.font=F(21);g.fillText(k,64,y);g.fillStyle='#f0f0ec';g.fillText(v,310,y)});
+  if(B.sig)fit(g,B.sig,830,440,306,124);
+  g.fillStyle='rgba(240,240,236,.3)';g.fillRect(830,576,306,1);g.fillStyle='#8e8e89';g.font=F(18);g.fillText('Signature',830,602);
+  g.fillStyle='#55554f';g.font=F(17);g.fillText('A speculative artwork by Byoungjae Kim. This is not a real appointment.',64,650)}
+
+/* ---------- print: one Letter sheet that folds twice into a 4.25 by 5.5 inch card ---------- */
+function sheet(){
+  const c=document.createElement('canvas');c.width=2550;c.height=3300;const g=c.getContext('2d'),W=1275,H=1650,M=110,ink='#111',soft='#666';
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  const text=(s,x,y,px,col=ink,w=300)=>{g.fillStyle=col;g.font=F(px,w);g.fillText(s,x,y)};
+  const wrap=(s,x,y,px,col=ink,max=W-M*2)=>{g.font=F(px);g.fillStyle=col;let line='';for(const word of s.split(' ')){const next=line?line+' '+word:word;if(line&&g.measureText(next).width>max){g.fillText(line,x,y);y+=px*1.45;line=word}else line=next}g.fillText(line,x,y);return y+px*1.45};
+  const rule=(y)=>{g.fillStyle='#bbb';g.fillRect(M,y,W-M*2,2)};
+  const panel=(x,y,flip,draw)=>{g.save();if(flip){g.translate(x+W,y+H);g.rotate(Math.PI)}else g.translate(x,y);draw();g.restore()};
+  /* front cover, bottom right */
+  panel(W,H,false,()=>{text('Eternal Flight',M,170,64);text('Donor card',M,226,38,soft);
+    globe(g,W/2,630,370,{bg:'#fff',land:'#444',line:'#999',ink,accent:'#c0392b'},1.6);
+    text(B.no,M,1140,88);if(B.name)text(B.name,M,1210,46);text(`${km().toLocaleString('en-US')} km from you to ${B.st.n}`,M,1278,36,soft);
+    if(B.sig){const k=document.createElement('canvas');k.width=B.sig.width;k.height=B.sig.height;const kg=k.getContext('2d');kg.drawImage(B.sig,0,0);kg.globalCompositeOperation='source-in';kg.fillStyle=ink;kg.fillRect(0,0,k.width,k.height);fit(g,k,M,1310,520,150)}
+    rule(1470);text('Signature',M,1510,28,soft);text('Speculative artwork. Not a real appointment.',M,1572,28,soft)});
+  /* back cover, bottom left. The two inside pages stay blank. */
+  panel(0,H,false,()=>{text('Your visit',M,170,56);let y=280;
+    for(const[k,v]of[['Clinic',`${B.clinic.n}, ${B.clinic.km} km away`],['When',B.slot.replace(',',' 2034,')],['Feeding station',`${B.st.n}, ${B.st.c}`]]){text(k,M,y,30,soft);y=wrap(v,M,y+54,40)+30}
+    rule(y-20);y+=50;text('Before you come',M,y,40);y+=68;
+    for(const s of['No anti-inflammatory painkillers for 14 days.','No antibiotics for 30 days.','Tell us if you work with lead.'])y=wrap('· '+s,M,y,30)+10;
+    y+=20;g.setLineDash([18,12]);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(M,y,W-M*2,240);g.setLineDash([]);
+    text('Tattoo voucher',M+40,y+76,40);wrap('One design at a partner tattoo studio, once your dot has healed. Or keep the dot.',M+40,y+136,28,ink,W-M*2-80);
+    y=wrap('Eternal Flight is a speculative design project by Byoungjae Kim. No tissue is taken or grown.',M,1470,27,soft);
+    wrap('To fold: top half back, then left half back.',M,y+12,27,soft)});
+  g.strokeStyle='#ccc';g.lineWidth=2;g.setLineDash([6,14]);g.beginPath();g.moveTo(W,0);g.lineTo(W,3300);g.moveTo(0,H);g.lineTo(2550,H);g.stroke();g.setLineDash([]);
   return c}
+function printCard(){
+  let box=$('#printsheet');if(!box){box=document.createElement('div');box.id='printsheet';document.body.appendChild(box)}
+  const img=new Image();img.alt='Eternal Flight donor card, to print and fold';img.src=sheet().toDataURL('image/png');box.replaceChildren(img);
+  document.documentElement.classList.add('printing');
+  (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>window.print())}
+
 function done(){
-  const c=card();c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
+  const c=document.createElement('canvas'),run=B;c.width=1200;c.height=700;card(c,0);c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
   screen(4,`<div class="bk-ok" role="status"><button type="button" id="okmark" aria-label="Accepted. Play the animation again."></button><div><h2>You’re booked.</h2><span class="bk-pill">Accepted</span><span class="bk-match">${B.score}% donor match</span></div></div><div id="cardslot"></div>
-    <p style="margin-top:14px">${B.wait?`Keep the ${B.wait} days before it clear. `:''}Your first meal should reach a vulture about seventy days after your visit.</p>
-    <div class="bk-go"><button class="btn" id="bk-follow"><span>Follow my tissue</span></button><button class="textlink" id="bk-save">Save my card</button><button class="textlink" data-x>Close</button></div>`);
+    <p style="margin-top:14px">${B.wait?`Keep the ${B.wait} days before it clear. `:''}Print your card and fold it twice. Your first meal should reach a vulture about seventy days after your visit.</p>
+    <div class="bk-go"><button class="btn" id="bk-print"><span>Print my card</span></button><button class="textlink" id="bk-save">Save image</button><button class="textlink" id="bk-follow">Follow my tissue</button><button class="textlink" data-x>Close</button></div>`);
   $('#cardslot').appendChild(c);
+  (function spin(now){if(run!==B||!c.isConnected||!modal.classList.contains('on'))return;card(c,now/1000);requestAnimationFrame(spin)})(performance.now());
+  $('#bk-print').onclick=printCard;
   const ok=$('#okmark'),play=()=>{ok.innerHTML=`<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ring" cx="26" cy="26" r="24"/><circle class="disc" cx="26" cy="26" r="24"/><path d="M15.5 27l7 7L37 19.5"/></svg>`+[...Array(8)].map((_,i)=>`<i style="--a:${i*45}deg"></i>`).join('');navigator.vibrate&&navigator.vibrate(30)};
   ok.onclick=play;play();
   $$('#bk-steps li').forEach(l=>l.className='done');
   window.myLine={no:B.no,st:B.st,slot:B.slot};
   $('#bk-save').onclick=()=>{const a=document.createElement('a');a.download=`eternal-flight-${B.no}.png`;a.href=c.toDataURL('image/png');a.click()};
   $('#bk-follow').onclick=()=>{const no=B.no;closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};
-  main.querySelector('[data-x]').onclick=closeModal;$('#bk-follow').focus({preventScroll:true});
-  later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>See you ${B.slot}. No painkillers until then, please. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
+  main.querySelector('[data-x]').onclick=closeModal;$('#bk-print').focus({preventScroll:true});
+  later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>See you ${B.slot} at ${B.clinic.n}. No painkillers until then, please. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
 
 window.openModal=openModal;
 function openModal(o={}){lastFocus=document.activeElement;
-  B={sig:null,no:'EF-2034-0'+(4800+Math.floor(Math.random()*900)),wait:0,pre:o.station,name:'',slot:'',signed:false};
+  B={sig:null,here:guess(),clinic:null,clinics:null,no:'EF-2034-0'+(4800+Math.floor(Math.random()*900)),wait:0,pre:o.station,name:'',slot:'',signed:false};
   $('#bk-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-no').textContent=B.no;
   $('#f-sig').getContext('2d').clearRect(0,0,240,96);$('#bk-push').classList.remove('on');
   modal.classList.add('on');document.documentElement.style.overflow='hidden';ask(0)}
-function closeModal(){timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
+function closeModal(){dropMap();document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>openModal()));
 $('[data-close]').onclick=closeModal;modal.onclick=e=>{if(e.target===modal)closeModal()};
 document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
@@ -1338,6 +1472,7 @@ fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then(x=>x.jso
     [-360,0,360].forEach(o=>{un.forEach(([lo,la],k)=>{const x=(lo+o+180)/360*W,y=(90-la)/180*H;k?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()})});g.fill('evenodd')})});
   g.fillRect(0,H*(150/180),W,H);
   const d=g.getImageData(0,0,W,H).data,pos=[];
+  window.efLandAt=(la,lo)=>d[(Math.min(H-1,Math.floor((90-la)/180*H))*W+Math.min(W-1,Math.floor((((lo+180)%360+360)%360)/360*W)))*4]>128;
   for(let la=-84;la<=84;la+=1.15){const step=1.15/Math.max(.2,Math.cos(la*Math.PI/180));for(let lo=-180;lo<180;lo+=step){
     const x=Math.floor((lo+180)/360*W),y=Math.floor((90-la)/180*H);if(d[(y*W+x)*4]>128){const v=ll(la,lo,1.002);pos.push(v.x,v.y,v.z)}}}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
