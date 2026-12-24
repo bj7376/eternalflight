@@ -82,7 +82,7 @@ section.s:first-child{border-top:0;padding-top:72px}
 @media(max-width:700px){.feed3d{aspect-ratio:4/3}}
 .feed3d::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:none;z-index:1}
 .hero3d{position:relative;aspect-ratio:3/2;background:radial-gradient(ellipse at 50% 45%,#181818 0%,#000 70%);border:1px solid var(--line);overflow:hidden}
-.h3-cap{position:absolute;left:18px;bottom:16px;right:18px;font-size:12px;color:var(--mute);z-index:2;pointer-events:none;max-width:none}
+.h3-cap{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.78) 45%);font-size:12px;color:#b9b9b4;z-index:2;pointer-events:none;max-width:none}
 .h3-cap span{display:block;font-size:11px;color:var(--dim)}
 .h3-cap b{display:block;font-weight:300;font-size:22px;letter-spacing:-.04em;color:var(--ink);margin:2px 0}
 .h3-cap.in{animation:fade .6s}
@@ -102,17 +102,20 @@ section.s:first-child{border-top:0;padding-top:72px}
 .src{font-size:11px;color:var(--dim)}
 @media(max-width:900px){.story{grid-template-columns:1fr}.story .ph{max-width:420px}}
 .pitch{display:grid;grid-template-columns:3fr 9fr;gap:48px;margin-top:100px;align-items:start}
-.pitch-side{position:static}
-.pitch-side .ph+.label+.ph{margin-top:48px}
-.pitch-side .ph{aspect-ratio:3/4;max-width:300px;margin-top:16px}
-.pitch-side .label{display:block;margin-top:10px;max-width:300px}
 .reasons{list-style:none;border-top:1px solid var(--hard);margin-top:30px}
 .reasons li{display:grid;grid-template-columns:44px 1fr;padding:20px 0;border-bottom:1px solid var(--line)}
 .reasons li>span{color:var(--dim);font-size:12px;padding-top:3px}
 .reasons p{color:var(--mute);font-size:13px}
 .pitch .h2b{margin-top:72px;font-size:clamp(20px,2.1vw,29px)}
-.pitch .h2b:first-of-type{margin-top:56px}
-@media(max-width:860px){.pitch{grid-template-columns:1fr}.pitch-side{position:static}}
+.pitch .h2b:first-of-type{margin-top:0}
+#c-mark{display:grid;grid-template-columns:1fr 1fr}
+.give{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start;margin-top:90px;padding-top:30px;border-top:1px solid var(--hard);margin-bottom:40px}
+.voucher{margin-top:28px;border:1px dashed var(--hard);padding:22px 24px;max-width:460px}
+.voucher h3{margin:6px 0}
+.opts.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.give{grid-template-columns:1fr;gap:20px}}
+@media(max-width:560px){.opts.four{grid-template-columns:1fr}}
+@media(max-width:860px){.pitch{grid-template-columns:1fr;gap:24px}.pitch .h2b:first-of-type{margin-top:0}}
 .next{margin:110px 0 0;padding:40px 0 100px;border-top:1px solid var(--hard);display:grid;grid-template-columns:3fr 9fr;gap:32px}
 @media(max-width:860px){.next{grid-template-columns:1fr}}
 /* ---------- how ---------- */
@@ -129,32 +132,14 @@ section.s:first-child{border-top:0;padding-top:72px}
 .steps .label{margin-bottom:8px}
 .steps p{color:var(--mute);font-size:13px;margin-bottom:18px;min-height:88px}
 .steps .ph{aspect-ratio:4/3;margin-top:auto}
-.mark{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center;margin-top:90px;padding-top:30px;border-top:1px solid var(--hard)}
-.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.marks button{background:none;border:1px solid transparent;padding:0;cursor:pointer;text-align:left;transition:border-color .2s}
-.marks button .ph{aspect-ratio:1}
-.marks button span{display:block;font-size:11px;color:var(--mute);padding:6px 0 0}
-.marks button.on{border-color:var(--ink)}
-.marks button.on span{color:var(--ink)}
-@media(max-width:860px){.mark{grid-template-columns:1fr}}
-.cuff{display:grid;grid-template-columns:6fr 6fr;gap:48px;margin-top:90px;padding-top:30px;border-top:1px solid var(--hard)}
-.cuff ol{list-style:none;margin-top:14px}
-.cuff li{display:grid;grid-template-columns:40px 1fr;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
-.cuff li i{font-style:normal;font-size:11px;color:var(--dim);padding-top:3px}
-.cuff li b{font-weight:400}
-.cuff li span{display:block;color:var(--mute);font-size:12.5px;max-height:0;overflow:hidden;transition:max-height .35s,margin .35s}
-.cuff li.on span{max-height:80px;margin-top:4px}
-.cuff li.on i{color:var(--ink)}
 .device{border:1px solid var(--hard);padding:26px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;background:#070707}
 .screen{font-size:13px;line-height:1.9;min-height:76px;border:1px solid var(--line);padding:10px 14px;background:#0b0b0a}
-.cuff3d{position:relative;aspect-ratio:4/3;margin:-26px -26px 18px;background:radial-gradient(ellipse at 50% 45%,#1c1c1c 0%,#050505 72%);border-bottom:1px solid var(--line)}
 .c3-label{position:absolute;left:14px;top:12px;font-size:11px;color:var(--dim);z-index:2;pointer-events:none}
 .cur{display:inline-block;width:7px;height:13px;background:var(--ink);vertical-align:-2px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .devbar{height:2px;background:var(--line);margin-top:18px;position:relative}
 .devbar i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0);transition:transform .6s}
 .devnav{display:flex;justify-content:space-between;margin-top:14px}
-@media(max-width:860px){.cuff{grid-template-columns:1fr}}
 .donors-omni{margin-top:100px;padding-top:30px;border-top:1px solid var(--hard)}
 .omni{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
 .omni .ph{aspect-ratio:4/5;-webkit-mask-image:radial-gradient(ellipse 80% 82% at 50% 46%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 80% 82% at 50% 46%,#000 58%,transparent 100%);background:transparent}
@@ -319,20 +304,6 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 .id{font-size:26px;margin:18px 0;padding:16px 0;border-top:1px solid var(--hard);border-bottom:1px solid var(--hard);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
 @media(max-width:560px){.f,.opts{grid-template-columns:1fr}.opt+.opt{border-left:0;border-top:1px solid var(--hard)}.dlg{padding:20px}}
 @media(max-width:860px){
-  .pitch{display:flex;flex-direction:column;gap:0}
-  .pitch>div:not(.pitch-side),.pitch-side{display:contents}
-  .pitch h2:not(.h2b){order:1;margin-bottom:6px}
-  .pitch .h2b{order:2;margin-top:12px!important}
-  .pitch-side .ph:nth-of-type(1){order:3}
-  .pitch-side .label:nth-of-type(1){order:4}
-  .pitch .reasons:nth-of-type(1){order:5}
-  .pitch .h2b~.h2b{order:6;margin-top:56px!important}
-  .pitch-side .ph:nth-of-type(2){order:7}
-  .pitch-side .label:nth-of-type(2){order:8}
-  .pitch .reasons:nth-of-type(2){order:9}
-  .pitch-side .ph{width:100%;max-width:none!important;margin-top:14px!important}
-  .pitch .h2b{margin-bottom:0}
-  .pitch .reasons{margin-top:22px}
 }
 @media(max-width:700px){
   body{font-size:13.5px}
@@ -358,18 +329,16 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
   .story{gap:14px;padding:24px 0}
   .story .ph{max-width:none;aspect-ratio:16/9}
   .pitch{margin-top:60px;gap:24px}
-  .pitch-side .ph{max-width:200px}
   .next{margin-top:60px;padding:28px 0 64px}
   .box{gap:20px}
   .steps{margin-top:48px}
   .steps .grid3{gap:36px}
   .steps p{min-height:0}
-  .mark,.cuff{margin-top:56px;gap:24px}
+  .give{margin-top:56px;gap:20px}
   .cfg{margin-top:40px}
   .cfg-stage{min-height:340px}
   .cfg-panel{padding:18px;gap:16px}
   .device{padding:18px}
-  .cuff3d{margin:-18px -18px 14px}
   .donors-omni{margin-top:56px}
   .omni{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:20px -18px 0;padding:0 18px;scrollbar-width:none}
   .omni::-webkit-scrollbar{display:none}
@@ -411,7 +380,7 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
   </nav>
   <button class="textlink toDetails" data-details>See the details</button>
   <div class="lang notranslate" role="group" aria-label="Language"><button data-lang="en" class="on">EN</button><button data-lang="ko">KR</button></div>
-  <button class="btn" data-open><span>Request a kit</span></button>
+  <button class="btn" data-open><span>Book a visit</span></button>
   <i class="progress" id="progress"></i>
 </div></div>
 
@@ -421,16 +390,15 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
     <div>
       <h1>Become the bird above your head.</h1>
       <p>We take a tiny sample of muscle from your arm and grow it in a lab until there is enough to feed wild vultures. Then we send it to feeding stations in Korea, Mongolia, Nepal and Spain, each one close to a place where vultures breed or spend the winter and can no longer find enough food on their own. You don't just watch them from a distance. You become part of them.</p>
-      <div class="hero-actions"><button class="btn" data-open><span>Request a kit</span></button><button class="textlink" data-details>See how it works</button></div>
+      <div class="hero-actions"><button class="btn" data-open><span>Book a visit</span></button><button class="textlink" data-details>See how it works</button></div>
     </div>
     <div class="hero3d" id="hero3d" role="img" aria-label="Animation: a small sample is taken from an arm, its cells are grown in a vessel, packed as food, and eaten by a vulture."><p class="h3-cap" aria-hidden="true"></p></div>
   </section>
   <button class="cue" id="cue"><i></i>Scroll down</button>
 
   <section class="pitch">
-    <div class="pitch-side"><div class="ph" style="margin-top:0"><img src="img/14-whyyou.jpg" alt="A donor standing in a snowy field, showing a feather tattoo on her arm"></div><span class="label">Ji-woo, 29, runs twice a week and rarely takes so much as a painkiller. Our lab called her line one of the cleanest of the year. It is still being served at Ikh Nart in Mongolia.</span><div class="ph"><img src="img/16-sangho.jpg" alt="A man on a gravel path by a feeding field, showing a feather tattoo on his upper arm while vultures feed behind him"></div><span class="label">Sang-ho, 58, drove to the Goseong station on the day his batch was served. He took eleven photos and sent all of them to his daughter.</span></div>
+    <h2>Why you?</h2>
     <div>
-      <h2>Why you?</h2>
       <h2 class="h2b">You already have exactly what they need.</h2>
       <ol class="reasons">
         <li><span>1</span><div><h3>Clean food they can trust</h3><p>Every batch is screened for painkillers, antibiotics and lead before it leaves the lab. Nobody can promise that about a dead animal left out in a field.</p></div></li>
@@ -446,7 +414,7 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 
   <section class="next">
     <span class="label">Want to know more?</span>
-    <div><h2>See how the kit works, follow a donation from start to finish, and read what other donors have asked us.</h2><div class="hero-actions"><button class="btn" data-details><span>See the details</span></button><button class="textlink" data-open>Request a kit</button></div></div>
+    <div><h2>See how a donation works, follow it from start to finish, and read what other donors have asked us.</h2><div class="hero-actions"><button class="btn" data-details><span>See the details</span></button><button class="textlink" data-open>Book a visit</button></div></div>
   </section>
 </div></main>
 
@@ -454,53 +422,36 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 <main class="view" id="details"><div class="wrap">
 
   <section class="s" id="how">
-    <div class="shead"><div><h2>It starts with a box on your doorstep.</h2><p class="mute">Everything you need comes in one package. There is nothing to book and nowhere to go. You open it at your own table, whenever you are ready.</p></div></div>
-    <div class="box">
-      <div class="ph"><img src="img/12-unboxing.jpg" alt="Hands opening the Eternal Flight donation kit"></div>
-      <ul class="kitlist">
-        <li><b>Sampling cuff</b><span>Takes the sample and then applies your mark. You use it only once.</span></li>
-        <li><b>Specimen cartridge</b><span>Fits inside the cuff and seals itself once the sample is inside.</span></li>
-        <li><b>Antiseptic wipe</b><span>For cleaning your arm before you begin.</span></li>
-        <li><b>Return capsule</b><span>Protects the cartridge on its way back to us. The postage is already paid.</span></li>
-      </ul>
-    </div>
-
+    <div class="shead"><div><h2>It starts with a short visit.</h2><p class="mute">You give your sample at a partner clinic. It takes about twenty minutes, most of it paperwork, and you walk home the same day.</p></div></div>
     <div class="steps">
       <div class="grid3">
-        <div><span class="label">Step 1</span><h3>Sample</h3><p>Wrap the cuff around your upper arm and press start. It numbs the skin and takes a piece of muscle about the size of a grain of rice.</p><div class="ph"><img src="img/03-cuff.jpg" alt="The cuff worn on an upper arm"></div></div>
-        <div><span class="label">Step 2</span><h3>Mark</h3><p>The cuff tattoos a small design right over the spot where the sample was taken, so the mark covers the cut. You choose a feather, a pair of wings or your donor number.</p><div class="ph"><img src="img/04a-feather.jpg" alt="A small feather tattoo on an upper arm"></div></div>
-        <div><span class="label">Step 3</span><h3>Return</h3><p>Put the sealed cartridge into the return capsule and post it. It reaches our lab within two days.</p><div class="ph"><img src="img/05-capsule.jpg" alt="The return capsule in a padded envelope"></div></div>
+        <div><span class="label">Step 1</span><h3>Book</h3><p>Answer the screening questions, sign the consent form and choose a clinic and a feeding station.</p></div>
+        <div><span class="label">Step 2</span><h3>Sample</h3><p>A clinician numbs a spot on your upper arm and takes a piece of muscle about the size of a grain of rice with a fine needle.</p></div>
+        <div><span class="label">Step 3</span><h3>Go home</h3><p>A courier takes your sample to our lab the same day. You keep a small dot and your donor number.</p></div>
       </div>
     </div>
 
-    <div class="mark">
+    <div class="give">
+      <h2>Give once.<br>Keep the dot.</h2>
       <div>
-        <h2>Give once.<br>Wear it for life.</h2>
-        <p class="mute">Every donor leaves with a small mark on the arm. It is tattooed directly over the place where your sample came out, so instead of a scar you keep a design, and it tells anyone who asks that part of you is up there somewhere. Most people get asked about it within a week.</p>
-        <p class="mute" style="margin-top:12px">The mark is a sign of kinship. It says you share something with a bird that is close to disappearing.</p>
-        <p class="mute" style="margin-top:12px">You can only donate once, so there is only ever one mark. It is the one thing you keep from the whole process.</p>
-        <p class="small" id="markname" style="margin-top:18px">Feather. The most popular choice, picked by about half of our donors.</p>
-      </div>
-      <div class="marks" role="group" aria-label="Choose a mark to preview">
-        <button class="on" data-m="Feather. The most popular choice, picked by about half of our donors."><div class="ph"><img src="img/04a-feather.jpg" alt=""></div><span>Feather</span></button>
-        <button data-m="Wings. Slightly wider, and a little easier to see from a distance."><div class="ph"><img src="img/04b-wings.jpg" alt=""></div><span>Wings</span></button>
-        <button data-m="Donor number. Your own number, so you can always look up where your tissue went."><div class="ph"><img src="img/04c-number.jpg" alt=""></div><span>Donor number</span></button>
+        <p class="mute">The needle leaves a dot about the size of a pinhead. Once it heals, most people would never notice it. You will know where it is.</p>
+        <p class="mute" style="margin-top:12px">You can only donate once, so there is only ever one. If you want something people can see, we send you a voucher for a partner tattoo studio. The mark is a sign of kinship with a bird that is close to disappearing.</p>
       </div>
     </div>
 
     <div class="cfg" id="cfg">
       <div class="cfg-stage">
-        <canvas class="notranslate" id="armc" aria-label="3D preview of an upper arm with your chosen mark tattooed over the sampling cut"></canvas>
+        <canvas class="notranslate" id="armc" aria-label="3D preview of an upper arm with the sampling dot and your chosen design"></canvas>
         <div class="cfg-hint" id="cfghint">Drag to turn the arm. Scroll or pinch to zoom.</div>
         <div class="cfg-day" id="cfgday">Day 1</div>
         <div class="cfg-loading" id="cfgload">Loading the preview…</div>
       </div>
       <div class="cfg-panel">
         <h3>Try it on</h3>
-        <p class="mute small">See how your mark will look on your own arm, and how the cut underneath it fades as everything heals.</p>
+        <p class="mute small">See the dot the needle leaves, how it fades, and what a design would look like over it.</p>
 
         <fieldset><legend>Mark</legend>
-          <div class="seg" id="c-mark"><button class="on" data-v="feather">Feather</button><button data-v="wings">Wings</button><button data-v="number">Donor number</button></div>
+          <div class="seg" id="c-mark"><button class="on" data-v="dot">Keep the dot</button><button data-v="feather">Feather</button><button data-v="wings">Wings</button><button data-v="number">Donor number</button></div>
           <input id="c-num" value="EF-2034-00413" maxlength="16" aria-label="Number to show in the tattoo" hidden>
         </fieldset>
 
@@ -522,29 +473,17 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
         </fieldset>
 
         <div class="cfg-actions">
-          <button class="btn" id="c-use"><span>Request a kit with this mark</span></button>
+          <button class="btn" id="c-use"><span>Book a visit with this choice</span></button>
           <button class="textlink" id="c-save">Save a picture</button>
           <button class="textlink" id="c-reset">Reset the view</button>
         </div>
       </div>
     </div>
 
-    <div class="cuff">
-      <div>
-        <h3>What the cuff does on your arm</h3>
-        <p class="mute small">Choose a step to see what the cuff's screen shows, or use the buttons under the screen.</p>
-        <ol id="proc">
-          <li data-s="Prepare&#10;Cuff not on yet.&#10;Wipe the upper arm with the alcohol pad."><i>1</i><div><b>Prepare</b><span>Before putting the cuff on, finish the screening questions and wipe your upper arm with the alcohol pad from the kit. Let the skin dry.</span></div></li>
-          <li data-s="Fit&#10;Tightening...&#10;Position confirmed."><i>2</i><div><b>Fit</b><span>Wrap the cuff around your arm and press start. It tightens itself and checks that it is in the right place.</span></div></li>
-          <li data-s="Numb&#10;03:00 remaining&#10;You may feel a cool sensation."><i>3</i><div><b>Numb</b><span>A pad on the inside of the cuff numbs your skin. This takes about three minutes.</span></div></li>
-          <li data-s="Sample&#10;Collecting...&#10;Sample collected. Thank you for your flight."><i>4</i><div><b>Sample</b><span>A small needle you never see takes about 20 milligrams of muscle, the size of a grain of rice, and seals it inside the cartridge.</span></div></li>
-          <li data-s="Mark&#10;Laser tracing your feather...&#10;Done."><i>5</i><div><b>Mark</b><span>A fine laser inside the cuff traces your design into the skin, directly over the spot where the sample was taken, so the mark covers the cut.</span></div></li>
-          <li data-s="Aftercare&#10;Cuff released.&#10;Wipe the mark gently with the alcohol pad."><i>6</i><div><b>Aftercare</b><span>The cuff loosens and comes off. Wipe the mark gently with a fresh alcohol pad and leave it uncovered. After that, look after it the way you would look after any new tattoo.</span></div></li>
-        </ol>
-      </div>
-      <div>
-        <div class="device"><div class="cuff3d" id="cuff3d"><span class="c3-label">Cutaway view: skin, fat and muscle under the cuff</span></div><div class="screen" id="screen"></div><div><div class="devbar"><i id="devbar"></i></div><div class="devnav"><button class="textlink" id="prevS">Previous</button><span class="label" id="stepn">1 of 6</span><button class="textlink" id="nextS">Next</button></div></div></div>
-      </div>
+    <div class="voucher">
+      <span class="label">In your donor pack</span>
+      <h3>The dot is yours. The feather is on us.</h3>
+      <p class="mute small">One voucher for a partner tattoo studio, valid once the dot has healed. Use it, or keep the dot.</p>
     </div>
 
   </section>
@@ -564,7 +503,7 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
   </section>
 
   <section class="s" id="stations">
-    <div class="shead"><div><h2>Six stations, and counting.</h2><p class="mute">Eternal Flight began in 2031 at a single feeding site in Cheorwon, South Korea. It now runs six stations along the routes these vultures fly, with more on the way. When you request a kit, you choose where your tissue will go. Each station works with a local conservation team that runs the feeding site.</p></div></div>
+    <div class="shead"><div><h2>Six stations, and counting.</h2><p class="mute">Eternal Flight began in 2031 at a single feeding site in Cheorwon, South Korea. It now runs six stations along the routes these vultures fly, with more on the way. When you book a visit, you choose where your tissue will go. Each station works with a local conservation team that runs the feeding site.</p></div></div>
     <div class="stations"><ul class="slist" id="slist"></ul><div><div id="globe" class="globe"><span class="globe-hint">Drag to turn the globe. Dashed lines show where each station's birds travel between seasons. The circle marks birds that stay in one area all year.</span></div><div class="sdetail" id="sdetail"></div></div></div>
   </section>
 
@@ -573,7 +512,7 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
     <div class="track">
       <div>
         <h2>Where is your tissue now?</h2>
-        <p class="mute" style="margin-bottom:24px">Type in the donor number printed on your cartridge to see how much of your tissue has been served, and where.</p>
+        <p class="mute" style="margin-bottom:24px">Type in the donor number from your visit confirmation to see how much of your tissue has been served, and where.</p>
         <form id="trackf"><label for="tid" style="position:absolute;left:-9999px">Donor number</label><input id="tid" placeholder="EF-2034-00413" autocomplete="off"><button class="btn"><span>Track</span></button></form>
         <p style="margin-top:12px"><button class="textlink" id="try">Try the example number EF-2034-00413</button></p>
       </div>
@@ -593,25 +532,25 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
     <div id="faqs">
 <details><summary>Why vultures?</summary><p>Vultures are built to eat what others leave behind, and for thousands of years they lived on what people left them: a herder's dead cattle and, in the Tibetan highlands and among the Parsis of India, the bodies of the dead themselves. That bond broke in the last century. Drugs given to livestock poisoned the birds, and carcasses were cleared from the fields. Feeding sites now keep many populations alive, but the meat they put out comes from no one in particular. We wanted vultures to be fed by someone again.</p></details>
 <details><summary>Why not just donate meat or money?</summary><p>You can, and we hope you do. Feeding sites keep these birds alive, and they always need both. But meat from a butcher comes from an animal you never knew, and money turns into meat you never see. Your own tissue is different. You can trace it from your arm to a particular field on a particular day.</p></details>
-<details><summary>Does it hurt?</summary><p>Less than most people expect. The cuff numbs the skin for about three minutes before it does anything else, so what you feel during sampling is mostly pressure. The tattoo module that follows feels like a fine-line tattoo on a numbed arm. The site can be sore for a day or two afterwards, much like after a vaccination.</p></details>
+<details><summary>Does it hurt?</summary><p>Less than most people expect. A clinician numbs the spot first, so what you feel during sampling is mostly pressure. It can be sore for a day or two afterwards, much like after a vaccination.</p></details>
 <details><summary>How much of me do you actually take?</summary><p>About 20 milligrams of skeletal muscle, roughly the size of a grain of rice. Your body replaces it within a few weeks and you will not notice any difference in strength or movement.</p></details>
-<details><summary>Will there be a scar?</summary><p>The sample leaves a short line about a centimetre long, and the mark is tattooed right on top of it. For the first few weeks you may still see a little redness under the ink. Once it has healed, the line sits inside the design and most people can't tell it is there.</p></details>
-<details><summary>Is it still me after it's grown?</summary><p>That depends on what you think makes something yours. In strict physical terms, almost none of it is. Your half gram is multiplied into about 160 kilograms, so in any single batch less than one thousandth of a percent was ever inside your body. But every one of those cells grew from yours and carries your DNA. We keep your donor number on every pack because we think that connection matters, even if it's hard to measure.</p></details>
-<details><summary>Will the vulture know my name?</summary><p>No. A vulture recognises food, other vultures and the shape of the place where it is usually fed. It will never know that a person was involved. Your name lives only in your notices and on your own arm. The relationship is real, but it only runs in one direction, and we think it's important to be honest about that.</p></details>
+<details><summary>Will it leave a mark?</summary><p>A dot about the size of a pinhead. It is red for a week or so and then fades. You can keep it as it is, or cover it with your voucher design once it has healed.</p></details>
+<details><summary>Is it still me after it's grown?</summary><p>That depends on what you think makes something yours. In strict physical terms, almost none of it is. Your sample is multiplied into about 160 kilograms, so in any single batch less than one thousandth of a percent was ever inside your body. But every one of those cells grew from yours and carries your DNA. We keep your donor number on every pack because we think that connection matters, even if it's hard to measure.</p></details>
+<details><summary>Will the vulture know my name?</summary><p>No. A vulture recognises food, other vultures and the shape of the place where it is usually fed. It will never know that a person was involved. Your name lives only in your notices. The relationship is real, but it only runs in one direction, and we think it's important to be honest about that.</p></details>
 <details><summary>Is it safe for the birds?</summary><p>That's the whole reason for the screening and the testing. Every batch is checked for anti-inflammatory drugs, antibiotics and heavy metals before it leaves the lab, and nothing is released if any residue is found. Cultivated tissue is also free of the bone fragments and lead shot that sometimes end up in donated carcasses. We adjust fat and calcium levels so the food matches what a wild vulture would get from a normal meal.</p></details>
 <details><summary>Can I choose which bird eats it?</summary><p>You choose the station. We can't assign an individual bird. Vultures feed in groups with their own order of who eats first, and older birds often push the young ones aside. We think it's better not to interfere with that.</p></details>
-<details><summary>Why is it called Eternal Flight if the cells run out?</summary><p>It's true that your cell line has a natural limit. After about two hundred meals, there is nothing more to grow. But flight was never only about the cells. The protein from your tissue becomes part of a living bird. That bird raises young, and they raise young of their own. In that sense, a part of every donation keeps flying for as long as vultures do. And while the birds come and go, the mark on your arm stays exactly where it is. We think that is as close to eternal as any of us gets.</p></details>
-  <details><summary>Can I give more than once?</summary><p>No. Each person can donate only once. One sample is enough to grow around 160 kg of food, which is served over a couple of hundred meals, so a second donation isn't needed. It also means every line in our lab belongs to exactly one person, and every mark stands for exactly one gift.</p></details>
+<details><summary>Why is it called Eternal Flight if the cells run out?</summary><p>It's true that your cell line has a natural limit. After about two hundred meals, there is nothing more to grow. But flight was never only about the cells. The protein from your tissue becomes part of a living bird. That bird raises young, and they raise young of their own. In that sense, a part of every donation keeps flying for as long as vultures do. And while the birds come and go, the dot on your arm stays exactly where it is. We think that is as close to eternal as any of us gets.</p></details>
+  <details><summary>Can I give more than once?</summary><p>No. Each person can donate only once. One sample is enough to grow around 160 kg of food, which is served over a couple of hundred meals, so a second donation isn't needed. It also means every line in our lab belongs to exactly one person, and every dot stands for exactly one gift.</p></details>
 <details><summary>What happens if I die before my line runs out?</summary><p>Your cells keep growing and your batches keep being served until the line reaches its natural limit. Your notices can be sent to someone you name in advance.</p></details>
-<details><summary>Can I change my mind?</summary><p>You can cancel at any point before the cartridge is posted. Once your sample reaches the lab and the line has started, we can still stop it, but we can't give anything back. Everything grown up to that point will be destroyed rather than served.</p></details>
-    <p class="nores" id="nores">No questions match that search. Try a shorter word, or write to us when you request a kit.</p>
+<details><summary>Can I change my mind?</summary><p>You can cancel at any point before your visit. Once your sample reaches the lab and the line has started, we can still stop it, but we can't give anything back. Everything grown up to that point will be destroyed rather than served.</p></details>
+    <p class="nores" id="nores">No questions match that search. Try a shorter word, or write to us when you book a visit.</p>
     </div>
   </section>
 </div></main>
 
 <footer><div class="wrap">
   <div>Eternal Flight, 2034</div>
-  <p style="max-width:70ch">Eternal Flight is a speculative design project by Byoungjae Kim. It is not a real service. No tissue is collected and nothing you type on this site is sent or stored. Donors, numbers and partner stations shown here are fictional, although the places named are real vulture habitats. The background on vulture declines refers to real events.</p>
+  <p style="max-width:70ch">Eternal Flight is a speculative design project by Byoungjae Kim. It is not a real service. No tissue is collected and nothing you type on this site is sent or stored. Donors, numbers and partner clinics and stations shown here are fictional, although the places named are real vulture habitats. The background on vulture declines refers to real events.</p>
 </div></footer>
 
 <div class="toast" id="toast" role="status"></div>
@@ -619,7 +558,7 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
 <!-- =================== MODAL =================== -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="dlg">
   <header><span class="label" id="mstep">Step 1 of 3</span><button class="x" data-close aria-label="Close">×</button></header>
-  <h2 id="mt" style="margin:8px 0 0">Request a donation kit</h2>
+  <h2 id="mt" style="margin:8px 0 0">Book a sampling visit</h2>
   <div class="pg"><i class="on"></i><i></i><i></i></div>
   <form id="reqf" autocomplete="on" onsubmit="return false">
     <div class="pane">
@@ -627,16 +566,13 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
         <div><label for="fn">First name</label><input id="fn" name="given-name" autocomplete="given-name" required></div>
         <div><label for="ln">Last name</label><input id="ln" name="family-name" autocomplete="family-name" required></div>
         <div class="full"><label for="em">Email</label><input id="em" type="email" name="email" autocomplete="email" required></div>
-        <div class="full"><label for="a1">Shipping address</label><input id="a1" name="address-line1" autocomplete="address-line1" placeholder="Street address" required></div>
-        <div class="full"><input name="address-line2" autocomplete="address-line2" placeholder="Apartment or suite (optional)" aria-label="Apartment or suite"></div>
-        <div><label for="ci">City</label><input id="ci" name="address-level2" autocomplete="address-level2" required></div>
-        <div><label for="pc">Postal code</label><input id="pc" name="postal-code" autocomplete="postal-code" required></div>
+        <div class="full"><label for="ci">City for your clinic visit</label><input id="ci" name="address-level2" autocomplete="address-level2" required></div>
         <div class="full"><label for="co">Country</label><input id="co" name="country-name" autocomplete="country-name" required></div>
       </div>
     </div>
     <div class="pane" hidden>
-      <label>Which mark would you like?</label>
-      <div class="opts"><label class="opt"><input type="radio" name="mark" checked><img src="img/04a-feather.jpg" alt="">Feather</label><label class="opt"><input type="radio" name="mark"><img src="img/04b-wings.jpg" alt="">Wings</label><label class="opt"><input type="radio" name="mark"><img src="img/04c-number.jpg" alt="">Donor number</label></div>
+      <label>Your tattoo voucher</label>
+      <div class="opts four"><label class="opt"><input type="radio" name="mark" checked>Keep the dot</label><label class="opt"><input type="radio" name="mark">Feather</label><label class="opt"><input type="radio" name="mark">Wings</label><label class="opt"><input type="radio" name="mark">Donor number</label></div>
       <div class="f" style="margin-top:22px">
         <div class="full"><label for="stn">Feeding station</label><select id="stn"></select></div>
       </div>
@@ -646,14 +582,14 @@ label{display:block;margin-bottom:6px;font-size:11.5px;color:var(--mute)}
       <label class="chk"><input type="checkbox" class="risk">taken an anti-inflammatory painkiller such as diclofenac, ibuprofen or naproxen?</label>
       <label class="chk"><input type="checkbox" class="risk">finished a course of antibiotics?</label>
       <label class="chk"><input type="checkbox" class="risk">handled lead ammunition or other lead products?</label>
-      <p class="warn" id="warn">We'll hold your kit for now and send it once it's safe for the birds.</p>
+      <p class="warn" id="warn">We'll hold your visit for now and book it once it's safe for the birds.</p>
       <label class="chk" style="margin-top:16px;border-top:1px solid var(--hard)"><input type="checkbox" id="consent">I understand my tissue will be grown and fed to wild vultures, and that it can't be returned.</label>
     </div>
     <div class="pane" hidden>
       <span class="label">Request received</span>
-      <h2 style="margin-top:10px">Your kit is on its way.</h2>
+      <h2 style="margin-top:10px">Your visit is requested.</h2>
       <div class="id"><span id="newid">EF-2034-00000</span><button type="button" class="copy" id="copyid">Copy</button></div>
-      <p class="mute small" id="donemsg">Keep this number. It's printed on your cartridge too.</p>
+      <p class="mute small" id="donemsg">Keep this number. It's how you follow your tissue.</p>
       <p class="small" style="margin-top:26px;color:var(--dim)">Nothing was sent or stored. Eternal Flight is a speculative artwork.</p>
     </div>
     <div class="foot" id="mfoot"><button type="button" class="btn ghost" id="back" style="visibility:hidden"><span>Back</span></button><button type="button" class="btn" id="next"><span id="nextl">Continue</span></button></div>
@@ -685,26 +621,16 @@ $('#cue').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});
 $$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});history.replaceState(null,'',a.getAttribute('href'))}));
 
 /* ---------- scroll spy + progress ---------- */
-const ink=$('#ink'),secs=['how','process','stations','donors','track','faq'];
+const ink=$('#ink'),secs=['how','process','stations','track','faq'];
 function spy(){if(document.body.classList.contains('landing'))return;
   const y=window.scrollY+140;let cur=secs[0];secs.forEach(id=>{if($('#'+id).offsetTop<=y)cur=id});
   $$('#links a').forEach(a=>{const on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);if(on){ink.style.left=a.offsetLeft+'px';ink.style.width=a.offsetWidth+'px'}});
   const d=$('#details'),max=d.offsetHeight-innerHeight;$('#progress').style.width=Math.max(0,Math.min(1,window.scrollY/max))*100+'%'}
 addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);
 
-/* ---------- marks ---------- */
-$$('.marks button').forEach(b=>b.onclick=()=>{$$('.marks button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#markname').textContent=b.dataset.m});
-
-/* ---------- cuff ---------- */
-const scr=$('#screen'),procs=$$('#proc li');let typer,cs=0;
-function typeScreen(txt){clearInterval(typer);let i=0;typer=setInterval(()=>{i++;scr.innerHTML=txt.slice(0,i).replace(/\n/g,'<br>')+'<span class="cur"></span>';if(i>=txt.length)clearInterval(typer)},20)}
-function cuffStep(k){cs=(k+6)%6;if(window.cuffAnim)window.cuffAnim(cs);procs.forEach((x,j)=>x.classList.toggle('on',j===cs));typeScreen(procs[cs].dataset.s);$('#devbar').style.transform=`scaleX(${(cs+1)/6})`;$('#stepn').textContent=`${cs+1} of 6`}
-let cuffAuto=true;const stopAuto=()=>cuffAuto=false;procs.forEach((li,k)=>li.onclick=()=>{stopAuto();cuffStep(k)});$('#prevS').onclick=()=>{stopAuto();cuffStep(cs-1)};$('#nextS').onclick=()=>{stopAuto();cuffStep(cs+1)};cuffStep(0);
-let cuffSeen=false;new IntersectionObserver(e=>cuffSeen=e[0].isIntersecting).observe($('#screen'));setInterval(()=>{if(cuffAuto&&cuffSeen)cuffStep(cs+1)},6500);
-
 /* ---------- process (auto-advance) ---------- */
 const S=[
- {d:'Day 0 to 2',t:'Biopsy',p:'Your sealed cartridge travels to our lab by ordinary post inside the return capsule. The cartridge holds a preservation fluid that keeps the cells alive for a few days at room temperature.',l:[['Size of the sample','about 20 mg of muscle'],['Time in the post','less than two days']],gfx:1},
+ {d:'Day 0 to 2',t:'Biopsy',p:'Your sample leaves the clinic in a sealed, chilled vial and reaches our lab by courier. A preservation fluid keeps the cells alive on the way.',l:[['Size of the sample','about 20 mg of muscle'],['Time on the road','less than a day']],gfx:1},
  {d:'Day 2 to 5',t:'Isolation',p:'We separate out the muscle stem cells, called satellite cells, and check them for contamination.',l:[['What we test for','bacteria, mycoplasma and viruses'],['Your own cell line','started and labelled with your donor number']],gfx:1},
  {d:'Day 5 to 40',t:'Expansion',p:'The cells multiply in a nutrient liquid. Human cells can only divide a limited number of times, so each donor can only ever produce so much.',l:[['How many times the cells divide','about thirty'],['What they grow in','a nutrient liquid with no animal serum']],n:'One donor\'s cells usually grow into about 160 kg of tissue. This is served over roughly two hundred separate meals.',gfx:1},
  {d:'Day 40 to 55',t:'Scale-up',p:'Your cells move into their own large tank. A label follows the tank through every transfer, so your cells are never mixed with anyone else\'s.',l:[['Where the cells grow','a tank used only for your cells'],['How we keep track','a label that moves with them every time']],gfx:1},
@@ -715,7 +641,7 @@ rail.innerHTML=S.map((s,i)=>`<button data-i="${i}">${s.d}<b>${s.t}</b><i></i></b
 const rb=$$('#rail button');
 function showStage(i){si=i;rb.forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('done',k<i);b.querySelector('i').style.width=k<i?'100%':'0'});const s=S[i];
   stage.innerHTML=`<div class="fade"><span class="label">Stage ${i+1} of ${S.length}, ${s.d.toLowerCase()}</span><h2 style="margin-top:12px">${s.t}</h2><p class="mute">${s.p}</p><ul>${s.l.map(x=>`<li><span>${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul>${s.n?`<p class="note">${s.n}</p>`:''}</div>
-  <div class="fade">${s.gfx?'<div class="gfxslot"></div>':`<div class="ph"><img src="img/${s.img}.jpg" alt=""></div>`}</div>`;t0=performance.now();
+  <div class="fade"><div class="gfxslot"></div></div>`;t0=performance.now();
   if(s.gfx){const sl=stage.querySelector('.gfxslot');if(window.cultureMount)window.cultureMount(sl,i);else window.__pendingCulture=[sl,i]}}
 function tick(t){if(playing&&$('#details').classList.contains('on')){const k=(t-t0)/DUR;rb[si].querySelector('i').style.width=Math.min(k,1)*100+'%';if(k>=1)showStage((si+1)%S.length)}requestAnimationFrame(tick)}
 function setPlay(p){playing=p;$('#playbtn').textContent=p?'Pause':'Play';$('#playstate').textContent=p?'Playing through the stages':'Paused';if(p)t0=performance.now()-(parseFloat(rb[si].querySelector('i').style.width)||0)/100*DUR}
@@ -730,7 +656,7 @@ window.showStationInfo=showStationInfo;function showStationInfo(i){if(window.glo
   $('#sdetail').innerHTML=`<div class="fade"><span class="label">${s.c}</span><h2 style="margin-top:10px">${s.n}</h2><p class="mute">${s.note}</p><p class="small" style="margin-top:10px">${s.route||''}</p>
   <dl><div><dt>Birds fed here</dt><dd>${s.sp[0].toUpperCase()+s.sp.slice(1)}</dd></div><div><dt>When birds are present</dt><dd>${s.season}</dd></div><div><dt>Local population</dt><dd>${s.birds}</dd></div><div><dt>Part of Eternal Flight since</dt><dd>${s.since}</dd></div></dl>
   <div style="margin-top:24px;display:flex;justify-content:space-between" class="small"><span class="mute">Donors giving to this station</span><span>${s.donors.toLocaleString('en-US')}</span></div><div class="meter"><i id="sm"></i></div>
-  <p style="margin-top:24px"><button class="textlink" data-pick="${i}">Choose this station when I request a kit</button></p></div>`;
+  <p style="margin-top:24px"><button class="textlink" data-pick="${i}">Choose this station when I book a visit</button></p></div>`;
   requestAnimationFrame(()=>setTimeout(()=>$('#sm').style.width=s.donors/max*100+'%',30));
   $('[data-pick]').onclick=()=>{openModal();$('#stn').selectedIndex=i}}
 sb.forEach(b=>b.onclick=()=>showStationInfo(+b.dataset.i));showStationInfo(3);
@@ -738,7 +664,7 @@ sb.forEach(b=>b.onclick=()=>showStationInfo(+b.dataset.i));showStationInfo(3);
 /* ---------- modal ---------- */
 const modal=$('#modal'),form=$('#reqf'),panes=$$('.pane'),pgs=$$('.pg i');let step=0,lastFocus;
 function show(i){step=i;panes.forEach((p,k)=>p.hidden=k!==i);pgs.forEach((b,k)=>b.classList.toggle('on',k<=Math.min(i,2)));
-  $('#mstep').textContent=i<3?`Step ${i+1} of 3`:'Done';$('#back').style.visibility=i>0&&i<3?'visible':'hidden';$('#mfoot').style.display=i===3?'none':'flex';$('#nextl').textContent=i===2?'Request my kit':'Continue'}
+  $('#mstep').textContent=i<3?`Step ${i+1} of 3`:'Done';$('#back').style.visibility=i>0&&i<3?'visible':'hidden';$('#mfoot').style.display=i===3?'none':'flex';$('#nextl').textContent=i===2?'Book my visit':'Continue'}
 window.openModal=openModal;function openModal(){lastFocus=document.activeElement;form.reset();$('#warn').classList.remove('on');show(0);modal.classList.add('on');setTimeout(()=>$('#fn').focus(),250)}
 function closeModal(){modal.classList.remove('on');if(lastFocus)lastFocus.focus()}
 $$('[data-open]').forEach(b=>b.addEventListener('click',openModal));
@@ -751,7 +677,7 @@ $('#next').onclick=()=>{
   if(step===2){const c=$('#consent');if(!c.checked){c.setCustomValidity('Please tick this box to continue');c.reportValidity();c.onchange=()=>c.setCustomValidity('');return}
     const held=$$('.risk').some(x=>x.checked),st=$('#stn').value.split(' (')[0];
     $('#newid').textContent='EF-2034-0'+(4800+Math.floor(Math.random()*900));
-    $('#donemsg').textContent=held?`We'll send your kit once it is safe for the birds. Your tissue will go to ${st}. Keep this number, it's printed on your cartridge too.`:`Your tissue will go to ${st}. Keep this number, it's printed on your cartridge too.`;
+    $('#donemsg').textContent=held?`We'll book your visit once it is safe for the birds. Your tissue will go to ${st}. Keep this number.`:`Your tissue will go to ${st}. Keep this number.`;
     form.reset();}
   show(step+1)};
 $('#copyid').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#newid').textContent).catch(()=>{});$('#copyid').textContent='Copied';setTimeout(()=>$('#copyid').textContent='Copy',1600)};
@@ -760,7 +686,7 @@ $('#copyid').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('
 $('#try').onclick=()=>{$('#tid').value='EF-2034-00413';$('#trackf').requestSubmit()};
 $('#trackf').onsubmit=e=>{e.preventDefault();
   const v=($('#tid').value||'').trim().toUpperCase();
-  if(!/^EF-\d{4}-\d{5}$/.test(v)){$('#res').innerHTML='<p class="small">That doesn\'t look like a donor number. It should look like EF-2034-00413, with two dashes. You\'ll find it on the label of your cartridge.</p>';return}
+  if(!/^EF-\d{4}-\d{5}$/.test(v)){$('#res').innerHTML='<p class="small">That doesn\'t look like a donor number. It should look like EF-2034-00413, with two dashes. You\'ll find it in your visit confirmation.</p>';return}
   let h=0;for(const ch of v)h=(h*31+ch.charCodeAt(0))>>>0;
   const tot=180+h%60,done=20+h%(tot-20),s=STATIONS[h%STATIONS.length],d=new Date(2034,10,1+h%11).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   const pct=(0.02/(tot*0.75*1000)*100).toFixed(4);
@@ -778,7 +704,7 @@ $('#fq').oninput=()=>{const q=$('#fq').value.trim().toLowerCase();let n=0;$$('#f
 
 /* ---------- toasts ---------- */
 const cities=['Lyon','Osaka','Seville','Toronto','Busan','Leipzig','Kathmandu','Cape Town','Melbourne','Porto','Ulaanbaatar','Daejeon'];
-const acts=['just requested a kit','received their first feeding notice','sent their sample back','saw their tissue served for the first time'];
+const acts=['just booked a visit','received their first feeding notice','left the clinic with a new dot','saw their tissue served for the first time'];
 function toast(){if(document.body.classList.contains('landing')||modal.classList.contains('on'))return;const s=pick(STATIONS);
   $('#toast').innerHTML=`Someone in ${pick(cities)} ${pick(acts)}.<small>Their tissue is going to ${s.n}, ${s.c}.</small>`;$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),4200)}
 setInterval(toast,16000);
@@ -867,7 +793,7 @@ const sh=document.createElement('canvas');sh.width=sh.height=256;const sg=sh.get
 const disc=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh),transparent:true,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.y=-.95;scene.add(disc);
 
 /* ---- state ---- */
-const st={mark:'feather',num:'EF-2034-00413',skin:'#e2b896',u:0,v:.52,s:1,t:0};
+const st={mark:'dot',num:'EF-2034-00413',skin:'#e2b896',u:0,v:.52,s:1,t:0};
 const STAGES=[
  {l:'1 day after donating',d:'Day 1',red:1,blur:1.4,ink:.95,scar:'#a8433f',sw:9,halo:.55},
  {l:'1 week after donating',d:'Week 1',red:.6,blur:.8,ink:.92,scar:'#b0544e',sw:7,halo:.3},
@@ -935,21 +861,15 @@ function draw(){
   const S=STAGES[st.t];skinBase();
   const cx=W*(.5+st.u),cy=H*(1-st.v);const sc=1.25*st.s;
   const ink=`rgba(24,22,26,${S.ink})`;
-  // scar sits just to the side of the mark, slightly angled
-  const scx=cx,scy=cy+(st.mark==='wings'?8:st.mark==='number'?2:0)*sc,sang=st.mark==='feather'?-.55+Math.PI/2:0;
   [0,-W,W].forEach(off=>{
-    // redness around both sites while healing
-    if(S.red>0){[[cx+off,cy,150*sc]].forEach(([x,y,r])=>{const gg=g.createRadialGradient(x,y,0,x,y,r);gg.addColorStop(0,`rgba(200,70,60,${.22*S.red})`);gg.addColorStop(1,'rgba(200,70,60,0)');g.fillStyle=gg;g.fillRect(x-r,y-r,r*2,r*2)})}
-    // sampling line
-    g.save();g.translate(scx+off,scy);g.rotate(sang);g.lineCap='round';
-    const sc2=S.scar?hex(S.scar):mix(hex(st.skin),[255,240,235],.22);
-    if(S.halo){g.strokeStyle=`rgba(190,60,55,${S.halo})`;g.lineWidth=S.sw*3;g.filter='blur(6px)';g.beginPath();g.moveTo(-34*sc,0);g.lineTo(34*sc,0);g.stroke();g.filter='none'}
-    g.strokeStyle=rgb(sc2);g.lineWidth=S.sw;g.beginPath();g.moveTo(-34*sc,0);g.lineTo(34*sc,0);g.stroke();g.restore();
-    b.save();b.translate(scx+off,scy);b.rotate(sang);b.lineCap='round';b.strokeStyle='#b8b8b8';b.lineWidth=S.sw*1.6;b.filter='blur(2px)';b.beginPath();b.moveTo(-34*sc,0);b.lineTo(34*sc,0);b.stroke();b.restore();
-    // tattoo
-    g.save();g.translate(cx+off,cy);g.scale(sc,sc);g.strokeStyle=ink;g.fillStyle=ink;if(S.blur)g.filter=`blur(${S.blur}px)`;
-    ({feather,wings,number})[st.mark](g);g.restore();
-    
+    const x=cx+off;
+    if(S.red>0){const r=70,gg=g.createRadialGradient(x,cy,0,x,cy,r);gg.addColorStop(0,`rgba(200,60,55,${.45*S.red})`);gg.addColorStop(1,'rgba(200,60,55,0)');g.fillStyle=gg;g.fillRect(x-r,cy-r,r*2,r*2)}
+    const dr=[12,10.5,9,8,7.5][st.t];
+    g.fillStyle=['#7e1f22','#8c3532','#9a5248','#94594a','#8e594a'][st.t];g.beginPath();g.arc(x,cy,dr,0,7);g.fill();
+    b.fillStyle='#b4b4b4';b.save();b.filter='blur(2px)';b.beginPath();b.arc(x,cy,dr*1.3,0,7);b.fill();b.restore();
+    // a design is only tattooed once the dot has healed
+    if(st.mark!=='dot'&&st.t>=2){g.save();g.translate(x,cy);g.scale(sc,sc);g.strokeStyle=ink;g.fillStyle=ink;if(S.blur)g.filter=`blur(${S.blur}px)`;
+      ({feather,wings,number})[st.mark](g);g.restore()}
   });
   tex.needsUpdate=true;bump.needsUpdate=true;
   document.getElementById('cfgday').textContent=S.d;document.getElementById('c-tl').textContent=S.l;
@@ -957,13 +877,13 @@ function draw(){
 
 /* ---- UI ---- */
 const $=s=>document.querySelector(s);
-$('#c-mark').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;[...$('#c-mark').children].forEach(x=>x.classList.toggle('on',x===bt));st.mark=bt.dataset.v;$('#c-num').hidden=st.mark!=='number';draw();turnToMark()});
+$('#c-mark').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;[...$('#c-mark').children].forEach(x=>x.classList.toggle('on',x===bt));st.mark=bt.dataset.v;$('#c-num').hidden=st.mark!=='number';if(st.mark!=='dot'&&st.t<2){st.t=2;$('#c-t').value=2}draw();turnToMark()});
 $('#c-num').addEventListener('input',e=>{st.num=e.target.value||' ';draw()});
 $('#c-skin').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;[...$('#c-skin').children].forEach(x=>x.classList.toggle('on',x===bt));st.skin=getComputedStyle(bt).getPropertyValue('--c').trim();draw()});
 [['#c-v','v'],['#c-u','u'],['#c-s','s'],['#c-t','t']].forEach(([id,k])=>$(id).addEventListener('input',e=>{st[k]=k==='t'?+e.target.value:parseFloat(e.target.value);draw();if(k==='u'||k==='v')turnToMark()}));
 $('#c-reset').onclick=()=>{goal={p:HOME.p.clone(),t:HOME.t.clone()}};
 $('#c-save').onclick=()=>{renderer.render(scene,cam);const a=document.createElement('a');a.download='eternal-flight-mark.png';a.href=cv.toDataURL('image/png');a.click()};
-$('#c-use').onclick=()=>{if(window.openModal){window.openModal();const idx={feather:0,wings:1,number:2}[st.mark];const r=document.querySelectorAll('#reqf input[name=mark]')[idx];if(r)r.checked=true}};
+$('#c-use').onclick=()=>{if(window.openModal){window.openModal();const idx={dot:0,feather:1,wings:2,number:3}[st.mark];const r=document.querySelectorAll('#reqf input[name=mark]')[idx];if(r)r.checked=true}};
 
 /* smoothly turn the camera so the chosen spot faces you */
 let goal=null;
@@ -990,47 +910,6 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const DPR=Math.min(devicePixelRatio,2);
 function mkRenderer(){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(DPR);r.outputColorSpace=THREE.SRGBColorSpace;r.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%';return r}
 
-/* shared cuff design: grey woven fabric strap, rounded white housing */
-let _fab=null;
-function fabricTex(){if(_fab)return _fab;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
-  g.fillStyle='#6e6e6a';g.fillRect(0,0,256,256);
-  for(let y=0;y<256;y+=4)for(let x=0;x<256;x+=4){const o=((x>>2)+(y>>2))%2;g.fillStyle=o?'rgba(255,255,255,.08)':'rgba(0,0,0,.14)';g.fillRect(x,y,o?4:2,o?2:4)}
-  for(let i=0;i<1800;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,0'},${Math.random()*.06})`;g.fillRect(Math.random()*256,Math.random()*256,1,Math.random()*3+1)}
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(14,3);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
-  const b=new THREE.CanvasTexture(c);b.wrapS=b.wrapT=THREE.RepeatWrapping;b.repeat.set(14,3);_fab={t,b};return _fab}
-function fabricMat(){const f=fabricTex();return new THREE.MeshPhysicalMaterial({color:0xb4b4ae,map:f.t,bumpMap:f.b,bumpScale:1.2,roughness:.95,sheen:.6,sheenRoughness:.8,sheenColor:new THREE.Color(0xd8d8d2)})}
-function strapGeo(R,W,T){const p=[[R,-W/2],[R+T*.6,-W/2],[R+T,-W/2+T*.4],[R+T*1.08,0],[R+T,W/2-T*.4],[R+T*.6,W/2],[R,W/2],[R,-W/2]].map(q=>new THREE.Vector2(q[0],q[1]));return new THREE.LatheGeometry(p,128)}
-function housingGeo(w,d,hh,r){const s=new THREE.Shape(),x=-w/2,y=-d/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
-  const b=Math.min(hh*.2,.04),g=new THREE.ExtrudeGeometry(s,{depth:hh-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:10});g.rotateX(-Math.PI/2);g.translate(0,-hh/2+b,0);return g}
-// a soft, pebble-shaped pod whose underside follows the curve of the arm
-function podGeo(a,b,hh,R,across,n=3.2){const S=56,T=72,pos=[],idx=[];
-  for(let i=0;i<=S;i++){const r=i/S;for(let j=0;j<=T;j++){const th=j/T*Math.PI*2,c=Math.cos(th),s=Math.sin(th);
-    const x=a*r*Math.sign(c)*Math.pow(Math.abs(c),2/n),z=b*r*Math.sign(s)*Math.pow(Math.abs(s),2/n);
-    let y=hh*Math.pow(Math.max(0,1-Math.pow(r,n)),1/n);const q=across==='x'?x:z;y+=Math.sqrt(Math.max(0,R*R-q*q))-R;
-    if(i===S)y-=.03;pos.push(x,y,z)}}
-  for(let i=0;i<S;i++)for(let j=0;j<T;j++){const p=i*(T+1)+j;idx.push(p,p+T+1,p+1,p+1,p+T+1,p+T+2)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
-function curvedBox(w,d,hh,r,R,across){const b=Math.min(.025,hh*.15);const g=new THREE.ExtrudeGeometry(rrShape(w,d,r),{depth:hh-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:10,steps:1});
-  g.rotateX(-Math.PI/2);g.translate(0,b,0);g.computeBoundingBox();const p=g.attributes.position;
-  // subdivide-free bend: shift every vertex down by the arm's curvature at its position
-  for(let i=0;i<p.count;i++){const q=across==='x'?p.getX(i):p.getZ(i);p.setY(i,p.getY(i)+Math.sqrt(Math.max(0,R*R-q*q))-R)}g.computeVertexNormals();return g}
-function rrShape(w,d,r){const s=new THREE.Shape(),x=-w/2,y=-d/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
-// blood-pressure-style inflation module on the band: a padded air bladder, a small pump and an air line to the main unit
-// built in the strap's own (lathe) frame: arm axis = local y; phiTop = angle that points to the main unit
-function addInflation(strap,R,W,T,phiTop,wrap=m=>m,side=1){
-  const k=R,out=R+T*1.08,g=new THREE.Group();strap.add(g);
-  const pf=[];for(let i=0;i<=16;i++){const u=i/16,y=(u-.5)*W*.78,b=Math.sin(u*Math.PI);pf.push(new THREE.Vector2(out-.004+b*T*.55,y))}
-  const a0=phiTop+side*.55,a1=phiTop+side*1.75,ps=Math.min(a0,a1);
-  const blad=new THREE.Mesh(new THREE.LatheGeometry(pf,64,ps,Math.abs(a1-a0)),wrap(fabricMat()));g.add(blad);
-  [ps,ps+Math.abs(a1-a0)].forEach(ph=>{const sm=new THREE.Mesh(new THREE.BoxGeometry(T*.15,W*.78,T*.5),wrap(new THREE.MeshStandardMaterial({color:0x4a4a47,roughness:.8})));sm.position.set(Math.sin(ph)*(out+T*.15),0,Math.cos(ph)*(out+T*.15));sm.rotation.y=ph;g.add(sm)});
-  const pa=phiTop+side*1.15,n=new THREE.Vector3(Math.sin(pa),0,Math.cos(pa)),ax=new THREE.Vector3(0,1,0),tg=new THREE.Vector3().crossVectors(n,ax);
-  const pump=new THREE.Mesh(podGeo(k*.2,k*.26,k*.17,out+T*.5,'x'),wrap(housingMat()));
-  pump.matrix.makeBasis(tg,n,ax).setPosition(n.clone().multiplyScalar(out+T*.5));pump.matrixAutoUpdate=false;g.add(pump);
-  const vent=new THREE.Mesh(new THREE.CylinderGeometry(k*.04,k*.04,k*.012,20),wrap(new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.6})));vent.position.set(0,k*.17,0);pump.add(vent);
-  const pts=[];for(let i=0;i<=20;i++){const ph=pa+(phiTop-pa)*i/20,rr=out+T*(.5+.3*Math.sin(i/20*Math.PI));pts.push(new THREE.Vector3(Math.sin(ph)*rr,W*.42,Math.cos(ph)*rr))}
-  const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,k*.018,10),wrap(new THREE.MeshStandardMaterial({color:0x2e2e2c,roughness:.5})));g.add(tube);
-  return g}
-const housingMat=()=>new THREE.MeshPhysicalMaterial({color:0xe9e7e1,roughness:.38,clearcoat:.5,clearcoatRoughness:.35,side:THREE.DoubleSide});
 function watch(el,fn){let v=false;new IntersectionObserver(e=>v=e[0].isIntersecting).observe(el);return()=>v}
 
 /* =============================== GLOBE =============================== */
@@ -1216,7 +1095,7 @@ const packs6=[[.4,.5],[-.8,-.2],[1.3,-.6]].map(([x,z],k)=>{const p=new THREE.Mes
 let v6=null;feedG.visible=false;
 const easeC=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,clC=t=>Math.max(0,Math.min(1,t)),segC=(t,a,b)=>clC((t-a)/(b-a));
 let stage=-1,t0=0,born=0;
-const TXT=['Your sample, sealed in its cartridge, travels inside the padded return capsule by ordinary post.',
+const TXT=['Your sample, sealed in a chilled vial, travels from the clinic to our lab by courier.',
  'Isolation. The tissue is gently broken up and the satellite cells, the muscle stem cells, are separated out and screened for bacteria, mycoplasma and viruses.',
  'Expansion. The satellite cells divide about thirty times in a serum-free medium. A cell line can only divide so often, so one donor yields roughly 160 kg.',
  'Scale-up. Your cell line moves into a stirred bioreactor used only for your cells. The impeller keeps them suspended and evenly fed.',
@@ -1289,45 +1168,25 @@ function hTex(w,hh,fn){const c=document.createElement('canvas');c.width=w;c.heig
 const muscleTex=hTex(512,256,(g,w,hh)=>{g.fillStyle='#9e2a2a';g.fillRect(0,0,w,hh);for(let y=0;y<hh;y+=3){g.fillStyle=`rgba(${y%9<3?250:50},${y%9<3?150:10},${y%9<3?140:15},${.16+Math.random()*.12})`;g.fillRect(0,y,w,1.3)}
   for(let i=0;i<30;i++){g.fillStyle='rgba(245,225,210,.35)';g.fillRect(0,Math.random()*hh,w,Math.random()*1.5+.6)}});
 const speckTex=hTex(256,256,(g,w,hh)=>{g.fillStyle='#fff';g.fillRect(0,0,w,hh);for(let i=0;i<1500;i++){g.fillStyle=`rgba(120,20,30,${Math.random()*.22})`;g.beginPath();g.arc(Math.random()*w,Math.random()*hh,Math.random()*2.5+.4,0,7);g.fill()}});
-/* ---- stage 1: arm + cuff + needle (x = -4) ---- */
+/* ---- stage 1: arm + needle (x = -4) ---- */
 const A=new THREE.Group();A.position.set(-4,0,0);scene.add(A);
 const armProf=[[.0,-1.9],[.28,-1.88],[.33,-1.6],[.31,-1.1],[.34,-.6],[.4,-.1],[.45,.4],[.47,.9],[.46,1.3],[.4,1.6],[.25,1.78],[.0,1.82]].map(p=>new THREE.Vector2(p[0],p[1]));
 const arm=new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(armProf).getPoints(60),64),new THREE.MeshPhysicalMaterial({color:0x9a9692,roughness:.55,sheen:.5,sheenColor:new THREE.Color(0xffe2d6)}));arm.scale.set(1,1,.88);arm.rotation.z=-Math.PI/2;A.add(arm);
-const ditherU={value:0};
-function dither(m){m.onBeforeCompile=s=>{s.uniforms.uCut=ditherU;s.fragmentShader='uniform float uCut;\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
-  { ivec2 q=ivec2(mod(gl_FragCoord.xy,4.)); int k=q.x+q.y*4;
-    float b[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
-    if((b[k]+.5)/16.<uCut) discard; }`)};return m}
-const cuff=new THREE.Mesh(strapGeo(.455,.6,.05),dither(fabricMat()));cuff.rotation.z=Math.PI/2;A.add(cuff);
-const unit=new THREE.Mesh(curvedBox(.5,.44,.16,.07,.52,'z').translate(0,-.05,0),dither(housingMat()));unit.position.y=.55;A.add(unit);
-{const bz=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(.24,.17,.04)),dither(new THREE.MeshBasicMaterial({color:0x2a2a2a})));bz.rotation.x=-Math.PI/2;bz.position.y=.112;unit.add(bz);
- const sc=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(.2,.13,.025)),dither(new THREE.MeshBasicMaterial({color:0xcfcfc6})));sc.rotation.x=-Math.PI/2;sc.position.y=.113;unit.add(sc)}
-const needle=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.14,8),new THREE.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.15}));A.add(needle);
+const needle=new THREE.Group();A.add(needle);
+{const steelN=new THREE.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.15});
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.5,8),steelN);shaft.position.y=.25;needle.add(shaft);
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.008,.035,8),steelN);tip.rotation.x=Math.PI;tip.position.y=-.012;needle.add(tip);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.05,.03,.14,24),new THREE.MeshStandardMaterial({color:0xeeeeea,roughness:.4}));hub.position.y=.56;needle.add(hub);
+ const grip=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.42,24),new THREE.MeshStandardMaterial({color:0xd8d8d2,roughness:.45}));grip.position.y=.84;needle.add(grip)}
 const beadGeo=hBlob(new THREE.IcosahedronGeometry(.06,4),1.1,26,9);beadGeo.scale(1.9,.75,1.05);hBlob(beadGeo,.5,60,3);
 const bead=new THREE.Mesh(beadGeo,new THREE.MeshPhysicalMaterial({color:0xc86868,map:muscleTex,bumpMap:muscleTex,bumpScale:3,roughness:.4,clearcoat:.7,sheen:.6,sheenColor:new THREE.Color(0xff8c80)}));scene.add(bead);
-// tiny mark that appears on the arm
-// tattoo decal on top of the arm, over the cut
-const tC=document.createElement('canvas');tC.width=512;tC.height=256;const tg=tC.getContext('2d');
-const tTex=new THREE.CanvasTexture(tC);tTex.colorSpace=THREE.SRGBColorSpace;tTex.anisotropy=4;
-const mark=new THREE.Mesh(new THREE.PlaneGeometry(.46,.23),new THREE.MeshBasicMaterial({map:tTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
-mark.position.set(0,.418,0);mark.rotation.x=-Math.PI/2;A.add(mark);
-// feather strokes in drawing order (canvas coords)
-const fStrokes=[];{const N=26;fStrokes.push({a:[60,150],c:[256,120],b:[456,104],w:7});
-  for(let i=0;i<N;i++){const t=.08+i/N*.86,x=60+396*t,y=150-46*t+Math.sin(t*3)*3,len=(Math.sin(t*Math.PI)*.8+.2)*70*(t<.15?t/.15:1);
-    [-1,1].forEach(s=>{if(i%7===3&&s>0)return;fStrokes.push({a:[x,y],c:[x+len*.3,y+s*len*.55],b:[x+len*.62,y+s*len],w:3.4})})}}
-let tDrawn=-1;
-function drawTattoo(p,cut){ // p: 0..1 drawing progress, cut: 0..1 visibility of the fresh cut
-  const n=Math.floor(p*fStrokes.length);if(n===tDrawn&&cut===tDrawn.cut)return;tDrawn=n;
-  tg.clearRect(0,0,512,256);
-  if(cut>0){tg.save();tg.globalAlpha=cut;tg.strokeStyle='rgba(170,40,45,.9)';tg.lineWidth=10;tg.lineCap='round';tg.filter='blur(3px)';tg.beginPath();tg.moveTo(170,138);tg.lineTo(330,118);tg.stroke();tg.filter='none';tg.lineWidth=4;tg.strokeStyle='#7a1a20';tg.stroke();tg.restore()}
-  tg.strokeStyle='#121212';tg.lineCap='round';
-  for(let i=0;i<n;i++){const s=fStrokes[i];tg.lineWidth=s.w;tg.beginPath();tg.moveTo(...s.a);tg.quadraticCurveTo(...s.c,...s.b);tg.stroke()}
-  tTex.needsUpdate=true;return n?fStrokes[Math.min(n,fStrokes.length)-1].b:null}
-const strokeEnd=i=>fStrokes[Math.max(0,Math.min(i,fStrokes.length-1))].b;
-const laser=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,8),new THREE.MeshBasicMaterial({color:0xff4136,transparent:true,opacity:.9}));A.add(laser);
-const lSpot=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),new THREE.MeshBasicMaterial({color:0xffd2c4}));A.add(lSpot);
-const lGlow=new THREE.PointLight(0xff4136,0,.8);A.add(lGlow);
-const lHead=new THREE.Mesh(new THREE.CylinderGeometry(.02,.03,.05,16),new THREE.MeshStandardMaterial({color:0x2a2a2a,metalness:.6,roughness:.3}));A.add(lHead);
+// the dot the needle leaves on the arm
+const dC=document.createElement('canvas');dC.width=dC.height=128;
+{const g=dC.getContext('2d'),gr=g.createRadialGradient(64,64,6,64,64,58);gr.addColorStop(0,'rgba(190,50,45,.6)');gr.addColorStop(1,'rgba(190,50,45,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+ g.fillStyle='#6e1418';g.beginPath();g.arc(64,64,13,0,7);g.fill()}
+const dTex=new THREE.CanvasTexture(dC);dTex.colorSpace=THREE.SRGBColorSpace;
+const dot=new THREE.Mesh(new THREE.PlaneGeometry(.16,.16),new THREE.MeshBasicMaterial({map:dTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+dot.position.set(0,.419,0);dot.rotation.x=-Math.PI/2;A.add(dot);
 
 /* ---- specimen vial that carries the sample ---- */
 const vial=new THREE.Group();scene.add(vial);
@@ -1428,7 +1287,7 @@ const vult=makeVulture();G.add(vult);
 window.efShared={makeVulture,packGeo,packMat};
 
 /* ---- timeline ---- */
-const T=18.4,P=[['Day 1','Sample','A rice-sized piece of muscle is taken from your arm.'],['Day 2','Grow','Your cells multiply in their own vessel.'],['Day 70','Serve','They become a meal, delivered cold to a feeding station.'],['Feeding day','Fly','A vulture eats. Part of you is in its wings.']];
+const T=17.8,P=[['Day 1','Sample','A rice-sized piece of muscle is taken from your arm.'],['Day 2','Grow','Your cells multiply in their own vessel.'],['Day 70','Serve','They become a meal, delivered cold to a feeding station.'],['Feeding day','Fly','A vulture eats. Part of you is in its wings.']];
 let phase=-1;
 function setCap(i){if(i===phase||!cap)return;phase=i;cap.innerHTML=`<span>${P[i][0]}</span><b>${P[i][1]}</b>${P[i][2]}`;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
 const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3();
@@ -1436,35 +1295,29 @@ const camPath=t=>{ // x position of camera target
   if(t<3.6)return -4;if(t<5)return -4+ease(seg(t,3.6,5))*4;if(t<9.3)return 0;if(t<10.5)return ease(seg(t,9.3,10.5))*4.5;return 4.5};
 const tgt=new THREE.Vector3();
 function frame(now){
-  const tr=(now/1000)%T,tt=now/1000,t=tr<2.7?tr:(tr<5.1?2.7:tr-2.4);
+  const tr=(now/1000)%T,tt=now/1000,t=tr<2.7?tr:(tr<4.5?2.7:tr-1.8);
   // camera
   const cx=camPath(t);tgt.set(cx,t>10?-.3:0,0);
-  {const d=t<5?2.6+3.6*ease(seg(t,3.6,5)):6.2,yy=t<5?2.9-1.4*ease(seg(t,3.6,5)):1.5;cam.position.set(cx+Math.sin(tt*.15)*.5,yy,d);if(t<5)tgt.y=.35*(1-ease(seg(t,3.6,5)));cam.lookAt(tgt)}
+  {const d=t<5?2.6+3.6*ease(seg(t,3.6,5)):6.2,yy=t<5?2.9-1.4*ease(seg(t,3.6,5)):1.5;cam.position.set(cx+Math.sin(tt*.15)*.5,yy,d);if(t<5)tgt.y=.35*(1-ease(seg(t,3.6,5)));
+   // lean in to look at the dot
+   const z=ease(seg(tr,2.9,3.5))*(1-ease(seg(tr,3.9,4.5)));if(z>0){cam.position.lerp(pv.set(cx+.08,1.6,1.35),z);tgt.lerp(pv.set(cx,.3,0),z)}
+   cam.lookAt(tgt)}
 
   /* stage 1 */
   setCap(t<4.4?0:t<9.4?1:t<11.6?2:3);
   if(phase===1&&cap){const sp=cap.querySelector('span'),d='Day '+Math.round(2+68*Math.min(1,Math.max(0,(t-4.6)/4.6)));if(sp&&sp.textContent!==d)sp.textContent=d}
   const down=ease(seg(t,.6,1.4)),up=ease(seg(t,1.9,2.7));
-  const tipY=.47-.14*down+.14*up;needle.position.set(0,tipY+.07,0);needle.visible=tr<2.75;
-  // open the housing while working, close it, then loosen and lift the cuff off the arm
-  {const rel=ease(seg(tr,4.5,4.8)),off=ease(seg(tr,4.8,5.4));
-   ditherU.value=Math.max(.72*seg(tr,.2,.8)*(1-seg(tr,4.3,4.5)),off);
-   const cr=1+.22*rel;cuff.scale.set(cr,1,cr);
-   cuff.position.y=off*.9;unit.position.y=.55+(cr-1)*.5+off*.9;cuff.visible=unit.visible=off<.99}
-  {const cut=seg(tr,2.2,2.7)*(1-seg(tr,4.3,8)),tp=seg(tr,2.8,4.2);drawTattoo(tp,Math.round(cut*10)/10);
-  mark.material.opacity=tr>T-.6?1-seg(tr,T-.6,T):1;
-  const lon=tr>2.8&&tr<4.2;laser.visible=lSpot.visible=lHead.visible=lon;lGlow.intensity=lon?1.2+Math.random()*.8:0;
-  if(lon){const b=strokeEnd(Math.floor(tp*fStrokes.length));const lx=(b[0]/512-.5)*.46,lz=(b[1]/256-.5)*.23,top=.5;
-    laser.position.set(lx,(top+.418)/2,lz);laser.scale.y=top-.418;lSpot.position.set(lx,.421,lz);lGlow.position.set(lx,.46,lz);lHead.position.set(lx,top+.02,lz);laser.material.opacity=.6+Math.random()*.4}}
+  const tipY=1.15-.79*down+.49*up;needle.position.set(0,tipY,0);needle.visible=tr<4.4;
+  dot.visible=tr>1.9;dot.material.opacity=tr>T-.6?1-seg(tr,T-.6,T):1;
   // bead follows needle, then flies to vessel
-  // the sample is sealed in a vial as the cuff comes off, carried to the vessel, and tipped in
-  const vIn=ease(seg(tr,5.0,5.35)),vp=new THREE.Vector3();
+  // the sample is sealed in a vial after the needle leaves, carried to the vessel, and tipped in
+  const vIn=ease(seg(tr,4.4,4.75)),vp=new THREE.Vector3();
   if(t<3.2)vp.set(-4,.85,0);else if(t<4.6){const k=ease(seg(t,3.2,4.6));vp.set(-4+4*k,.85+Math.sin(k*Math.PI)*.3+.6*k,0)}else vp.set(0,1.45,0);
-  vial.visible=tr>5.0&&t<5.3;vial.position.copy(vp);
+  vial.visible=tr>4.4&&t<5.3;vial.position.copy(vp);
   vial.scale.setScalar(t<4.9?vIn:1-ease(seg(t,5.0,5.3)));
   vial.rotation.z=t>4.6?ease(seg(t,4.6,4.85))*2.7:0;vial.userData.cap.visible=t<4.6;
   if(t<1.9){bead.visible=false}
-  else if(tr<5.0){bead.visible=true;bead.position.set(-4,tipY+.02,.06);bead.scale.setScalar(.22)}
+  else if(tr<4.4){bead.visible=true;bead.position.set(-4,tipY-.02,.02);bead.scale.setScalar(.22)}
   else if(t<4.75){bead.visible=true;bead.scale.setScalar(.3);bead.position.copy(vp).add(new THREE.Vector3(0,-.06,0))}
   else if(t<5.1){bead.visible=true;const k=seg(t,4.75,5.1);bead.scale.setScalar(.22+.15*k);bead.position.set(0,1.38-1.58*k*k,0)}
   else bead.visible=false;
@@ -1645,153 +1498,6 @@ new ResizeObserver(size).observe(box);size();
 const vis=watch(box);(function loop(now){requestAnimationFrame(loop);if(vis())frame(now||0)})();
 })();
 
-/* =============================== CUFF CUTAWAY =============================== */
-(function(){
-const box=document.getElementById('cuff3d');if(!box)return;
-const r=mkRenderer();r.toneMapping=THREE.ACESFilmicToneMapping;box.appendChild(r.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,4/3,.1,50);
-cam.position.set(2.3,3.1,4.4);cam.lookAt(0,.55,-.55);
-scene.add(new THREE.HemisphereLight(0xffffff,0x202020,1));const L=new THREE.DirectionalLight(0xffffff,2);L.position.set(3,5,4);scene.add(L);
-const R=1,LEN=3.2;
-const g=new THREE.Group();scene.add(g);
-// arm body (skin outside)
-const skinMat=new THREE.MeshPhysicalMaterial({color:0xe2b896,roughness:.6,sheen:.5,sheenColor:new THREE.Color(0xffd8c8)});
-const body=new THREE.Mesh(new THREE.CylinderGeometry(R,R,LEN,128,80,true),skinMat);body.rotation.x=Math.PI/2;body.position.z=-LEN/2;g.add(body);
-// cut face: tissue layers
-function ring(r1,r2,color,z=0){const m=new THREE.Mesh(new THREE.RingGeometry(r1,r2,96),new THREE.MeshStandardMaterial({color,roughness:.7,side:THREE.DoubleSide}));m.position.z=z;g.add(m);return m}
-const skinRing=ring(.94,R,0xd9927a,.001),fat=ring(.8,.94,0xe9cf8a),
-  muscleTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#9e2d2a';x.fillRect(0,0,256,256);for(let i=0;i<70;i++){x.strokeStyle=`rgba(${Math.random()<.5?'60,8,10':'200,80,70'},.5)`;x.lineWidth=1+Math.random()*2;x.beginPath();x.arc(128,128,30+Math.random()*100,Math.random()*6,Math.random()*6+1);x.stroke()}return new THREE.CanvasTexture(c)})();
-const muscle=new THREE.Mesh(new THREE.CircleGeometry(.8,96),new THREE.MeshStandardMaterial({map:muscleTex,roughness:.6}));g.add(muscle);
-const bone=ring(0,.22,0xf2ead8,.002);
-// far end cap so it reads as solid
-const endc=new THREE.Mesh(new THREE.CircleGeometry(R,64),skinMat);endc.position.z=-LEN;endc.rotation.y=Math.PI;g.add(endc);
-
-// ordered (Bayer 4x4) dither: discards a growing share of pixels so the inside shows through
-const cutU={value:0};
-function dither(m){m.onBeforeCompile=s=>{s.uniforms.uCut=cutU;s.fragmentShader='uniform float uCut;\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
-  { ivec2 q=ivec2(mod(gl_FragCoord.xy,4.)); int k=q.x+q.y*4;
-    float b[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
-    if((b[k]+.5)/16.<uCut) discard; }`)};return m}
-// cuff band: a solid strap with thickness and soft edges
-const strapProf=[[1.0,-.66],[1.06,-.66],[1.09,-.62],[1.1,0],[1.09,.62],[1.06,.66],[1.0,.66],[1.0,-.66]].map(p=>new THREE.Vector2(p[0],p[1]));
-const strapMat=dither(fabricMat());
-const cuff=new THREE.Mesh(strapGeo(1.0,1.32,.1),strapMat);cuff.rotation.x=Math.PI/2;cuff.position.z=-.72;g.add(cuff);
-const seamMat=dither(new THREE.MeshStandardMaterial({color:0x5a5a57,roughness:.7}));
-const seams=[-.58,.58].map(z=>{const s=new THREE.Mesh(new THREE.TorusGeometry(1.1,.008,6,128),seamMat);s.userData.o=z;g.add(s);return s});
-function seamsMove(cz){seams.forEach(s=>{s.position.z=cz+s.userData.o;s.visible=cz>-1})}
-const cuffIn={scale:{set(){}}};
-// module: rounded housing with a top display, internals inside
-const mod=new THREE.Group();g.add(mod);
-const rr=(w,d,r)=>{const s=new THREE.Shape(),x=-w/2,y=-d/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
-const hG=new THREE.ExtrudeGeometry(rr(.9,1.1,.14),{depth:.34,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:4,curveSegments:10});hG.rotateX(-Math.PI/2);hG.translate(0,-.19,0);
-const housing=new THREE.Mesh(curvedBox(.9,1.0,.34,.12,1.12,'x').translate(0,-.2,0),dither(housingMat()));mod.add(housing);
-// e-ink display
-const scC=document.createElement('canvas');scC.width=512;scC.height=320;const scX=scC.getContext('2d');const scT=new THREE.CanvasTexture(scC);
-function scDraw(l1,l2){scX.fillStyle='#cfcfc6';scX.fillRect(0,0,512,320);scX.fillStyle='#1a1a1a';scX.font='500 64px IBM Plex Mono, monospace';scX.fillText(l1,34,120);scX.font='34px IBM Plex Mono, monospace';scX.fillText(l2,34,190);scX.fillRect(34,240,444,4);scT.needsUpdate=true}
-const scG=new THREE.ShapeGeometry(rrShape(.52,.33,.05));{const p=scG.attributes.position,uv=scG.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/.52+.5,p.getY(i)/.33+.5)}
-const screen=new THREE.Mesh(scG,new THREE.MeshBasicMaterial({map:scT}));screen.rotation.x=-Math.PI/2;screen.position.set(0,.142,-.12);mod.add(screen);
-const bezel=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(.58,.39,.07)),new THREE.MeshBasicMaterial({color:0x2a2a2a}));bezel.rotation.x=-Math.PI/2;bezel.position.set(0,.141,-.12);mod.add(bezel);
-// internals (seen through the dither)
-const metal=new THREE.MeshStandardMaterial({color:0xb8b8b2,metalness:.85,roughness:.3});
-const cart=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.34,24,1,true),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.25,roughness:.05,side:THREE.DoubleSide,depthWrite:false}));cart.rotation.z=Math.PI/2;cart.position.set(.08,-.12,-.3);
-const port=new THREE.Mesh(new THREE.CylinderGeometry(.03,.018,.04,16,1,true),new THREE.MeshStandardMaterial({color:0x8c2a2a,roughness:.5,side:THREE.DoubleSide}));port.position.set(-.04,-.05,-.3);mod.add(port);mod.add(cart);
-const cartCap=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.06,24),new THREE.MeshStandardMaterial({color:0x8c2a2a,roughness:.5}));cartCap.rotation.z=Math.PI/2;cartCap.position.set(.27,-.12,-.3);mod.add(cartCap);
-const board=new THREE.Mesh(new THREE.BoxGeometry(.4,.02,.3),new THREE.MeshStandardMaterial({color:0x1f4a2e,roughness:.6}));board.position.set(0,.07,-.35);mod.add(board);
-const batt=new THREE.Mesh(new THREE.BoxGeometry(.36,.1,.22),new THREE.MeshStandardMaterial({color:0x555555,roughness:.6}));batt.position.set(0,-.08,-.5);mod.add(batt);
-const sbG=new THREE.IcosahedronGeometry(.024,3);{const p=sbG.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=Math.sin(v.x*90)*Math.cos(v.y*70)*.5+Math.sin(v.z*110+v.x*40)*.5;v.multiplyScalar(1+n*.35);p.setXYZ(i,v.x*1.7,v.y*.7,v.z)}sbG.computeVertexNormals()}
-const sampleBead=new THREE.Mesh(sbG,new THREE.MeshPhysicalMaterial({color:0xc98078,roughness:.5,clearcoat:.4,clearcoatRoughness:.4,sheen:.5,sheenColor:new THREE.Color(0xffc2b8)}));sampleBead.visible=false;g.add(sampleBead);
-// needle (front, in the cut plane)
-const needle=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,1,12),new THREE.MeshStandardMaterial({color:0xdadada,metalness:1,roughness:.15}));g.add(needle);
-const carriage=new THREE.Mesh(new THREE.BoxGeometry(.09,.05,.09),new THREE.MeshStandardMaterial({color:0x9a9a95,metalness:.7,roughness:.35}));g.add(carriage);
-// laser head + beam
-const head=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.12,20),new THREE.MeshStandardMaterial({color:0x333333,metalness:.6,roughness:.3}));g.add(head);
-const beam=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1,8),new THREE.MeshBasicMaterial({color:0xff4136,transparent:true,opacity:.9}));g.add(beam);
-const spot=new THREE.Mesh(new THREE.SphereGeometry(.025,12,12),new THREE.MeshBasicMaterial({color:0xffd0c0}));g.add(spot);
-const glow=new THREE.PointLight(0xff3b30,0,1.2);g.add(glow);
-// tattoo dots left on the skin
-const MAXD=260,dots=new THREE.InstancedMesh(new THREE.CircleGeometry(.016,8),new THREE.MeshBasicMaterial({color:0x1d1b1e}),MAXD);dots.count=0;dots.frustumCulled=false;g.add(dots);
-// wipe pad, numbing glow, bandage
-const padG=new THREE.CylinderGeometry(R+.01,R+.01,.22,24,1,false,-.15,.3);padG.rotateX(Math.PI/2);const pad=new THREE.Mesh(padG,new THREE.MeshStandardMaterial({color:0xf6f6f2,roughness:1,side:THREE.DoubleSide}));g.add(pad);
-const cool=new THREE.Mesh(new THREE.CylinderGeometry(1.004,1.004,.9,64,1,true,Math.PI*.65,Math.PI*.7),new THREE.MeshBasicMaterial({color:0x8fc8ff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));cool.rotation.x=Math.PI/2;cool.position.z=-.5;g.add(cool);
-const band=new THREE.Group();g.add(band);
-{const pl=new THREE.CylinderGeometry(R+.008,R+.008,.5,40,1,false,-.2,.4);pl.rotateX(Math.PI/2);
- const tape=new THREE.Mesh(pl,new THREE.MeshStandardMaterial({color:0xefd9c2,roughness:.8,side:THREE.DoubleSide}));band.add(tape);
- const pd=new THREE.CylinderGeometry(R+.012,R+.012,.22,24,1,false,-.11,.22);pd.rotateX(Math.PI/2);
- const pad=new THREE.Mesh(pd,new THREE.MeshStandardMaterial({color:0xf4efe8,roughness:1,side:THREE.DoubleSide}));band.add(pad)}
-band.rotation.z=Math.PI;band.visible=false;
-
-// tattoo path on the skin top (a small feather), in (x,z) around the sample site
-const SITE_Z=-.3,path=[];
-for(let i=0;i<=40;i++){const t=i/40;path.push([Math.sin(t*2)*.03-.02+t*.04,SITE_Z+.22-t*.44])}
-for(let k=0;k<11;k++){const t=.12+k*.07,cx=path[Math.round(t*40)][0],cz=path[Math.round(t*40)][1],len=.1*Math.sin(t*Math.PI);[-1,1].forEach(sd=>{for(let j=1;j<=6;j++){const u=j/6;path.push([cx+sd*len*u,cz-len*u*.6])}})}
-const onSkin=(x,z,lift=0)=>new THREE.Vector3(x,Math.sqrt(Math.max(0,1-x*x))*(R+lift),z);
-
-const B0=body.geometry.attributes.position.array.slice();
-const rings=[skinRing,fat,muscle,bone].map(m=>({m,o:m.geometry.attributes.position.array.slice()}));
-// how far the skin is pressed in at a point on the arm (x across, y up, z along)
-function press(x,y,z,tight){if(tight<=0)return 0;let d=0;
-  if(z<-.04&&z>-1.4)d+=.018*Math.min(1,(z<-.1&&z>-1.34)?1:.5);
-  if(y>0&&z>-1.02){const fx=Math.max(0,1-Math.pow(Math.abs(x)/.5,4)),fz=z>-.02?.85:1;d+=.045*fx*fz*(y/R)}
-  return d*tight}
-let lastTight=-1;
-function deform(tight){if(Math.abs(tight-lastTight)<.002)return;lastTight=tight;
-  const p=body.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=B0[i*3],ly=B0[i*3+1],lz=B0[i*3+2];const wz=ly-LEN/2,wy=-lz;const d=press(x,wy,wz,tight),k=(R-d)/R;p.setXYZ(i,x*k,ly,lz*k)}
-  p.needsUpdate=true;body.geometry.computeVertexNormals();
-  rings.forEach(({m,o})=>{const q=m.geometry.attributes.position;for(let i=0;i<q.count;i++){const x=o[i*3],y=o[i*3+1],r=Math.hypot(x,y);if(r<1e-4)continue;const d=press(x/r*R,y/r*R,0,tight)*(r/R),k=(r-d)/r;q.setXY(i,x*k,y*k)}q.needsUpdate=true})}
-const worn=[cuff,mod];
-let step=0,t0=performance.now(),wornOn=0;
-const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=t=>Math.max(0,Math.min(1,t));
-const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s1=new THREE.Vector3(1,1,1);
-function placeDots(n){dots.count=Math.min(n,path.length);for(let i=0;i<dots.count;i++){const p=onSkin(path[i][0],path[i][1],.004);const nrm=new THREE.Vector3(p.x,p.y,0).normalize();q.setFromUnitVectors(new THREE.Vector3(0,0,1),nrm);m4.compose(p,q,s1);dots.setMatrixAt(i,m4)}dots.instanceMatrix.needsUpdate=true}
-const SC=[['---','not worn yet'],['FIT','tightening'],['NUMB','03:00'],['SAMPLE','collecting'],['MARK','laser: feather'],['DONE','cuff off, wipe the mark']];
-window.cuffAnim=k=>{step=k;t0=performance.now();scDraw(...SC[k])};scDraw(...SC[0]);
-function frame(){const t=(performance.now()-t0)/1000;
-  // defaults
-  let cr=step===0?1.22:step===5?1.12:1.02;
-  if(step===1)cr=1.22-ease(cl(t/1.6))*.2;
-  if(step===5)cr=1.02+ease(cl(t/1.2))*.1;
-  // Prepare: the cuff is not on the arm yet; Fit: it slides on and tightens
-  {const on=step===0?0:step===1?ease(cl(t/.8)):step===5?1-ease(cl((t-1.0)/.9)):1;wornOn=on;worn.forEach(o=>o.visible=on>0);cuff.position.z=-.72-(1-on)*2.2;seamsMove(cuff.position.z);
-   const tight=step===0?0:step===5?Math.max(0,1-ease(cl(t/1.2))):(step===1?ease(cl((t-.6)/1.4)):1);deform(tight)}
-  cuff.scale.set(cr,1,cr);
-  mod.position.set(0,cr+.16,cuff.position.z+.22);
-  {const want=step===3||step===4?.78:step===2?.3:0;cutU.value+=(want-cutU.value)*.08}
-  pad.visible=step===0||(step===5&&t>2.0);if(pad.visible){const a=t*3.2;pad.position.set(0,0,-.45+Math.sin(a)*.14);pad.rotation.set(0,0,Math.PI+Math.cos(a)*.18)}
-  cool.material.opacity=step===2?.18+.12*Math.sin(t*3):step>2&&step<5?.08:0;
-  skinRing.material.color.setHex(step===2?0xb7c8e0:0xd9927a);
-  // needle
-  // biopsy: the carriage lowers the needle into the muscle at the cut face, the notch closes on a sliver,
-  // the needle retracts, the carriage travels to the cartridge port, the sample is flushed in and the cap turns shut
-  const dz=cuff.position.z+.72,C=cr+.13,home=new THREE.Vector3(0,C,-.035+dz),portP=new THREE.Vector3(-.04,C,-.8+dz);
-  let nx=0,nz=home.z,tip=C-.04;
-  if(step===3){const dn=ease(cl(t/1.2)),upk=ease(cl((t-2.0)/.9)),tr=ease(cl((t-3.0)/1.0)),ins=ease(cl((t-4.0)/.35))*(1-ease(cl((t-4.9)/.35))),back=ease(cl((t-5.4)/.8));
-    tip=C-.04-dn*(C-.04-.55)+upk*(C-.04-.55);
-    nx=portP.x*tr*(1-back);nz=home.z+(portP.z-home.z)*tr*(1-back);tip-=ins*.07}
-  const showN=step===3;needle.visible=showN;needle.scale.y=Math.max(.02,C-tip);needle.position.set(nx,(C+tip)/2,nz+(nz>-.1?.047:0));
-  carriage.visible=step>=1&&wornOn>.02;carriage.position.set(nx,C+.02,nz);
-  cartCap.rotation.x=step===3?ease(cl((t-5.0)/.4))*Math.PI:step>3?Math.PI:0;
-  // the fragment rides up with the needle, then is carried into the cartridge and stays there
-  {const inCart=new THREE.Vector3(.06,cr+.04,-.8+(cuff.position.z+.72));
-   if(step<3||(step===3&&t<1.2)){sampleBead.visible=false}
-   else if(step===3&&t<4.4){sampleBead.visible=true;sampleBead.position.set(nx,tip+.025,nz+(nz>-.1?.051:.004));sampleBead.rotation.set(0,0,Math.PI/2)}
-   else if(step===3&&t<5.0){sampleBead.visible=true;const k=ease(cl((t-4.4)/.6));sampleBead.position.lerpVectors(new THREE.Vector3(nx,tip+.025,nz),inCart,k);sampleBead.rotation.set(0,0,Math.PI/2*(1-k))}
-   else{sampleBead.visible=true;sampleBead.position.copy(inCart);sampleBead.rotation.set(0,0,0)}}
-  // laser
-  const showL=step===4;beam.visible=spot.visible=showL;head.visible=step>=1;glow.intensity=0;if(step<4)head.position.set(-.26,cr+.06,cuff.position.z+.22);
-  if(step>=4){const n=step===4?Math.floor(cl((t-.4)/5)*path.length):path.length;placeDots(n);
-    if(showL&&n<path.length){const p=path[Math.max(0,n)]||path[0];const sp=onSkin(p[0],p[1],.003);const hy=cr+.06;head.position.set(sp.x,hy,sp.z);
-      beam.position.set(sp.x,(hy+sp.y)/2,sp.z);beam.scale.y=hy-sp.y;spot.position.copy(sp);glow.position.copy(sp).add(new THREE.Vector3(0,.05,0));glow.intensity=1.5+Math.random();beam.material.opacity=.6+Math.random()*.4}
-    else if(showL){head.position.set(0,cr+.06,SITE_Z);beam.visible=spot.visible=false}}
-  else dots.count=0;
-  if(step===5)head.position.set(-.26,cr+.06,cuff.position.z+.22);
-  if(wornOn<.02){head.visible=false;carriage.visible=false;sampleBead.visible=false}
-  {const k=0;band.visible=false;band.position.set(0,0,SITE_Z+(1-k)*.0);band.scale.setScalar(.6+.4*k);band.position.y=(1-k)*.25}
-  g.rotation.y=Math.sin(performance.now()/4000)*.12;
-  r.render(scene,cam)}
-function size(){const w=box.clientWidth,h=box.clientHeight;if(!w)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-new ResizeObserver(size).observe(box);size();
-const vis=watch(box);(function loop(){requestAnimationFrame(loop);if(vis())frame()})();
-})();
 </script>
 
 
