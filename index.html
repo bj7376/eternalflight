@@ -143,9 +143,10 @@ a.textlink{color:var(--ink)}
 .stu-bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:18px 0}
 .stu-bar input{flex:1;min-width:200px;max-width:320px;background:transparent;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;padding:10px 12px;border-radius:0}
 .stu-bar input:focus{outline:0;border-color:var(--ink)}
-.stu-chips{display:flex;gap:6px;flex-wrap:wrap}
-.stu-chips button{background:none;border:1px solid var(--line);color:var(--mute);font:inherit;font-size:12px;padding:8px 12px;cursor:pointer}
-.stu-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stu-chips{display:flex;gap:18px;flex-wrap:wrap}
+.stu-chips button{background:none;border:0;border-bottom:1px solid transparent;color:var(--mute);font:inherit;font-size:12px;padding:8px 0;cursor:pointer;transition:color .25s,border-color .25s}
+.stu-chips button:hover{color:var(--ink)}
+.stu-chips button.on{color:var(--ink);border-color:var(--ink)}
 .stu-list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stu-list li{display:flex;gap:14px;border:1px solid var(--line);padding:16px}
 .stu-list svg{width:36px;height:36px;flex:none;fill:var(--ink);margin-top:3px}
@@ -354,11 +355,15 @@ body.landing .toast{display:none}
 .bk-main .btn:disabled{opacity:.35;pointer-events:none}
 .bk-label{display:block;font-size:11.5px;color:var(--mute);margin:20px 0 8px}
 .bk-chips{display:flex;flex-wrap:wrap;gap:8px}
-.bk-chip{padding:9px 13px;font-size:12px;color:var(--mute)}
-.bk-chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.bk-days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.bk-days>div{display:flex;flex-direction:column;gap:6px}
-.bk-days b{font-weight:400;font-size:12px}
+.bk-main .bk-chip{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-top:1px solid var(--line);padding:12px 2px;font-size:12.5px;color:var(--mute);text-align:left;transition:color .25s,border-color .25s}
+.bk-main .bk-chip::after{content:"";width:8px;height:8px;border-radius:50%;border:1px solid var(--hard);flex:none;transition:background .25s,box-shadow .35s}
+.bk-main .bk-chip:hover,.bk-main .bk-chip:focus-visible{color:var(--ink)}
+.bk-main .bk-chip:focus-visible{border-top-color:var(--ink)}
+.bk-main .bk-chip.on{color:var(--ink);border-top-color:var(--ink)}
+.bk-main .bk-chip.on::after{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 4px rgba(240,240,236,.13)}
+.bk-days{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.bk-days>div{display:flex;flex-direction:column}
+.bk-days b{font-weight:400;font-size:12px;padding-bottom:8px}
 .bk-main input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:8px 0;border-radius:0}
 .bk-main input:focus{outline:0;border-color:var(--ink)}
 .bk-go{margin-top:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -367,7 +372,13 @@ body.landing .toast{display:none}
 .bk-wait li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid currentColor;margin-right:14px}
 .bk-wait li.ok{color:var(--ink)}
 .bk-wait li.ok::before{background:#e0453c;border-color:#e0453c}
-.bk-card{width:100%;max-width:520px;height:auto;display:block;border:1px solid var(--line);animation:fade .8s}
+.bk-card{display:block;height:min(530px,calc(94vh - 112px));width:auto;margin:0 auto;animation:fade .8s}
+.bk-done{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"card head" "card go";column-gap:36px;align-content:center;align-items:start}
+.bk-done #cardslot{grid-area:card}
+.bk-done .bk-head{grid-area:head;align-self:end}
+.bk-done .bk-head>p{margin-bottom:12px}
+.bk-done .bk-go{grid-area:go;margin-top:14px}
+.bk-done .bk-ok{margin-bottom:22px}
 .bk-file{border-left:1px solid var(--line);padding:22px;overflow:auto;background:#0a0a0a;position:relative;font-size:12px}
 .bk-file h3{font-size:13px;margin-bottom:12px}
 .bk-file dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px}
@@ -382,40 +393,37 @@ body.landing .toast{display:none}
 .bk-main p.bk-sim{font-size:11.5px;line-height:1.6;margin-bottom:16px}
 .bk-main:has(.bk-ai,.bk-ok){padding-top:22px;padding-bottom:22px}
 .bk-sim b{font-weight:400;color:var(--ink);border:1px solid var(--hard);border-radius:20px;padding:1px 9px;margin-right:9px;white-space:nowrap}
-.bk-ai-grid{display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;align-items:center}
-.bk-ai canvas{display:block;width:100%;height:200px}
-.bk-finds{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:46px;gap:6px;margin-top:14px;min-height:150px}
-.bk-finds>div{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#161616;border:1px solid var(--line);border-radius:12px;animation:found .45s cubic-bezier(.2,1.5,.4,1)}
-.bk-finds>div.flag{border-color:#e0453c}
-.bk-finds .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;width:34px;height:34px;flex:none;border-radius:6px;overflow:hidden}
-.bk-finds .ph i{background:#f0f0ec}
-.bk-finds .flag .ph i{background:#e0453c}
-.bk-main .bk-finds p{font:11px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
-.bk-finds b{display:block;font-weight:600;color:var(--mute)}
-@keyframes found{from{opacity:0;transform:translateY(12px) scale(.94)}}
-.bk-ai dl div{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim);transition:color .3s}
-.bk-ai dd{text-align:right}
-.bk-ai dl div.ok{color:var(--mute)}
-.bk-ai dl div.ok dd{color:var(--ink);animation:ink .6s}
-.bk-score{margin-top:16px;font-size:34px}
-.bk-score small{font-size:12px;color:var(--mute);margin-left:10px}
-.bk-bar{height:3px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.bk-stage{position:relative;height:270px;margin-bottom:12px}
+.bk-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.bk-main p.bk-an{position:absolute;width:29%;font-size:11.5px;line-height:1.55;color:var(--ink);opacity:0;transition:opacity .35s}
+.bk-main p.bk-an.on{opacity:1}
+.bk-an b{display:block;font-weight:400;font-size:10.5px;color:var(--mute);margin-bottom:2px}
+.bk-an i{font-style:normal;opacity:0}
+.bk-an.l{left:0;text-align:right}.bk-an.r{right:0}
+.bk-an.r0{top:4%}.bk-an.r1{top:37%}.bk-an.r2{top:70%}
+.bk-main p.bk-an.flag b{color:#e0453c}
+.bk-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.bk-metrics dt{font-size:10.5px;color:var(--dim)}
+.bk-metrics dd{font-size:11.5px;line-height:1.45;margin-top:3px;opacity:0;transform:translateY(4px);transition:opacity .5s,transform .5s}
+.bk-metrics .ok dd{opacity:1;transform:none}
+.bk-score{display:flex;align-items:baseline;margin-top:12px;font-size:30px;font-variant-numeric:tabular-nums}
+.bk-score small{font-size:11px;color:var(--mute);margin-left:4px;white-space:nowrap}
+.bk-bar{flex:1;height:1px;background:var(--line);margin-left:20px;align-self:center;overflow:hidden}
 .bk-bar i{display:block;height:100%;background:#34d399;transform-origin:left;transform:scaleX(0)}
-.bk-ok{display:flex;align-items:center;gap:18px;margin-bottom:18px}
-.bk-ok h2{margin:0 0 6px}
-.bk-ok button{position:relative;width:58px;height:58px;padding:0;border:0;background:none;cursor:pointer;flex:none}
-.bk-ok svg{display:block;width:100%;height:100%;overflow:visible}
-.bk-ok circle{transform-origin:26px 26px}
-.bk-ok .disc{fill:#34d399;transform:scale(0);animation:okpop .5s cubic-bezier(.2,1.7,.4,1) .1s forwards}
-.bk-ok .ring{fill:none;stroke:#34d399;stroke-width:2;opacity:0;animation:okring .8s ease-out .45s}
-.bk-ok path{fill:none;stroke:#04130c;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:okdraw .35s ease-out .42s forwards}
-.bk-ok i{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#34d399;opacity:0;animation:okburst .65s ease-out .45s}
-@keyframes okpop{to{transform:scale(1)}}
+.bk-ok{display:flex;align-items:center;gap:20px;margin-bottom:18px}
+.bk-ok h2{margin:0 0 4px}
+.bk-ok button{position:relative;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;flex:none}
+.bk-ok button::before{content:"";position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.2),transparent 68%);opacity:0;animation:okfade 1.2s .5s forwards;pointer-events:none}
+.bk-ok svg{position:relative;display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:#34d399;stroke-linecap:round;stroke-linejoin:round}
+.bk-ok .track{stroke:rgba(52,211,153,.16);stroke-width:1.25}
+.bk-ok .arc{stroke-width:1.25;stroke-dasharray:151;stroke-dashoffset:151;transform:rotate(-90deg);transform-origin:26px 26px;animation:okdraw .8s cubic-bezier(.65,0,.25,1) forwards}
+.bk-ok path{stroke-width:1.75;stroke-dasharray:32;stroke-dashoffset:32;animation:okdraw .45s cubic-bezier(.3,0,.2,1) .65s forwards}
+.bk-ok .halo{stroke-width:.75;opacity:0;transform-origin:26px 26px;animation:okhalo 1.1s cubic-bezier(.2,.7,.2,1) .9s}
+.bk-match{font-size:12px;color:var(--mute);animation:fade .6s .8s both}
+.bk-match em{font-style:normal;color:#34d399}
 @keyframes okdraw{to{stroke-dashoffset:0}}
-@keyframes okring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
-@keyframes okburst{from{opacity:1;transform:rotate(var(--a)) translateY(-26px)}to{opacity:0;transform:rotate(var(--a)) translateY(-50px) scale(.3)}}
-.bk-pill{display:inline-block;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#34d399;background:rgba(52,211,153,.14);border-radius:20px;padding:6px 11px;margin-right:10px;animation:fade .5s .5s both}
-.bk-match{font-size:12px;color:var(--mute)}
+@keyframes okfade{to{opacity:1}}
+@keyframes okhalo{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}
 .bk-map{height:236px;margin-top:14px;border:1px solid var(--line);position:relative;z-index:0;font-size:12px;color:var(--mute);padding:0}
 .bk-map.leaflet-container{background:#0d0d0d;font:11px/1.4 "IBM Plex Mono",monospace}
 .bk-map .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.95) contrast(.88)}
@@ -426,9 +434,10 @@ body.landing .toast{display:none}
 .pin-you{background:#e0453c;border-radius:50%;box-shadow:0 0 0 7px rgba(224,69,60,.3)}
 .pin-c{background:#f0f0ec;border:3px solid #000;border-radius:3px}.pin-c.on{background:#34d399}
 .bk-loc{display:flex;gap:16px;justify-content:space-between;align-items:center;margin:8px 0;font-size:12px;color:var(--mute)}
-.bk-clinics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.bk-clinics button{text-align:left;padding:9px 11px;font-size:11px}
-.bk-clinics b{display:block;font-weight:400;font-size:12px}
+.bk-clinics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+
+.bk-clinics b{display:block;font-weight:400}
+.bk-clinics small{font-size:11px;color:var(--mute)}
 .bk-main:has(.bk-map){padding-top:22px;padding-bottom:22px}
 .bk-main:has(.bk-map) .bk-go{margin-top:16px}
 .bk-note{font-size:11px;color:var(--dim);flex:1;min-width:180px;line-height:1.5}
@@ -457,13 +466,16 @@ body.landing .toast{display:none}
   .bk-top ol{margin-left:0;gap:12px}
   .bk-st{grid-template-columns:1fr}
   .bk-days{gap:6px}
-  .bk-ai-grid{grid-template-columns:1fr;gap:10px}
-  .bk-ai canvas{height:190px}
+  .bk-stage{height:300px}
+  .bk-main p.bk-an{left:0;right:0;top:auto;bottom:0;width:auto;text-align:center}
+  .bk-metrics{grid-template-columns:1fr;gap:0}
+  .bk-metrics div{display:flex;justify-content:space-between;padding:2px 0}
+  .bk-metrics dd{margin:0}
   .bk-map{height:210px}
-  .bk-clinics{grid-template-columns:1fr}
-  .bk-ai{padding-bottom:84px}
-  .bk-finds{display:block;position:absolute;left:12px;right:12px;bottom:14px;height:66px;min-height:0;margin:0;z-index:2}
-  .bk-finds>div{position:absolute;inset:0;box-shadow:0 -6px 24px rgba(0,0,0,.6)}
+  .bk-done{display:flex;flex-direction:column}
+  .bk-done #cardslot{margin:6px 0 4px}
+  .bk-card{height:auto;width:min(100%,320px)}
+  .bk-clinics{grid-template-columns:1fr;gap:0}
 }
 
 @media(max-width:860px){
@@ -655,7 +667,7 @@ body.landing .toast{display:none}
     <div class="voucher">
       <span class="label">In your donor pack</span>
       <h3>The dot is yours. The feather is on us.</h3>
-      <p class="mute small">Every donor gets one. If you’d like a tattoo, take it to a partner tattoo studio once the dot has healed. We don’t tattoo anyone at the clinic, and you can simply keep the dot.</p>
+      <p class="mute small">Every donor gets one. If you’d like a tattoo, show the barcode at a partner tattoo studio once the dot has healed, on your phone or on paper. We don’t tattoo anyone at the clinic, and you can simply keep the dot.</p>
       <div class="bar39"><canvas id="v-bar" role="img" aria-label="Barcode of the sample voucher number EF-2034-00413"></canvas><span>EF-2034-00413, sample voucher</span></div>
       <p class="small"><a class="textlink" href="#studios">Find a partner studio</a></p>
     </div>
@@ -716,7 +728,7 @@ body.landing .toast{display:none}
 <details><summary>Does it hurt?</summary><p>Less than most people expect. A clinician numbs the spot first, so what you feel during sampling is mostly pressure. It can be sore for a day or two afterwards, much like after a vaccination.</p></details>
 <details><summary>How much of me do you actually take?</summary><p>About 20 milligrams of skeletal muscle, roughly the size of a grain of rice. Your body replaces it within a few weeks and you will not notice any difference in strength or movement.</p></details>
 <details><summary>Will it leave a mark?</summary><p>A dot about the size of a pinhead. It is red for a week or so and then fades. You can keep it as it is, or, once it has healed, take your voucher to a partner tattoo studio and have a design put over it.</p></details>
-<details><summary>Where can I use my tattoo voucher?</summary><p>At any partner studio, once your dot has healed. Show the barcode on your donor card or voucher. <a class="textlink" href="#studios">Find a partner studio</a></p></details>
+<details><summary>Where can I use my tattoo voucher?</summary><p>At any partner studio, once your dot has healed. Show the barcode on your donor card. The image on your phone is enough. <a class="textlink" href="#studios">Find a partner studio</a></p></details>
 <details><summary>Is it still me after it's grown?</summary><p>That depends on what you think makes something yours. In strict physical terms, almost none of it is. Your sample is multiplied into about 160 kilograms, so in any single batch less than one thousandth of a percent was ever inside your body. But every one of those cells grew from yours and carries your DNA. We keep your donor number on every pack because we think that connection matters, even if it's hard to measure.</p></details>
 <details><summary>Will the vulture know my name?</summary><p>No. A vulture recognises food, other vultures and the shape of the place where it is usually fed. It will never know that a person was involved. Your name lives only in your notices. The relationship is real, but it only runs in one direction, and we think it's important to be honest about that.</p></details>
 <details><summary>Is it safe for the birds?</summary><p>That's the whole reason for the screening and the testing. Every batch is checked for anti-inflammatory drugs, antibiotics and heavy metals before it leaves the lab, and nothing is released if any residue is found. Cultivated tissue is also free of the bone fragments and lead shot that sometimes end up in donated carcasses. We adjust fat and calcium levels so the food matches what a wild vulture would get from a normal meal.</p></details>
@@ -915,7 +927,7 @@ function clinic(){
       if(c===B.clinic)m.bindTooltip(c.n,{permanent:true,direction:'top',offset:[0,-8]})});
     map.fitBounds([B.here,...B.clinics].map(pt),{padding:[34,34],animate:false})};
   const draw=()=>{$('#where').textContent=B.here.src==='gps'?'Clinics near you.':B.here.src==='pin'?'Clinics near your pin.':`Clinics around ${B.here.city}. Tap the map to move.`;
-    $('#clinics').innerHTML=B.clinics.map((c,i)=>`<button class="bk-chip${c===B.clinic?' on':''}" data-c="${i}"><b>${c.n}</b>${c.km} km away</button>`).join('');
+    $('#clinics').innerHTML=B.clinics.map((c,i)=>`<button class="bk-chip${c===B.clinic?' on':''}" data-c="${i}"><span><b>${c.n}</b><small>${c.km} km away</small></span></button>`).join('');
     main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(B.clinics[+b.dataset.c]));
     file('f-cl',B.clinic.n);pins()};
   const choose=c=>{B.clinic=c;draw()};
@@ -940,7 +952,7 @@ function visit(){
   B.slot=B.slot||`${days[0]}, ${times[0][0]}`;
   screen(3,`<h2>Pick a time.</h2><p>${B.clinic.n} has these openings${B.wait?`, after your ${B.wait}-day wait`:''}.</p>
     <span class="bk-label">Visit</span><div class="bk-days">${days.map((day,i)=>`<div><b>${day}</b>${times[i].map(h=>`<button class="bk-chip" data-t="${day}, ${h}">${h}</button>`).join('')}</div>`).join('')}</div>
-    <p style="margin-top:22px">Your donor pack includes a tattoo voucher. If you’d like a tattoo, take it to a partner tattoo studio once the dot has healed.</p>
+    <p style="margin-top:22px">Your donor pack includes a tattoo voucher. If you’d like a tattoo, show your donor card at a partner tattoo studio once the dot has healed.</p>
     <label class="bk-label" for="bk-name">Name on your card, if you like</label><input id="bk-name" maxlength="24" autocomplete="off">
     <div class="bk-go"><button class="btn" id="bk-book"><span>Book my visit</span></button><button class="textlink" id="bk-back">Change clinic</button></div>`);
   const sync=()=>{main.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===B.slot));file('f-vi',B.slot)};
@@ -956,35 +968,48 @@ function figure(){const r=efBird.seeded(5),P=[],cap=(a,b,rx,rz,n)=>{for(let i=0;
 function assess(){
   const bad=k=>$('#f-q'+k).classList.contains('bad'),drug=bad(1)?30:bad(0)?14:0;
   B.score=(B.wait?82:91)+Math.floor(Math.random()*7);
-  const rows=[['Drug residue',drug?`Clears in ${drug} days`:'None expected'],['Lead',bad(2)?'Blood test needed':'Low risk'],
-    ['Cell growth forecast',`About ${190+Math.floor(Math.random()*40)} meals`],['Station match',B.st.n],['How you will taste','Vultures don’t say']];
-  const finds=[['Instagram','23 photos of grilled pork since October.'],
-    ['Delivery app','Fried chicken, most Fridays, around 23:40.'],
-    ['Map history','Convenience store at 01:12, four nights a week.'],
-    drug?['Instagram, 12 Dec','“Headache again.” This matches your answer.']:['Instagram, 12 Dec','A blister pack on your desk. You said no painkillers.',true],
-    ['Fitness app','Your left arm does less. We’ll sample that one.']];
+  const rows=[['Drug residue',drug?`Clears in ${drug} days`:'None expected'],['Lead',bad(2)?'Test needed':'Low risk'],
+    ['Cell growth',`About ${190+Math.floor(Math.random()*40)} meals`],['Station match',B.st.n],['Taste','Vultures don’t say']];
+  /* invented findings, each pinned to a point on the drawn figure */
+  const finds=[
+    {src:'Instagram',text:'23 photos of grilled pork since October.',at:[-.25,5.4,.45],pos:'l r2'},
+    {src:'Delivery app',text:'Fried chicken, most Fridays, around 23:40.',at:[-.4,6.9,.5],pos:'l r1'},
+    {src:'Map history',text:'Convenience store at 01:12, four nights a week.',at:[0,9.1,.4],pos:'l r0'},
+    drug?{src:'Instagram, 12 Dec',text:'“Headache again.” This matches your answer.',at:[.2,8.6,.5],pos:'r r0'}
+        :{src:'Instagram, 12 Dec',text:'A blister pack on your desk. You said no painkillers.',at:[1.72,4.1,.1],pos:'r r2',flag:true},
+    {src:'Fitness app',text:'Your left arm does less. We’ll sample that one.',at:[1.36,6.6,.25],pos:'r r1'}];
   screen(4,`<div class="bk-ai"><h2>AI is assessing your suitability…</h2>
     <p class="bk-sim"><b>Simulation</b>No camera, body scan or account lookup is running. We cannot see your Instagram or anything else. Every finding and score here is made up.</p>
-    <div class="bk-ai-grid"><canvas id="scan" aria-hidden="true"></canvas><div><dl>${rows.map(x=>`<div><dt>${x[0]}</dt><dd>…</dd></div>`).join('')}</dl>
-    <div class="bk-score"><span id="ai-n">0</span>%<small>donor match</small></div><div class="bk-bar"><i id="ai-bar"></i></div></div></div><div class="bk-finds" aria-live="polite"></div></div>`);
-  const cv=$('#scan'),g=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),pts=figure(),lines=$$('.bk-ai dl div'),run=B;
-  cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;
-  const t0=performance.now(),DUR=11000,feed=$('.bk-finds');let shown=0,found=0;
-  const post=(src,text,flag)=>{const d=document.createElement('div');if(flag)d.className='flag';
-    d.innerHTML=`<span class="ph" aria-hidden="true">${[...Array(9)].map(()=>`<i style="opacity:${(.12+Math.random()*.7).toFixed(2)}"></i>`).join('')}</span><p>${src?`<b>${src}</b>`:''}${text}</p>`;feed.appendChild(d)};
+    <div class="bk-stage"><canvas id="scan" aria-hidden="true"></canvas>${finds.map(f=>`<p class="bk-an ${f.pos}${f.flag?' flag':''}"><b>${f.src}</b><span></span></p>`).join('')}</div>
+    <dl class="bk-metrics">${rows.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>
+    <div class="bk-score"><span id="ai-n">0</span><small>% donor match</small><div class="bk-bar"><i id="ai-bar"></i></div></div></div>`);
+  const cv=$('#scan'),g=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),pts=figure(),cells=$$('.bk-metrics div'),notes=$$('.bk-an'),run=B,
+    narrow=matchMedia('(max-width:760px)').matches,born=[];
+  const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  const t0=performance.now(),DUR=11000;
   (function frame(now){
     if(run!==B||!cv.isConnected||!modal.classList.contains('on'))return;
-    const k=Math.max(0,Math.min(1,(now-t0)/DUR)),yaw=Math.sin((now-t0)/1300)*.75,cs=Math.cos(yaw),sn=Math.sin(yaw);
-    const W=cv.width,H=cv.height,u=H/10.2,line=k<.5?10-20*k:(k-.5)*20,at=(x,y,z)=>[W/2+(x*cs+z*sn)*u,H-(y+.2)*u,z*cs-x*sn];
+    const k=Math.max(0,Math.min(1,(now-t0)/DUR)),yaw=Math.sin((now-t0)/1700)*.32,cs=Math.cos(yaw),sn=Math.sin(yaw);
+    const fh=narrow?H-76:H,u=fh/10.1,line=k<.5?10-20*k:(k-.5)*20,at=(x,y,z)=>[W/2+(x*cs+z*sn)*u,fh-(y-.05)*u,z*cs-x*sn];
     g.clearRect(0,0,W,H);
-    for(const[x,y,z]of pts){const[px,py,d]=at(x,y,z),near=Math.abs(y-line)<.32,seen=k>=.5||y>line;
-      g.fillStyle=near?'#34d399':`rgba(240,240,236,${(seen?.55:.18)+d*.2})`;g.fillRect(px,py,(near?2.2:1.5)*dpr,(near?2.2:1.5)*dpr)}
-    if(k<1){g.fillStyle='rgba(52,211,153,.7)';g.fillRect(0,H-(line+.2)*u,W,dpr)}
-    const[ax,ay]=at(1.36,6.6,.25);g.fillStyle='#e0453c';g.beginPath();g.arc(ax,ay,(3+Math.sin(now/160))*dpr,0,6.283);g.fill();
-    while(shown<rows.length&&k>.1+shown*.16){lines[shown].className='ok';lines[shown].querySelector('dd').textContent=rows[shown][1];shown++}
-    while(found<=finds.length&&k>.07+found*.14){found<finds.length?post(...finds[found]):post('','None of this was on your consent form.',true);found++}
+    for(const[x,y,z]of pts){const[px,py,d]=at(x,y,z),near=Math.abs(y-line)<.26,seen=k>=.5||y>line;
+      g.fillStyle=near?'#34d399':`rgba(240,240,236,${(seen?.5:.14)+d*.22})`;g.fillRect(px,py,near?1.8:1.25,near?1.8:1.25)}
+    if(k<1){const y=fh-(line-.05)*u,w=u*2.6,fade=g.createLinearGradient(W/2-w,0,W/2+w,0);fade.addColorStop(0,'rgba(52,211,153,0)');fade.addColorStop(.5,'rgba(52,211,153,.8)');fade.addColorStop(1,'rgba(52,211,153,0)');g.fillStyle=fade;g.fillRect(W/2-w,y,w*2,1)}
+    const[ax,ay]=at(1.36,6.6,.25);g.fillStyle='#e0453c';g.beginPath();g.arc(ax,ay,2.6+Math.sin(now/180)*.6,0,6.283);g.fill();
+    finds.forEach((f,i)=>{
+      if(k<.08+i*.155)return;const el=notes[i];if(!born[i]){born[i]=now;if(narrow)notes.forEach(n=>n.classList.remove('on'));el.classList.add('on')}
+      const age=now-born[i],n=Math.floor(age/16),span=el.lastElementChild;span.innerHTML=`${f.text.slice(0,n)}<i>${f.text.slice(n)}</i>`;
+      if(narrow&&i!==born.length-1)return;
+      /* a hairline from the note to the body */
+      const[x,y]=at(...f.at),left=el.classList.contains('l'),sx=narrow?W/2:left?el.offsetWidth+10:W-el.offsetWidth-10,sy=narrow?el.offsetTop-6:el.offsetTop+8,
+        path=narrow?[[sx,sy],[x,y]]:[[sx,sy],[sx+(left?22:-22),sy],[x,y]];
+      let todo=Math.min(1,age/500)*path.slice(1).reduce((s,p,j)=>s+Math.hypot(p[0]-path[j][0],p[1]-path[j][1]),0);
+      g.strokeStyle=f.flag?'#e0453c':'rgba(240,240,236,.42)';g.lineWidth=1;g.beginPath();g.moveTo(sx,sy);
+      for(let j=1;j<path.length&&todo>0;j++){const[a,b]=[path[j-1],path[j]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),q=Math.min(1,todo/len);g.lineTo(a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q);todo-=len}
+      g.stroke();if(age>500){g.beginPath();g.arc(x,y,3.5,0,6.283);g.stroke()}});
+    cells.forEach((c,i)=>c.classList.toggle('ok',k>.14+i*.15));
     $('#ai-n').textContent=Math.round(B.score*Math.min(1,k/.96));$('#ai-bar').style.transform=`scaleX(${k})`;
-    if(k<1)requestAnimationFrame(frame);else later(done,1900)})(t0)}
+    if(k<1)requestAnimationFrame(frame);else later(done,2000)})(t0)}
 
 /* ---------- the globe on the card: from the donor to the station ---------- */
 const STLL=[[45.7,108.7],[39.85,-6],[27.5,84.4],[38.2,127.3],[34.97,128.32],[36.78,126.45]],RAD=Math.PI/180;
@@ -1014,21 +1039,32 @@ function globe(g,cx,cy,R,pal,t){
   g.strokeStyle=pal.ink;g.lineWidth=R/90;g.beginPath();g.arc(q[0],q[1],R/22,0,6.283);g.stroke();g.fillStyle=pal.ink;g.beginPath();g.arc(q[0],q[1],R/55,0,6.283);g.fill();
   const left=p[0]<=q[0];g.font=F(Math.round(R/9.5),400);g.textBaseline='top';
   const tag=(text,x,y,side)=>{g.textAlign=side;const w=g.measureText(text).width,x0=side==='right'?x-w:x;g.fillStyle=pal.bg;g.globalAlpha=.8;g.fillRect(x0-4,y-2,w+8,R/9.5+6);g.globalAlpha=1;g.fillStyle=pal.ink;g.fillText(text,x,y)};
-  tag('You',p[0],p[1]+R/14,left?'right':'left');tag(B.st.n,q[0],q[1]+R/11,left?'left':'right');g.textAlign='left';g.textBaseline='alphabetic'}
+  const up=q[1]<p[1];tag('You',p[0],p[1]+(up?R/14:-R/6),left?'right':'left');tag(B.st.n,q[0],q[1]+(up?-R/5:R/11),left?'left':'right');g.textAlign='left';g.textBaseline='alphabetic'}
 
+/* the donor card is a portrait ticket, made to be shown from a phone */
 function card(c,t){
-  const g=c.getContext('2d');
-  g.fillStyle='#000';g.fillRect(0,0,1200,700);g.strokeStyle='rgba(240,240,236,.55)';g.lineWidth=2;g.strokeRect(24,24,1152,652);
-  globe(g,945,208,152,{bg:'#000',land:'#f0f0ec',line:'rgba(240,240,236,.35)',ink:'#f0f0ec',accent:'#e0453c'},t);
-  g.fillStyle='#8e8e89';g.font=F(19);g.textAlign='center';g.fillText(`Your tissue travels ${km().toLocaleString('en-US')} km`,945,394);g.textAlign='left';
-  g.fillStyle='#f0f0ec';g.font=F(30);g.fillText('Eternal Flight',64,92);g.fillStyle='#8e8e89';g.font=F(20);g.fillText('Donor card',64,124);
-  g.fillStyle='#f0f0ec';g.font=F(68);g.fillText(B.no,64,300);
-  if(B.name){g.font=F(30);g.fillText(B.name,64,352)}
-  g.fillStyle='rgba(240,240,236,.2)';g.fillRect(64,414,1072,1);
-  [['Visit',B.slot.replace(',',' 2034,')],['Clinic',`${B.clinic.n}, ${B.clinic.km} km`],['Feeding station',`${B.st.n}, ${B.st.c}`],['Tattoo voucher','Included']].forEach(([k,v],i)=>{const y=456+i*46;g.fillStyle='#8e8e89';g.font=F(21);g.fillText(k,64,y);g.fillStyle='#f0f0ec';g.fillText(v,310,y)});
-  if(B.sig)fit(g,B.sig,830,440,306,124);
-  g.fillStyle='rgba(240,240,236,.3)';g.fillRect(830,576,306,1);g.fillStyle='#8e8e89';g.font=F(18);g.fillText('Signature',830,602);
-  g.fillStyle='#55554f';g.font=F(17);g.fillText('A speculative artwork by Byoungjae Kim. This is not a real appointment.',64,650)}
+  const g=c.getContext('2d'),W=c.width,H=c.height,M=64,paper='#0f0f0f',mute='#8e8e89',ink='#f0f0ec';
+  const put=(s,x,y,px,col=ink,align='left',w=300)=>{g.fillStyle=col;g.font=F(px,w);g.textAlign=align;g.fillText(s,x,y);g.textAlign='left'};
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  g.beginPath();g.roundRect?g.roundRect(6,6,W-12,H-12,44):g.rect(6,6,W-12,H-12);g.fillStyle=paper;g.fill();g.strokeStyle='rgba(240,240,236,.22)';g.lineWidth=2;g.stroke();
+  put('Eternal Flight',M,94,40);put('Donor card',W-M,94,24,mute,'right');
+  globe(g,W/2,350,200,{bg:paper,land:ink,line:'rgba(240,240,236,.3)',ink,accent:'#e0453c'},t);
+  put(`Your tissue travels ${km().toLocaleString('en-US')} km`,W/2,594,25,mute,'center');
+  put(B.no,W/2,692,72,ink,'center');if(B.name)put(B.name,W/2,742,32,ink,'center');
+  g.fillStyle='rgba(240,240,236,.14)';g.fillRect(M,780,W-M*2,2);
+  const[date,time]=B.slot.split(', ');
+  put('Visit',M,830,21,mute);put(`${date} 2034`,M,870,31);put('Time',556,830,21,mute);put(time,556,870,31);
+  put('Clinic',M,935,21,mute);put(`${B.clinic.n}, ${B.clinic.km} km`,M,975,31);
+  put('Feeding station',M,1040,21,mute);put(`${B.st.n}, ${B.st.c}`,M,1080,31);
+  put('Tattoo voucher',M,1145,21,mute);put('Included',M,1185,31);
+  put('Signature',556,1145,21,mute);if(B.sig)fit(g,B.sig,556,1152,220,82);
+  /* tear line */
+  g.fillStyle='#000';for(const x of[6,W-6]){g.beginPath();g.arc(x,1268,24,0,6.283);g.fill()}
+  g.strokeStyle='rgba(240,240,236,.3)';g.setLineDash([10,12]);g.beginPath();g.moveTo(48,1268);g.lineTo(W-48,1268);g.stroke();g.setLineDash([]);
+  g.fillStyle='#fff';g.fillRect(30,1308,W-60,176);
+  code39(g,B.no,(W-code39Width(B.no,3))/2,1326,3,112,'#000');put(B.no,W/2,1470,23,'#000','center');
+  put('Show this image at the clinic or studio.',W/2,1546,28,ink,'center');
+  put('A speculative artwork by Byoungjae Kim. Nothing here is redeemable.',W/2,1592,18,'#6f6f6a','center')}
 
 /* ---------- print: one Letter sheet that folds twice into a 4.25 by 5.5 inch card ---------- */
 function sheet(){
@@ -1050,7 +1086,7 @@ function sheet(){
     rule(y-20);y+=50;text('Before you come',M,y,40);y+=68;
     for(const s of['No anti-inflammatory painkillers for 14 days.','No antibiotics for 30 days.','Tell us if you work with lead.'])y=wrap('· '+s,M,y,30)+10;
     y+=20;g.setLineDash([18,12]);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(M,y,W-M*2,350);g.setLineDash([]);
-    text('Tattoo voucher',M+40,y+66,40);wrap('One design at a partner tattoo studio, once your dot has healed. Or keep the dot.',M+40,y+116,27,ink,W-M*2-80);
+    text('Tattoo voucher',M+40,y+66,40);wrap('Show this, or the card image on your phone, at a partner studio once your dot has healed.',M+40,y+116,27,ink,W-M*2-80);
     code39(g,B.no,(W-code39Width(B.no,4))/2,y+198,4,86,ink);g.textAlign='center';text(`${B.no}. Part of an artwork, not redeemable.`,W/2,y+322,25,soft);g.textAlign='left';
     y=wrap('Eternal Flight is a speculative design project by Byoungjae Kim. No tissue is taken or grown.',M,1470,27,soft);
     wrap('To fold: top half back, then left half back.',M,y+12,27,soft)});
@@ -1063,20 +1099,24 @@ function printCard(){
   (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>window.print())}
 
 function done(){
-  const c=document.createElement('canvas'),run=B;c.width=1200;c.height=700;card(c,0);c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
-  screen(4,`<div class="bk-ok" role="status"><button type="button" id="okmark" aria-label="Accepted. Play the animation again."></button><div><h2>You’re booked.</h2><span class="bk-pill">Accepted</span><span class="bk-match">${B.score}% donor match</span></div></div><div id="cardslot"></div>
-    <p style="margin-top:14px">${B.wait?`Keep the ${B.wait} days before it clear. `:''}Print your card and fold it twice. Your first meal should reach a vulture about seventy days after your visit.</p>
-    <div class="bk-go"><button class="btn" id="bk-print"><span>Print my card</span></button><button class="textlink" id="bk-save">Save image</button><button class="textlink" id="bk-follow">Follow my tissue</button><button class="textlink" data-x>Close</button></div>`);
+  const c=document.createElement('canvas'),run=B;c.width=840;c.height=1640;card(c,0);c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
+  screen(4,`<div class="bk-done"><div class="bk-head"><div class="bk-ok" role="status"><button type="button" id="okmark" aria-label="Accepted. Play the animation again."></button><div><h2>You’re booked.</h2><p class="bk-match"><em>Accepted</em> at ${B.score}% donor match</p></div></div>
+    <p>This image is your ticket. Show it on your phone at the clinic, and later at a partner tattoo studio. Printing is optional.</p>
+    <p>${B.wait?`Keep the ${B.wait} days before your visit clear. `:''}Your first meal should reach a vulture about seventy days after it.</p></div>
+    <div id="cardslot"></div>
+    <div class="bk-go"><button class="btn" id="bk-save"><span>Save the image</span></button><button class="textlink" id="bk-print">Print a folding card</button><button class="textlink" id="bk-follow">Follow my tissue</button><button class="textlink" data-x>Close</button></div></div>`);
   $('#cardslot').appendChild(c);
   (function spin(now){if(run!==B||!c.isConnected||!modal.classList.contains('on'))return;card(c,now/1000);requestAnimationFrame(spin)})(performance.now());
   $('#bk-print').onclick=printCard;
-  const ok=$('#okmark'),play=()=>{ok.innerHTML=`<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ring" cx="26" cy="26" r="24"/><circle class="disc" cx="26" cy="26" r="24"/><path d="M15.5 27l7 7L37 19.5"/></svg>`+[...Array(8)].map((_,i)=>`<i style="--a:${i*45}deg"></i>`).join('');navigator.vibrate&&navigator.vibrate(30)};
+  const ok=$('#okmark'),play=()=>{ok.innerHTML=`<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="halo" cx="26" cy="26" r="24"/><circle class="track" cx="26" cy="26" r="24"/><circle class="arc" cx="26" cy="26" r="24"/><path d="M17 26.5l6.2 6.2L35.5 20.5"/></svg>`;navigator.vibrate&&navigator.vibrate(20)};
   ok.onclick=play;play();
   $$('#bk-steps li').forEach(l=>l.className='done');
   window.myLine={no:B.no,st:B.st,slot:B.slot};
-  $('#bk-save').onclick=()=>{const a=document.createElement('a');a.download=`eternal-flight-${B.no}.png`;a.href=c.toDataURL('image/png');a.click()};
+  $('#bk-save').onclick=()=>c.toBlob(blob=>{const name=`eternal-flight-${run.no}.png`,file=new File([blob],name,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
+    const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
   $('#bk-follow').onclick=()=>{const no=B.no;closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};
-  main.querySelector('[data-x]').onclick=closeModal;$('#bk-print').focus({preventScroll:true});
+  main.querySelector('[data-x]').onclick=closeModal;$('#bk-save').focus({preventScroll:true});
   later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>See you ${B.slot} at ${B.clinic.n}. No painkillers until then, please. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
 
 window.openModal=openModal;
@@ -1099,9 +1139,9 @@ function code39(g,no,x,y,m,h,ink){g.fillStyle=ink;for(const ch of `*${no}*`){[..
 {const cv=$('#v-bar'),no='EF-2034-00413';cv.width=code39Width(no,2)+40;cv.height=80;const g=cv.getContext('2d');g.fillStyle='#f0f0ec';g.fillRect(0,0,cv.width,cv.height);code39(g,no,20,12,2,56,'#000')}
 
 /* ---------- partner studios (all invented) ---------- */
-const LAND={Seoul:'Korea',Daejeon:'Korea',Busan:'Korea',Goseong:'Korea',Ulaanbaatar:'Mongolia',Kathmandu:'Nepal',Bharatpur:'Nepal',Madrid:'Spain','Cáceres':'Spain'};
-const STUDIOS=[['Kinfeather','Single-line feathers',['Seoul','Daejeon','Busan']],['Updraft Ink','Wings in dotwork',['Seoul','Goseong','Madrid']],['Quill and Dot','Tiny marks around the dot',['Daejeon','Ulaanbaatar']],
-  ['Thermal Line','Donor numbers in fine lettering',['Busan','Kathmandu','Bharatpur']],['Slow Soar Atelier','Large wing pieces',['Madrid','Cáceres']],['Primary Nine','Flight feathers, black work',['Seoul','Ulaanbaatar','Kathmandu']]];
+const LAND={Seoul:'Korea',Busan:'Korea',Incheon:'Korea',Daegu:'Korea',Daejeon:'Korea',Gwangju:'Korea',Ulaanbaatar:'Mongolia',Kathmandu:'Nepal',Lalitpur:'Nepal',Madrid:'Spain',Barcelona:'Spain'};
+const STUDIOS=[['Kinfeather','Single-line feathers',['Seoul','Busan','Daejeon']],['Updraft Ink','Wings in dotwork',['Seoul','Incheon','Madrid']],['Quill and Dot','Tiny marks around the dot',['Daegu','Ulaanbaatar']],
+  ['Thermal Line','Donor numbers in fine lettering',['Busan','Kathmandu','Lalitpur']],['Slow Soar Atelier','Large wing pieces',['Madrid','Barcelona']],['Primary Nine','Flight feathers, black work',['Seoul','Gwangju','Ulaanbaatar','Kathmandu']]];
 let stuLand='All';
 function logo(name){let seed=[...name].reduce((h,c)=>h*31+c.charCodeAt(0)>>>0,7)%2147483646+1,d='';const r=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)r();
   for(let y=0;y<5;y++)for(let x=0;x<3;x++)if(r()>.45)for(const cx of new Set([x,4-x]))d+=`<circle cx="${cx*8+4}" cy="${y*8+4}" r="3"/>`;
