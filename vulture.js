@@ -3,6 +3,7 @@
    follows the real layout: ten primaries, twenty secondaries and tertials, coverts, scapulars, twelve tail feathers.
    Units are metres. The bird faces +z, up is +y, and its left side is +x. */
 import * as THREE from 'three';
+import {quality} from './gfx.js';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),M=()=>new THREE.Matrix4();
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),ONE=V(1,1,1);
@@ -185,12 +186,12 @@ export function buildFeathers(F,lod){
 /* ------------------------------------------------ loading ------------------------------------------------ */
 export async function bytes(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
   return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
-const image=(url,srgb)=>new THREE.TextureLoader().loadAsync(url).then(t=>{t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t});
+const image=(url,srgb)=>new THREE.TextureLoader().loadAsync(url).then(t=>{t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=quality.touch?2:8;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t});
 let kit=null;
 export function loadVulture(base=import.meta.url){
   return kit||(kit=Promise.all([bytes(new URL('vulture.bin',base)),image(new URL('feather_s.webp',base).href,true),image(new URL('feather_n_s.webp',base).href,false)]).then(([b,map,nmap])=>{
     /* the sharp feathers arrive later and slip into place */
-    const later=(t,u)=>new THREE.ImageLoader().loadAsync(new URL(u,base).href).then(i=>{t.dispose();t.image=i;t.needsUpdate=true}).catch(()=>{});setTimeout(()=>later(map,'feather.webp').then(()=>later(nmap,'feather_n.webp')),900);
+    const later=(t,u)=>new THREE.ImageLoader().loadAsync(new URL(u,base).href).then(i=>{t.dispose();t.image=i;t.needsUpdate=true}).catch(()=>{});if(!quality.touch||!quality.pocket)setTimeout(()=>later(map,'feather.webp').then(()=>later(nmap,'feather_n.webp')),900);
     const hl=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));let o=4+hl;
     const take=(T,n)=>{o=Math.ceil(o/4)*4;const a=new T(b,o,n);o+=n*T.BYTES_PER_ELEMENT;return a};
     /* feathers are stored as 16-bit numbers with one scale per column */

@@ -13,22 +13,47 @@ export const FULL={on:false},stage=m=>m.userData.lite&&!FULL.on?'L':'';
 /* tier 0: old laptops and phones. 1: integrated graphics. 2: a normal graphics card. 3: a fast one. */
 const KEY='ef-quality';
 /* hold: do not judge the machine while two scenes overlap */
-export const quality={hold:false,tier:1,scale:1,mode:'auto',gpu:'',cbs:new Set(),
+/* Phones and tablets have three steps of their own, called pocket:
+   0  this year's and last years' best: contact shading, glow and full surfaces
+   1  an ordinary phone: simple surfaces, light people, 30 pictures a second
+   2  an old or small phone: fewer of everything, one shadow in two, still while the page is scrolling */
+const touch=matchMedia('(pointer:coarse)').matches;
+export const quality={hold:false,touch,pocket:0,top:0,since:0,tier:1,scale:1,mode:'auto',gpu:'',cbs:new Set(),
+  /** top: the best step this phone has managed; it is measured again after two weeks. */
+  /** Pick a value by phone step, or the last one on a computer. */
+  by(a,b,c,desk){return touch?[a,b,c][this.pocket]:desk},
   on(f){this.cbs.add(f);return()=>this.cbs.delete(f)},
-  emit(){this.cbs.forEach(f=>f(this));try{localStorage.setItem(KEY,JSON.stringify({m:this.mode,t:this.tier,s:this.scale,g:this.gpu}))}catch(e){}},
+  emit(){this.cbs.forEach(f=>f(this));try{localStorage.setItem(KEY,JSON.stringify({m:this.mode,t:this.tier,p:this.pocket,v:2,x:this.top,d:this.since||Date.now(),s:this.scale,g:this.gpu}))}catch(e){}},
   set(mode){this.mode=mode;if(mode==='high'){this.tier=3;this.scale=1}else if(mode==='low'){this.tier=0;this.scale=.8}else{this.tier=guess(this.gpu);this.scale=1}this.emit()},
-  dpr(){return Math.min(devicePixelRatio||1,[1,1.25,1.6,2][this.tier])*this.scale}};
+  dpr(){return Math.min(devicePixelRatio||1,this.by(1.6,1.25,1,[1,1.25,1.6,2][this.tier]))*this.scale}};
+/* how fast is this graphics chip? A small sum, made longer until it takes long enough to time. The answer is roughly billions of steps a second. */
+function bench(){try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('webgl2',{powerPreference:'high-performance'});if(!g)return 0;
+    const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 q=vec2(gl_VertexID%2,gl_VertexID/2)*4.-1.;gl_Position=vec4(q,0.,1.);}'));
+    g.attachShader(p,sh(g.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;uniform int n;out vec4 o;void main(){vec3 v=gl_FragCoord.xyx*.013;for(int i=0;i<n;i++)v=sin(v.yzx*1.31+v.zxy)*.5+fract(v*3.1+.17);o=vec4(v,1.);}'));g.linkProgram(p);g.useProgram(p);
+    const u=g.getUniformLocation(p,'n'),px=new Uint8Array(4),run=n=>{const t=performance.now();g.uniform1i(u,n);g.drawArrays(g.TRIANGLES,0,3);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);return performance.now()-t};run(4);
+    let n=40,t=run(n);while(t<14&&n<60000){n=Math.round(n*(t<3?4:2.2));t=run(n)}t=Math.min(t,run(n),run(n));g.getExtension('WEBGL_lose_context')?.loseContext();return 65536*n*25/Math.max(.5,t)/1e6}catch(e){return 0}}
+const pocketOf=g=>{if(/swiftshader|llvmpipe|software/i.test(g))return 2;const r=quality.rate=bench(),mem=navigator.deviceMemory||8;return Math.max(r>230?0:r>60?1:2,mem<=2?2:mem<=3?1:0)};
 function guess(g){const small=matchMedia('(pointer:coarse)').matches,cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||8;
   let t=/swiftshader|llvmpipe|software|basic render/i.test(g)?0:/rtx|radeon rx [5-9]|rx [67]\d{3}|\barc\b|apple m[1-9]|apple gpu/i.test(g)?3:/gtx|quadro|radeon pro|radeon rx|nvidia/i.test(g)?2:/iris|xe|vega|780m|680m|adreno.*(7|8)\d\d|mali-g7/i.test(g)?1:/intel|hd graphics|uhd|adreno|mali|powervr/i.test(g)?(small?0:1):1;
   if(small)t=Math.min(t,1);if(cores<=2||mem<=2)t=0;else if(cores<=4&&mem<=4)t=Math.min(t,1);return t}
 {let g='';try{const c=document.createElement('canvas').getContext('webgl');const e=c&&c.getExtension('WEBGL_debug_renderer_info');g=c?String(e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):c.getParameter(c.RENDERER)):'';c&&c.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}
-  quality.gpu=g;quality.tier=guess(g);try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.g===g){quality.mode=s.m;quality.tier=s.t;quality.scale=clamp(s.s,.55,1)}}catch(e){}}
+  quality.gpu=g;quality.tier=guess(g);let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(s&&s.g===g&&(!touch||s.v===2&&(s.m!=='auto'||Date.now()-s.d<12096e5))){quality.mode=s.m;quality.tier=s.t;quality.scale=clamp(s.s,.55,1);quality.pocket=touch?clamp(s.p||0,0,2):0;quality.top=s.x||0;quality.since=s.d||0}else if(touch){quality.pocket=pocketOf(g);quality.tier=quality.pocket?0:1;quality.top=quality.rate>140?0:quality.rate>35?2:4;quality.since=Date.now();try{localStorage.setItem(KEY,JSON.stringify({m:'auto',t:quality.tier,p:quality.pocket,v:2,x:quality.top,d:quality.since,s:1,g}))}catch(e){}}}
 
 /** Watches frame times: lowers resolution first, then effects. Steps back up carefully, and remembers what failed. */
-export class Governor{constructor(){this.t=[];this.wait=0;this.good=0;this.fail={};this.last=0}
+const LADDER=[[1,0,1],[1,0,.8],[0,1,1],[0,1,.8],[0,2,1],[0,2,.8],[0,2,.62]];
+export class Governor{constructor(){this.t=[];this.wait=0;this.good=0;this.fail={};this.last=0;this.base=0;this.trail=[]}
+  rung(){let k=LADDER.findIndex(([t,p,s])=>t===quality.tier&&p===quality.pocket&&s<=quality.scale+.01);return k<0?LADDER.length-1:k}
+  go(k){[quality.tier,quality.pocket,quality.scale]=LADDER[k];this.wait=1;this.good=0;quality.emit()}
+  phone(now,med,slow){if(med<24)this.base=0;const k=this.rung(),ok=this.base||16.7;
+    if(med>ok*1.28||slow>ok*2.6){/* some phones hold the screen at 30 to save power: if stepping down changes nothing, that is not our doing */
+      this.trail.push([k,med]);const L=this.trail,a=L[L.length-3];if(a&&!this.base&&med>29&&med<37&&Math.abs(a[1]-med)<1.6){this.base=med;this.trail=[];quality.top=a[2];return this.go(a[0])}
+      const to=Math.min(LADDER.length-1,k+(med>ok*2.2?2:1));if(to>k){L[L.length-1][2]=quality.top;quality.top=to;this.go(to)}}
+    else if(med<ok*1.08&&slow<ok*1.35){this.trail=[];if(++this.good>=(k===2?30:12)&&k>quality.top)this.go(k-1)}else this.good=0}
   tick(now){const d=now-this.last;this.last=now;if(quality.hold||quality.mode!=='auto'||d<=0||d>180||document.hidden){this.t.length=0;return}
     this.t.push(d);if(this.t.length<45)return;const s=[...this.t].sort((a,b)=>a-b),med=s[22],slow=s[38];this.t.length=0;
     if(this.wait>0){this.wait--;return}
+    if(touch)return this.phone(now,med,slow);
     if(med>21||slow>40){this.good=0;this.fail[quality.tier+':'+quality.scale]=now;const heavy=med>34;
       if(quality.scale>.72&&!(heavy&&quality.tier>0))quality.scale=Math.max(.7,quality.scale-.15);else if(quality.tier>0){quality.tier--;quality.scale=heavy?.85:1}else if(quality.scale>.56)quality.scale=Math.max(.55,quality.scale-.12);else return;
       this.wait=1;quality.emit()}
@@ -96,11 +121,11 @@ export class Post{
   run(m,rt){this.quad.material=m;this.r.setRenderTarget(rt);this.r.render(this.sc,this.cam)}
   /** Let go of buffers nobody has drawn into for a while: they are by far the largest thing on the graphics card. */
   sweep(ms=1200){const n=performance.now();this.sets.forEach((s,k)=>{if(n-s.used>ms)this.drop(k)})}
-  set(key,w,h,T=quality.tier){let s=this.sets.get(key);const smp=T?(w*h>2.1e6?2:4):2;if(s)s.used=performance.now();if(s&&s.w===w&&s.h===h&&s.smp===smp&&s.tier===T)return s;if(s)this.drop(key);
-    const d=new THREE.DepthTexture(w,h);d.type=THREE.UnsignedIntType;s={w,h,smp,tier:T,used:performance.now(),main:new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:smp,depthTexture:d,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}),b:[]};
+  set(key,w,h,T=quality.tier){let s=this.sets.get(key);const smp=touch?quality.by(4,2,0):T?(w*h>2.1e6?2:4):2;if(s)s.used=performance.now();if(s&&s.w===w&&s.h===h&&s.smp===smp&&s.tier===T)return s;if(s)this.drop(key);
+    const d=T?new THREE.DepthTexture(w,h):null;if(d)d.type=THREE.UnsignedIntType;s={w,h,smp,tier:T,used:performance.now(),main:new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:smp,...(d?{depthTexture:d}:{}),minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter}),b:[]};
     if(T>=1){const aw=Math.ceil(w/2),ah=Math.ceil(h/2);s.a=[0,1].map(()=>new THREE.WebGLRenderTarget(aw,ah,{...RTO}));let bw=w,bh=h;const n=T>1?5:4;for(let i=0;i<n;i++){bw=Math.max(2,bw>>1);bh=Math.max(2,bh>>1);s.b.push(new THREE.WebGLRenderTarget(bw,bh,{...RTO}))}if(T>1)s.f=[0,1].map(()=>new THREE.WebGLRenderTarget(aw,ah,{...RTO}));if(T>1)s.r=new THREE.WebGLRenderTarget(Math.max(2,w>>2),Math.max(2,h>>2),{...RTO})}
     this.sets.set(key,s);return s}
-  drop(key){const s=this.sets.get(key);if(!s)return;s.main.depthTexture.dispose();s.main.dispose();(s.a||[]).forEach(x=>x.dispose());(s.f||[]).forEach(x=>x.dispose());s.b.forEach(x=>x.dispose());s.r&&s.r.dispose();this.sets.delete(key)}
+  drop(key){const s=this.sets.get(key);if(!s)return;s.main.depthTexture&&s.main.depthTexture.dispose();s.main.dispose();(s.a||[]).forEach(x=>x.dispose());(s.f||[]).forEach(x=>x.dispose());s.b.forEach(x=>x.dispose());s.r&&s.r.dispose();this.sets.delete(key)}
   /** Draws a scene to the canvas. vp: where on the canvas. */
   render(scene,cam,w,h,o={},key='main',vp=null,T=quality.tier){
     const r=this.r,s=this.set(key,w,h,T),U=this.out.uniforms,ac=r.autoClear;r.autoClear=true;
@@ -115,7 +140,7 @@ export class Post{
     const df=T>=2&&o.dof&&s.f?1:0;if(df){const c=this.coc.uniforms;c.t.value=s.main.texture;c.tD.value=s.main.depthTexture;c.I.value.copy(cam.projectionMatrixInverse);c.F.value=o.dof[0];c.K.value=o.dof[1];this.run(this.coc,s.f[0]);const b=this.bokeh.uniforms;b.t.value=s.f[0].texture;b.px.value.set(1/s.f[0].width,1/s.f[0].height);b.R.value=(o.dof[2]||.02)*s.f[0].height;this.run(this.bokeh,s.f[1])}
     U.tF.value=df?s.f[1].texture:this.black;U.dof.value=df;if(df){U.tD.value=s.main.depthTexture;U.I.value.copy(cam.projectionMatrixInverse);U.dF.value=o.dof[0];U.dK.value=o.dof[1]}
     U.t.value=s.main.texture;U.tB.value=bl>0?s.b[0].texture:this.black;U.tA.value=ao?s.a[0].texture:this.black;U.tR.value=ray?s.r.texture:this.black;U.px.value.set(1/w,1/h);
-    U.bloom.value=bl;U.ao.value=ao?(o.ao??.9):0;U.rays.value=ray;U.expo.value=o.expo??1;U.vig.value=o.vig??0;U.sat.value=o.sat??1;U.con.value=o.con??0;U.sharp.value=o.sharp??(quality.scale<.95?.18:.06);U.seed.value=(performance.now()*.06)%97;U.fade.value=o.fade??1;U.ca.value=T>=2?(o.ca||0):0;
+    U.bloom.value=bl;U.ao.value=ao?(o.ao??.9):0;U.rays.value=ray;U.expo.value=o.expo??1;U.vig.value=o.vig??0;U.sat.value=o.sat??1;U.con.value=o.con??0;U.sharp.value=touch&&quality.pocket?0:o.sharp??(quality.scale<.95?.18:.06);U.seed.value=(performance.now()*.06)%97;U.fade.value=o.fade??1;U.ca.value=T>=2?(o.ca||0):0;
     U.lift.value.set(o.lift??0x000000);U.gain.value.set(o.gain??0xffffff);U.aoc.value.set(o.aoc??0x000000);
     this.quad.material=this.out;r.setRenderTarget(null);const [vx,vy,vw,vh]=vp||[0,0,w,h];r.setViewport(vx,vy,vw,vh);r.autoClear=false;r.render(this.sc,this.cam);r.autoClear=ac}
 }
@@ -138,40 +163,61 @@ export function shared(){if(R)return R;R=new THREE.WebGLRenderer({antialias:fals
   guard(R,()=>views.map(v=>v.o.scene),()=>{P=new Post(R);views.forEach(v=>{v.hi=false;v.n=0;v.fade=0;v.old=null;v.done=false;v.o.scene.traverse(o=>{const m=o.material;if(m&&m.userData&&m.userData.full){m.userData.lite=true;m.userData.full=false}})});line.length=0;busy=false;if(!raf&&views.some(v=>v.on)){prev=0;raf=requestAnimationFrame(loop)}});return R}
 /** If the graphics card gives up, step down in quality, wait for it to come back, and put everything in place again. */
 export function guard(r,scenes,again){const c=r.domElement;let timer=0;
-  c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(quality.tier>0)quality.tier--;quality.scale=Math.min(quality.scale,.85);if(quality.mode==='high')quality.mode='auto';try{localStorage.setItem(KEY,JSON.stringify({m:quality.mode,t:quality.tier,s:quality.scale,g:quality.gpu}))}catch(e){}
+  c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(quality.tier>0)quality.tier--;if(touch)quality.pocket=Math.min(2,quality.pocket+1);quality.scale=Math.min(quality.scale,.85);if(quality.mode==='high')quality.mode='auto';try{localStorage.setItem(KEY,JSON.stringify({m:quality.mode,t:quality.tier,p:quality.pocket,v:2,x:quality.top,d:quality.since||Date.now(),s:quality.scale,g:quality.gpu}))}catch(e){}
     clearTimeout(timer);timer=setTimeout(()=>{if(document.querySelector('.gfx-lost'))return;const n=document.createElement('div');n.className='gfx-lost';n.innerHTML='<span>The 3D graphics stopped. Reload to bring them back in a lighter version.</span><button type="button" class="textlink">Reload</button>';n.lastChild.onclick=()=>location.reload();document.body.appendChild(n)},5000)});
   c.addEventListener('webglcontextrestored',()=>{clearTimeout(timer);const n=document.querySelector('.gfx-lost');n&&n.remove();
     ENVS.forEach(e=>{if(e.renderer!==r)return;const was=e.tex;e.old.push(was);e.tex=bakeEnv(r,e.o);scenes().forEach(s=>{if(s.environment===was)s.environment=e.tex})});again();quality.emit()})}
 /** view(box,{scene,cam,size(w,h),frame(seconds,dt),post,still}). Draws only while it is on screen. */
-export function view(box,o){shared();const c=document.createElement('canvas');c.className='v3d';box.prepend(c);const v={box,c,g:c.getContext('2d',{alpha:!!(o.post&&o.post.cut)}),o,on:false,hi:false,n:0,fade:0,key:'v'+views.length,w:0,h:0,done:false,t:null};views.push(v);
+export function view(box,o){shared();const c=document.createElement('canvas');c.className='v3d';box.prepend(c);const v={box,c,g:c.getContext('2d',{alpha:!!(o.post&&o.post.cut)}),o,on:false,hi:false,ready:!touch,n:0,fade:0,key:'v'+views.length,w:0,h:0,done:false,t:null};views.push(v);
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;v.w=w;v.h=h;v.done=false;o.cam.aspect=w/h;o.size&&o.size(w,h);o.cam.updateProjectionMatrix()};
   new ResizeObserver(size).observe(box);size();v.size=size;
-  new IntersectionObserver(e=>{v.on=e[e.length-1].isIntersecting;v.done=false;if(v.on&&!raf){prev=0;raf=requestAnimationFrame(loop)}},{rootMargin:'60px'}).observe(box);return v}
+  new IntersectionObserver(e=>{v.on=e[e.length-1].isIntersecting;v.done=false;if(v.on&&!raf){prev=0;raf=requestAnimationFrame(loop)}},{rootMargin:'60px'}).observe(box);if(touch)warm(v);return v}
 quality.on(()=>views.forEach(v=>v.done=false));
 let paused=false;export const pauseViews=p=>{paused=p;if(!p&&!raf&&views.some(v=>v.on))raf=requestAnimationFrame(loop)};
-export function drawView(v,now){if(R.getContext().isContextLost())return;const T=v.hi?quality.tier:0,k=v.hi||!quality.tier?quality.dpr():Math.min(1,quality.dpr()),w=Math.max(2,Math.round(v.w*k)),h=Math.max(2,Math.round(v.h*k));if(!v.w)return;
-  const need=R.domElement;if(need.width<w||need.height<h)R.setSize(Math.max(need.width,w),Math.max(need.height,h),false);
+/* on phones the drawing surface itself sits in the scene you are looking at, so nothing has to be copied; the others keep their last picture */
+let host=null,scrolled=-1e9,look=0,main=null,drawn=0;if(touch)addEventListener('scroll',()=>{scrolled=performance.now()},{passive:true});
+function sit(v,now){if(host===v)return;const old=host;host=null;if(old&&old.w&&old.n)drawView(old,now);R.domElement.className='v3d live';v.c.after(R.domElement);host=v}
+export function drawView(v,now,copy){const direct=host===v;if(R.getContext().isContextLost())return;const T=v.hi?quality.tier:0,k=v.hi||!quality.tier?quality.dpr():Math.min(1,quality.dpr()),w=Math.max(2,Math.round(v.w*k)),h=Math.max(2,Math.round(v.h*k));if(!v.w)return;
+  const need=R.domElement;if(direct?need.width!==w||need.height!==h:need.width<w||need.height<h)direct?R.setSize(w,h,false):R.setSize(Math.max(need.width,w),Math.max(need.height,h),false);
   const t=now/1000,dt=v.t===null?0:clamp(t-v.t,0,.1);v.t=t;v.o.frame(CALM?(v.o.still??3):t,dt);
   if(v.o.mirror&&v.hi){v.o.scene.updateMatrixWorld();v.o.mirror.update(R,v.o.scene,v.o.cam,w,h)}
-  const am=v.hi&&v.o.mirror&&v.o.mirror.on.value;if(am)R.shadowMap.autoUpdate=false;P.render(v.o.scene,v.o.cam,w,h,v.o.post||{},w+'x'+h+'t'+T,[0,0,w,h],T);R.shadowMap.autoUpdate=true;
+  const am=v.hi&&v.o.mirror&&v.o.mirror.on.value;if(am||(touch&&quality.pocket===2&&v.n>2&&v.odd))R.shadowMap.autoUpdate=false;v.odd=!v.odd;P.render(v.o.scene,v.o.cam,w,h,v.o.post||{},w+'x'+h+'t'+T,[0,0,w,h],T);R.shadowMap.autoUpdate=true;
+  if(direct&&!copy){if(!v.hi&&++v.n===4&&quality.tier)raise(v);return}
   if(v.c.width!==w||v.c.height!==h){v.c.width=w;v.c.height=h}if(v.o.post&&v.o.post.cut)v.g.clearRect(0,0,w,h);v.g.drawImage(need,0,need.height-h,w,h,0,0,w,h);
   if(v.fade>0){v.g.globalAlpha=v.fade;v.g.drawImage(v.old,0,0,w,h);v.g.globalAlpha=1;v.fade-=dt/.6;if(v.fade<=0)v.old=null}
-  if(!v.hi&&quality.tier&&++v.n===4)raise(v)}
+  if(!v.hi&&++v.n===4&&quality.tier)raise(v)}
+/* building a surface can stop a phone for a moment, so they are built one at a time, with a breath in between, and never while the page moves */
+const PAR=()=>!!R.getContext().getExtension('KHR_parallel_shader_compile'),nap=ms=>new Promise(r=>setTimeout(r,ms)),still=async()=>{while(touch&&performance.now()-scrolled<180)await nap(90)};
+function one(o,cam,scene,rt,full){if(R.getContext().isContextLost())return;FULL.on=full;R.setRenderTarget(rt);try{R.compile({traverse:f=>f(o),traverseVisible(){}},cam,scene);const p=R.properties.get(o.material).currentProgram;p&&p.getUniforms()}catch(e){}R.setRenderTarget(null);FULL.on=false}
+async function oneByOne(meshes,cam,scene,rt){const seen=new Set();for(const o of meshes){if(seen.has(o.material))continue;seen.add(o.material);await still();one(o,cam,scene,rt,true);await nap(24)}}
+/* the simple surfaces, before a scene is first drawn: the scene nearest to the middle of the screen goes first */
+const pend=[];let heating=false;
+async function warm(v){v.ready=false;if(!pend.includes(v))pend.push(v);if(heating)return;heating=true;await nap(30);const s=P.set('warm',4,4,0);s.used=1e12;
+  while(pend.length){const far=q=>{const r=q.box.getBoundingClientRect();return r.height?Math.abs((r.top+r.bottom-innerHeight)/2):1e9};pend.sort((a,b)=>far(a)-far(b));const q=pend[0];
+    if(!q.todo){const seen=new Set();q.todo=[];q.o.scene.traverse(o=>{const m=o.material;if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&m&&!Array.isArray(m)&&!seen.has(m)){seen.add(m);q.todo.push(o)}})}
+    const o=q.todo.shift();if(!o){pend.shift();q.todo=null;q.ready=true;continue}await still();one(o,q.o.cam,q.o.scene,s.main,false);await nap(q.on?8:30)}
+  P.drop('warm');heating=false}
+/** Back to the simple surfaces, for a phone that could not keep up. */
+function lower(v){v.o.scene.traverse(o=>{const m=o.material;if(m&&m.userData&&m.userData.full){m.userData.lite=true;m.userData.full=false;m.needsUpdate=true}});v.hi=false;v.n=5;warm(v)}
 /** Compiles the full materials in the background while the simple picture keeps moving, then fades over to it. */
 const line=[];let busy=false;
 export async function raise(v){if(R.getContext().isContextLost())return;if(v&&!v.hi&&!line.includes(v))line.push(v);if(busy||!line.length)return;busy=true;v=line.shift();
   try{const seen=new Map(),L=[];v.o.scene.traverse(o=>{const m=o.material;if(!m||!m.userData||!m.userData.lite)return;let c=seen.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;seen.set(m,c)}L.push(Object.create(o,{material:{value:c}}))});
     const s=P.set(v.key+'hi',4,4,quality.tier),fx=T=>[P.ao,P.blur,P.down,P.up,...(T>1?[P.coc,P.bokeh]:[])].map(m=>Object.create(P.quad,{material:{value:m}})),bag=L=>({traverse:f=>L.forEach(f),traverseVisible(){}});
+    if(!PAR()){s.used=1e12;await oneByOne(L,v.o.cam,v.o.scene,s.main);await still()}
     FULL.on=true;R.setRenderTarget(s.main);const w=[];if(L.length)w.push(R.compileAsync(bag(L),v.o.cam,v.o.scene));if(!P.warm){P.warm=true;R.setRenderTarget(s.b[0]||s.main);w.push(R.compileAsync(bag(fx(quality.tier)),P.cam,P.sc))}R.setRenderTarget(null);FULL.on=false;
     await Promise.race([Promise.all(w),new Promise(r=>setTimeout(r,15000))]);P.drop(v.key+'hi');
     seen.forEach((c,m)=>{m.userData.lite=false;m.userData.full=true;m.needsUpdate=true});setTimeout(()=>seen.forEach(c=>c.dispose()),4000);
-    if(v.c.width>1){v.old=document.createElement('canvas');v.old.width=v.c.width;v.old.height=v.c.height;v.old.getContext('2d').drawImage(v.c,0,0);v.fade=1}
+    if(v.c.width>1&&!touch){v.old=document.createElement('canvas');v.old.width=v.c.width;v.old.height=v.c.height;v.old.getContext('2d').drawImage(v.c,0,0);v.fade=1}
     v.hi=true;v.done=false;v.o.raise&&v.o.raise()}catch(e){FULL.on=false;R.setRenderTarget(null);console.warn(e);v.hi=true}
   busy=false;if(line.length)setTimeout(raise,120)}
-quality.on(()=>{if(quality.tier)views.forEach(v=>{if(!v.hi&&v.n>=4)raise(v)})});
+quality.on(()=>{if(touch&&!quality.tier)views.forEach(v=>v.hi&&lower(v));if(quality.tier)views.forEach(v=>{if(!v.hi&&v.n>=4)raise(v)})});
 function loop(now){raf=0;const on=views.filter(v=>v.on&&v.box.offsetParent!==null&&v.w);if(!on.length||paused)return;raf=requestAnimationFrame(loop);if(document.hidden||document.documentElement.style.overflow==='hidden')return;
   /* the slowest machines draw these at half rate, taking turns */
   order++;const lite=quality.tier===0;
+  if(touch){/* one scene at a time: whichever is most in view */
+    const moving=now-scrolled<150,gap=quality.by(0,28,30);if(now-look>220||!main||!main.on){look=now;let best=0;main=null;for(const v of on){if(!v.ready)continue;const r=v.box.getBoundingClientRect(),a=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(a>best){best=a;main=v}}}
+    gov.tick(now);if(!main)return;if(moving&&main.n>2&&(quality.pocket===2||now-drawn<quality.by(0,90,0)))return;if(now-drawn<gap)return;drawn=now;sit(main,now);drawView(main,now);if(order%40===0)P.sweep();return}
   on.forEach((v,i)=>{if(CALM&&v.done)return;if(lite&&(order+i)%2)return;drawView(v,now);v.done=true});
   if(order%40===0)P.sweep();
   gov.tick(now)}

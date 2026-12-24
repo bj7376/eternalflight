@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 import {Crowd} from './people.js';
 import {bytes} from './vulture.js';
-import {FULL,stage} from './gfx.js';
+import {FULL,stage,quality} from './gfx.js';
 import {NOISE} from './matter.js';
 const files=new Map(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /** Unpacks person_<name>.bin */
-const person=n=>files.get(n)||files.set(n,bytes(new URL(`person_${n}.bin`,import.meta.url)).then(b=>{const hl=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),v=h.v;let o=4+hl;
+const person=n=>files.get(n)||files.set(n,bytes(new URL(`person_${n}${quality.touch?quality.pocket?'_s':'':quality.tier?'':'_s'}.bin`,import.meta.url)).then(b=>{const hl=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),v=h.v;let o=4+hl;
   const take=(T,c)=>{const a=new T(b,o,v*c);o+=Math.ceil(a.byteLength/4)*4;return a},P=take(Int16Array,3),N=take(Int8Array,2),B=take(Uint8Array,4),W=take(Uint8Array,4),M=take(Uint8Array,4),I=new Uint16Array(b,o,h.i);
   const pos=new Float32Array(v*3),nor=new Float32Array(v*3),bn=new Uint8Array(v*4),wt=new Uint8Array(v*4),mt=new Uint8Array(v*4);
   for(let i=0;i<v;i++){for(let c=0;c<3;c++)pos[i*3+c]=P[c*v+i]*h.s;for(let c=0;c<4;c++){bn[i*4+c]=B[c*v+i];wt[i*4+c]=W[c*v+i];mt[i*4+c]=M[c*v+i]}let x=N[i]/127,y=N[v+i]/127,z=1-Math.abs(x)-Math.abs(y);if(z<0){const q=x;x=(1-Math.abs(y))*(q>=0?1:-1);y=(1-Math.abs(q))*(y>=0?1:-1)}const l=Math.hypot(x,y,z)||1;nor[i*3]=x/l;nor[i*3+1]=y/l;nor[i*3+2]=z/l}

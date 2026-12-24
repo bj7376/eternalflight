@@ -7,7 +7,7 @@ const $=s=>document.querySelector(s),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),T
 let seed=23;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rnd();
 const scene=new THREE.Scene();scene.environment=makeEnv(shared(),{top:0x2b2f36,mid:0x141519,low:0x0c0a09,lights:[[[-2.4,1.5,1.7],0xfff0e0,6,.80],[[2.6,.9,-1.6],0xc6d8ff,8,.86],[[.3,-1,.8],0x5c3d30,.6,.2]]});scene.environmentIntensity=.72;
 {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),r=g.createRadialGradient(256,235,20,256,256,370);r.addColorStop(0,'#34353a');r.addColorStop(.45,'#1a1a1d');r.addColorStop(1,'#050505');g.fillStyle=r;g.fillRect(0,0,512,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.background=t}
-const key=new THREE.DirectionalLight(0xffeedd,2.7);key.position.set(-5.4,5.4,3.0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-3.4,right:3.4,top:3.6,bottom:-3.6,near:1,far:18});key.shadow.bias=-.0005;key.shadow.normalBias=.018;key.shadow.radius=4;key.target.position.set(0,1,0);scene.add(key,key.target);
+const key=new THREE.DirectionalLight(0xffeedd,2.7);key.position.set(-5.4,5.4,3.0);key.castShadow=true;key.shadow.mapSize.setScalar(quality.by(1024,768,512,2048));Object.assign(key.shadow.camera,{left:-3.4,right:3.4,top:3.6,bottom:-3.6,near:1,far:18});key.shadow.bias=-.0005;key.shadow.normalBias=.018;key.shadow.radius=4;key.target.position.set(0,1,0);scene.add(key,key.target);
 const rim=new THREE.DirectionalLight(0xbdd0ff,2.3);rim.position.set(5,2.6,-2.2);scene.add(rim);const fill=new THREE.DirectionalLight(0xffe6d8,.55);fill.position.set(2,.5,6);scene.add(fill);
 
 /* ------------------------------------------------ sculpting
@@ -46,7 +46,7 @@ const place=(s,a,r,o)=>{const i=clamp((s-S0)/DS,0,LINE.length-1.001),k=Math.floo
 /* a closed sheet: rows of points, the seam kept on the hidden inner side */
 function sheet(rows,cols,at){const P=[],I=[],n=cols+1,v=V();for(let i=0;i<rows;i++)for(let j=0;j<=cols;j++){at(i,-Math.PI+j/cols*TAU,v);P.push(v.x,v.y,v.z)}for(let i=0;i<rows-1;i++)for(let j=0;j<cols;j++){const a=i*n+j;I.push(a,a+1,a+n+1,a,a+n+1,a+n)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const N=g.attributes.normal,w=V();for(let i=0;i<rows;i++){v.fromBufferAttribute(N,i*n);w.fromBufferAttribute(N,i*n+cols);v.add(w).normalize();N.setXYZ(i*n,v.x,v.y,v.z);N.setXYZ(i*n+cols,v.x,v.y,v.z)}return g}
-const hi=quality.tier>1,NS=hi?420:230,NA=hi?220:130,A0=-3.0,A1=3.2;
+const hi=quality.tier>1,NS=hi?420:quality.by(230,150,110,230),NA=hi?220:quality.by(130,92,68,130),A0=-3.0,A1=3.2;
 const h2=(x,y)=>{const t=Math.sin(x*127.1+y*311.7)*43758.5453;return t-Math.floor(t)},n2=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),f=t=>t*t*(3-2*t),u=f(x-X),v=f(y-Y);return lerp(lerp(h2(X,Y),h2(X+1,Y),u),lerp(h2(X,Y+1),h2(X+1,Y+1),u),v)};
 
 /* ------------------------------------------------ skin, with the mark drawn into it */
@@ -75,19 +75,19 @@ const arm=new THREE.Mesh(armG,skin);arm.castShadow=arm.receiveShadow=true;scene.
 
 /* fine hair: sparse on the upper arm, thicker below the elbow, all lying the way it grows */
 const hair=(()=>{const hg=new THREE.ConeGeometry(.0010,1,4,4);hg.translate(0,.5,0);{const p=hg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setZ(i,p.getZ(i)+y*y*.012)}hg.computeVertexNormals()}
-  const n=hi?2100:900,H=new THREE.InstancedMesh(hg,new THREE.MeshStandardMaterial({color:0x6b4a35,roughness:.45}),n),m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=V(),w=V(),u=V(),t=V();let c=0;
+  const n=hi?2100:quality.by(900,450,1,900),H=new THREE.InstancedMesh(hg,new THREE.MeshStandardMaterial({color:0x6b4a35,roughness:.45}),n),m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=V(),w=V(),u=V(),t=V();let c=0;
   for(let k=0;k<30000&&c<n;k++){const s=rr(-1.7,2.1),a=rr(-2.2,2.3),d=lerp(.10,1,smooth(.5,-.9,s))*(.35+.65*n2(a*2.5,s*3))*(Math.abs(a)>1.7?.35:1);if(rnd()>d)continue;const r=quickAt(s,a);place(s,a,r,v);place(s,a+.01,quickAt(s,a+.01),u).sub(v);place(s+.01,a,r,t).sub(v);w.crossVectors(u,t).normalize();t.normalize();u.normalize();const l=rr(.030,.066)*lerp(.75,1.25,smooth(.4,-.8,s));w.multiplyScalar(.36).addScaledVector(t,-1).addScaledVector(u,rr(-.05,.55)).normalize();q.setFromUnitVectors(V(0,1,0),w);m.compose(v.addScaledVector(w,-.003),q,w.set(1,l,1));H.setMatrixAt(c++,m)}H.count=c;H.receiveShadow=true;H.material.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=(instanceMatrix*vec4(position,1.)).y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <opaque_fragment>',FADE)};H.material.customProgramCacheKey=()=>'tryon-hair';scene.add(H);return H})();
 
 /* ------------------------------------------------ the T-shirt: sleeve with a stitched hem, and the body behind it */
 const cloth=(c,o={})=>{const m=grain(new THREE.MeshStandardMaterial({color:c,roughness:.93,side:THREE.DoubleSide,envMapIntensity:.7}),'cloth',{ss:[.05,.06,.07],bump:.55,...o}),w=m.onBeforeCompile;m.onBeforeCompile=s=>{w(s);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*.10;'+FADE)};m.customProgramCacheKey=()=>'tryon-cloth'+stage(m);return m},shirt=cloth(0x56616a);
-{const HEM=2.12,rows=[[HEM+.34,.004,0],[HEM+.12,.016,0],[HEM+.02,.030,.3],[HEM+.002,.040,.6],[HEM,.052,1],[HEM+.004,.064,1],[HEM+.012,.070,1]];const n=hi?150:80;for(let i=1;i<=n;i++)rows.push([HEM+.012+Math.pow(i/n,1.25)*1.75,.070,1]);
- const g=sheet(rows.length,hi?260:140,(i,a,o)=>{const[s,b,k]=rows[i],u=s-HEM,pull=Math.exp(-Math.pow(wrap(a-2.5)/1.1,2));
+{const HEM=2.12,rows=[[HEM+.34,.004,0],[HEM+.12,.016,0],[HEM+.02,.030,.3],[HEM+.002,.040,.6],[HEM,.052,1],[HEM+.004,.064,1],[HEM+.012,.070,1]];const n=hi?150:quality.by(80,54,40,80);for(let i=1;i<=n;i++)rows.push([HEM+.012+Math.pow(i/n,1.25)*1.75,.070,1]);
+ const g=sheet(rows.length,hi?260:quality.by(140,96,72,140),(i,a,o)=>{const[s,b,k]=rows[i],u=s-HEM,pull=Math.exp(-Math.pow(wrap(a-2.5)/1.1,2));
    let f=.030*smooth(.9,0,u)*(1+.8*Math.cos(a-.35))+.020*Math.sin(a*3+u*7.5+1.7*Math.sin(a*2+u*2))*smooth(-.05,.35,u)+.011*Math.sin(a*5.3-u*13+Math.sin(u*9)*1.4)*smooth(.05,.5,u)+(n2(a*2.6+3,u*4.2)-.5)*.050*smooth(0,.3,u)+.018*Math.sin(u*24+a*1.8)*pull*smooth(.1,.5,u)+.012*Math.sin(a*4+.8)*smooth(.35,0,u);
    f-=.0075*(Math.exp(-Math.pow((u-.125)/.008,2))+Math.exp(-Math.pow((u-.150)/.008,2)))+.004*Math.sin(a*90)*Math.exp(-Math.pow((u-.1375)/.022,2))*0;place(s,a,quickAt(Math.min(s,3.4),a)+b+Math.max(-.02,f)*k,o)});
  const m=new THREE.Mesh(g,shirt);m.castShadow=m.receiveShadow=true;scene.add(m);
  /* chest, back and the slope up to the neck */
  const T=[[-3.2,1.12,1.72],[-1.6,1.06,1.62],[-.2,1.10,1.68],[1.0,1.20,1.80],[2.0,1.24,1.92],[2.6,1.17,2.08],[2.95,1.04,2.10],[3.2,.88,1.88],[3.42,.72,1.42],[3.6,.60,.95],[3.8,.54,.62],[4.0,.52,.56]],at=y=>{let i=1;while(i<T.length-3&&y>T[i+1][0])i++;const q=[-1,0,1,2].map(k=>T[clamp(i+k,0,T.length-1)]),t=clamp((y-q[1][0])/(q[2][0]-q[1][0]));return[1,2].map(k=>cr(q[0][k],q[1][k],q[2][k],q[3][k],t))};
- const R=hi?190:100,tg=sheet(R,hi?220:120,(i,a,o)=>{const y=lerp(-3.2,4,i/(R-1)),[dx,dz]=at(y),s=Math.sin(a),c=Math.cos(a),e=.86,X=Math.sign(s)*Math.pow(Math.abs(s),e)*dx,Z=Math.sign(c)*Math.pow(Math.abs(c),e)*dz,arm0=Math.exp(-Math.pow(wrap(a)/.9,2)),k=1+.018*Math.sin(a*4+y*2.2+Math.sin(y*1.7)*1.5)+(n2(a*3.1+5,y*1.7)-.5)*.055+.016*Math.sin((y-c*.8)*9+a*2)*arm0*smooth(-.5,1.5,y)-.06*Math.max(0,-s)*Math.exp(-Math.pow((y-.3)/1.3,2));o.set(X*k+.06,y,Z*k-2.42)});
+ const R=hi?190:quality.by(100,64,48,100),tg=sheet(R,hi?220:quality.by(120,80,60,120),(i,a,o)=>{const y=lerp(-3.2,4,i/(R-1)),[dx,dz]=at(y),s=Math.sin(a),c=Math.cos(a),e=.86,X=Math.sign(s)*Math.pow(Math.abs(s),e)*dx,Z=Math.sign(c)*Math.pow(Math.abs(c),e)*dz,arm0=Math.exp(-Math.pow(wrap(a)/.9,2)),k=1+.018*Math.sin(a*4+y*2.2+Math.sin(y*1.7)*1.5)+(n2(a*3.1+5,y*1.7)-.5)*.055+.016*Math.sin((y-c*.8)*9+a*2)*arm0*smooth(-.5,1.5,y)-.06*Math.max(0,-s)*Math.exp(-Math.pow((y-.3)/1.3,2));o.set(X*k+.06,y,Z*k-2.42)});
  const t=new THREE.Mesh(tg,shirt);t.castShadow=t.receiveShadow=true;scene.add(t)}
 const dust=motes(scene,110,[[-2.6,-.8,-1.2],[2.6,3,2.2]],0xffe6cc,.010,.30);
 
@@ -142,7 +142,7 @@ pick('#c-skin',b=>{st.skin=getComputedStyle(b).getPropertyValue('--c').trim();dr
 let typing=0;$('#c-num').addEventListener('input',e=>{st.num=e.target.value||' ';clearTimeout(typing);typing=setTimeout(draw,140)});
 for(const[id,k]of[['#c-v','v'],['#c-u','u'],['#c-s','s'],['#c-t','t']])$(id).addEventListener('input',e=>{st[k]=+e.target.value;draw();if(k==='u'||k==='v')turnToMark()});
 $('#c-reset').onclick=()=>{goal={p:HOME.p.clone(),t:HOME.t.clone()};poke()};
-$('#c-save').onclick=()=>{drawView(vw,performance.now());const a=document.createElement('a');a.download='eternal-flight-mark.png';a.href=vw.c.toDataURL('image/png');a.click();const b=$('#c-save');b.textContent='Saved';setTimeout(()=>b.textContent='Save a picture',1600)};
+$('#c-save').onclick=()=>{drawView(vw,performance.now(),true);const a=document.createElement('a');a.download='eternal-flight-mark.png';a.href=vw.c.toDataURL('image/png');a.click();const b=$('#c-save');b.textContent='Saved';setTimeout(()=>b.textContent='Save a picture',1600)};
 $('#c-use').onclick=()=>window.openModal&&window.openModal();
 (document.fonts?document.fonts.load('500 40px "IBM Plex Mono"').catch(()=>{}):Promise.resolve()).then(()=>{draw();$('#cfgload').remove()});
 window.efArm={st,draw,cam,ctl,view:vw,turnToMark,set goal(g){goal=g}};
