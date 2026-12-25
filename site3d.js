@@ -76,7 +76,7 @@ const box=air.firstElementChild,stick=crt.querySelector('.crt-stick'),tv=crt.que
 /* ---- the bird, alone on a clear background ---- */
 const scene=new THREE.Scene();scene.environment=ENV.studio;const cam=new THREE.PerspectiveCamera(18,1,.5,60),SPAN=3.4,DIST=SPAN/2/Math.tan(9*Math.PI/180),turnG=new THREE.Group();scene.add(turnG);
 const key=keyLight(scene,0xfff0dc,3.2,[-3,5,5]),rim=keyLight(scene,0xcfdcff,2.4,[4,3,-5]);
-let v=null;bird(turnG,{lod:()=>quality.tier>=2?0:1,shadow:false,env:1.15},b=>v=b);
+let v=null;bird(turnG,{lod:()=>quality.tier>=2?0:quality.pocket>1?2:1,shadow:false,env:1.15},b=>v=b);
 /* ---- where everything is ---- */
 let W=1,H=1,top=1,s0=.5,tx0=0,ppmMax=200,size0=700;
 function measure(){W=document.documentElement.clientWidth;H=innerHeight;top=crt.getBoundingClientRect().top+scrollY-BAR;
@@ -89,7 +89,7 @@ const S={e:0,q:-1,air:0,yaw:0,bank:0,k:0};
 const load=()=>game||(game=import('./game.js').then(m=>m.start({screen,isActive:()=>open&&!!crt.offsetParent,canFly:()=>inside,onBook:()=>window.openModal&&window.openModal({station:3})})).then(h=>{G=h;G.ghost(!inside);return h})
   .catch(e=>{console.error(e);crt.querySelector('.g-hint').textContent='The game could not load. Check your connection and reload.'}));
 /* fetch it quietly once the first pictures are sharp, or as soon as someone scrolls */
-const idle0=()=>{if(views.some(q=>q.on&&!q.hi)&&quality.tier)setTimeout(idle0,1200);else (window.requestIdleCallback||setTimeout)(load)};setTimeout(idle0,5000);
+const idle0=()=>{/* an old computer has enough to do: it waits for a scroll */if(quality.pocket)return;if(views.some(q=>q.on&&!q.hi)&&quality.tier)setTimeout(idle0,1200);else (window.requestIdleCallback||setTimeout)(load)};setTimeout(idle0,5000);
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
 function enter(){inside=true;crt.classList.add('in');air.style.display='none';quality.hold=false;G.ghost(false);G.enter()}
 function exit(){inside=false;crt.classList.remove('in');air.style.display='';G&&(G.leave(),G.ghost(true))}
@@ -119,7 +119,7 @@ function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/
   back=damp(back,vel<-60&&e<.96&&!d?1:vel>40||e>.985||e<.05?0:Math.round(back),6,dt);
   box.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(ppm*SPAN/size0).toFixed(4)})`;box.style.opacity=d>.93?(1-d)/.07:1;S.x=x;S.y=y}
 const rest=VU.pose(),fly=VU.pose(),up=VU.pose(),out=VU.pose(),REST=-.72,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
-view(box,{scene,cam,still:2,post:{cut:1,ao:.7,aoR:.14,bloom:0,sharp:0,expo:1.1,con:.1},frame(t,dt){
+view(box,{scene,cam,over:()=>S.air>.01||d>0||Math.abs(scrollY-sy)>1,still:2,post:{cut:1,ao:.7,aoR:.14,bloom:0,sharp:0,expo:1.1,con:.1},frame(t,dt){
   const A=S.air,el=.40*smooth(.1,.9,S.k),day=smooth(.6,1,S.k);cam.position.set(0,Math.sin(el)*DIST,Math.cos(el)*DIST);cam.lookAt(0,0,0);
   key.position.set(lerp(-3,-4,day),5,lerp(5,1,day));key.intensity=lerp(3.2,3.9,day);rim.intensity=lerp(2.4,1.2,day);if(!v)return;
   /* sitting: it watches the pointer, in quick bird-like turns */
