@@ -6,7 +6,7 @@
 <title>Eternal Flight — Tissue donation for wild vultures</title>
 <link id="favicon" rel="icon" type="image/png" href="data:,">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Wild vultures are running out of food. You are made of it.">
+<meta name="description" content="Wild vultures are running out of food. You are made of it. Feed one your flesh, and become one.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script>if(matchMedia('(min-width:900px) and (pointer:fine)').matches)document.documentElement.classList.add('pcgame')</script>
@@ -106,7 +106,7 @@ section.s:first-child{border-top:0;padding-top:72px}
 
 /* ---------- landing ---------- */
 .hero{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center;padding:52px 0 24px;position:relative}
-.hero h1{margin-bottom:16px;max-width:12ch}
+.hero h1{margin-bottom:16px;max-width:14ch}.hero h1 span{display:block}
 .hero p{color:var(--soft);max-width:46ch}
 #landing p strong{font-weight:600;color:var(--ink)}
 .hero-actions{display:flex;gap:18px;align-items:center;margin-top:34px;flex-wrap:wrap}
@@ -131,14 +131,15 @@ section.s:first-child{border-top:0;padding-top:72px}
 .why{grid-column:1;grid-row:2;align-self:start;position:sticky;top:84px;height:min(540px,calc(100vh - 110px));min-height:300px;background:#050505;border:1px solid var(--line);overflow:hidden}
 .why canvas{position:absolute;inset:0;width:100%;height:100%}
 .wl{position:absolute;left:18px;right:18px;bottom:16px;font-size:var(--t2);color:var(--mute);opacity:0;transform:translateY(8px);transition:opacity var(--slow),transform var(--slow) var(--out);list-style:none}
-.why[data-s="0"] .wl0,.why[data-s="1"] .wl1,.why[data-s="2"] .wl2,.why[data-s="3"] .wl3{opacity:1;transform:none}
+.why[data-s="0"] .wl0,.why[data-s="1"] .wl1,.why[data-s="2"] .wl2,.why[data-s="3"] .wl3,.why[data-s="4"] .wl4{opacity:1;transform:none}
 .wl b{font-weight:400;color:var(--ink)}
 .wl0 li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0;opacity:0;transition:opacity .3s}
 .why[data-s="0"] .wl0 li.in{opacity:1}
 .wl1 b{display:block;font-size:var(--t6);font-weight:300;letter-spacing:-.04em}
 .wl2{display:grid;grid-template-columns:auto 1fr;gap:2px 18px;border-top:1px solid var(--hard);padding-top:10px}
 .wl2 dd{color:var(--ink);text-align:right}
-.wl3 i{display:inline-block;width:8px;height:8px;margin-right:8px;background:var(--red)}
+.wl3 i,.wl4 i{display:inline-block;width:8px;height:8px;margin-right:8px;background:var(--red)}
+.one{min-height:94vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.one h2{font-size:clamp(34px,4.6vw,64px);margin-bottom:18px}.one p{color:var(--soft);max-width:46ch;margin-bottom:30px}
 .wl3 span{display:block}.wl3 span+span i{background:#bdbbb2}
 .reasons{list-style:none;border-top:1px solid var(--hard);margin-top:30px}
 .reasons li{display:grid;grid-template-columns:44px 1fr;align-content:center;min-height:38vh;padding:20px 0;border-bottom:1px solid var(--line);opacity:.38;transition:opacity .35s}
@@ -149,7 +150,7 @@ section.s:first-child{border-top:0;padding-top:72px}
 .h2b{font-size:clamp(20px,2.1vw,29px)}
 .pitch .h2b{margin-top:72px}.pitch .h2b:first-of-type{margin-top:0}
 .next{margin:110px 0 0;padding:40px 0 100px;border-top:1px solid var(--hard);display:grid;grid-template-columns:3fr 9fr;gap:32px}
-@media(max-width:860px){.pitch{display:block}.why{top:52px;height:42vh;min-height:280px;z-index:5;margin-bottom:28px}.reasons li{min-height:44vh}.next{grid-template-columns:1fr}}
+@media(max-width:860px){.pitch{display:block}.why{top:52px;height:42vh;min-height:280px;z-index:5;margin-bottom:28px}.reasons li{min-height:44vh}.one{min-height:52vh}.next{grid-template-columns:1fr}}
 
 /* ---------- how it works ---------- */
 .give{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start;margin-top:90px;padding-top:30px;border-top:1px solid var(--hard);margin-bottom:40px}
@@ -582,7 +583,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 <main class="view on" id="landing"><div class="air" id="air" aria-hidden="true"><div></div></div><div class="wrap">
   <section class="hero">
     <div>
-      <h1>Feed a wild vulture your own flesh.</h1>
+      <h1>Feed a vulture your flesh. <span>Become one.</span></h1>
       <p>Wild vultures are running out of food. <strong>You are made of it.</strong> We take <strong>a piece of muscle the size of a grain of rice</strong> from your arm, grow it into about 160 kg of meat, and leave it on the grass where they land. They eat, and <strong>you become the bird above your head.</strong></p>
       <div class="hero-actions"><button class="btn" data-open><span>Give your flesh</span></button><button class="textlink" data-details>See how it works</button></div>
     </div>
@@ -594,11 +595,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
   <section class="pitch">
     <h2>Why you?</h2>
     <figure class="why" data-s="0">
-      <canvas id="whyc" role="img" aria-label="Dots taken from you are screened, multiplied into 214 meals, labelled with your donor number, and end up in the wing muscles of a flying vulture."></canvas>
+      <canvas id="whyc" role="img" aria-label="Dots taken from you are screened, multiplied into 214 meals, labelled with your donor number, and end up in the wing muscles of a flying vulture, until the whole bird has their colour."></canvas>
       <ul class="wl wl0"><li><span>Painkillers</span> <b>none found</b></li><li><span>Antibiotics</span> <b>none found</b></li><li><span>Lead</span> <b>none found</b></li></ul>
       <p class="wl wl1">One grain of muscle<b>about 160 kg of you</b>enough for 214 meals</p>
       <dl class="wl wl2"><dt>Donor</dt><dd translate="no">EF-2034-00413</dd><dt>Meal</dt><dd>87 of 214</dd><dt>Station</dt><dd>Cheorwon, South Korea</dd><dt>Served</dt><dd>14 January 2034</dd><dt>Still to come</dt><dd>127 meals</dd></dl>
-      <p class="wl wl3"><span><i></i>What grew from your cells</span><span><i></i>The rest of the vulture</span></p>
+      <p class="wl wl3"><span><i></i>You</span><span><i></i>The vulture</span></p>
+      <p class="wl wl4"><span><i></i>You and the vulture</span></p>
     </figure>
     <div class="ptext">
       <h2 class="h2b">They live on flesh. You are made of it.</h2>
@@ -611,6 +613,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
         <li><span>3</span><div><h3>A meal with your name on it</h3><p>At a feeding site, nobody knows where the meat came from. With yours, we tell you <strong>which station served you, on which day, and how many meals of you are left</strong>.</p></div></li>
         <li><span>4</span><div><h3>A part of you that flies</h3><p>When a vulture eats you, your protein becomes part of its body. Some of you will end up in <strong>the muscles that move its wings</strong> as it flies over mountains and across borders.</p></div></li>
       </ol>
+      <div class="one"><h2>Then you are one.</h2><p>After a while, nobody can say where you end and the bird begins. Next time one flies over, you may be looking up at yourself.</p><button class="btn" data-open><span>Give your flesh</span></button></div>
     </div>
   </section>
 
@@ -676,7 +679,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
           <li><h2>Someone throws you onto the grass.</h2><p>The packs land several metres apart, so that young birds can eat even when older ones guard a spot.</p></li>
           <li><h2>Then everyone leaves.</h2><p>Vultures are wary of people. They only come down once the field is empty and quiet.</p></li>
           <li><h2>They come down.</h2><p>Each pack is one meal. After these four, there are 210 more of you.</p></li>
-          <li><h2>And you go up.</h2><p>What they ate becomes muscle and feather.</p></li>
+          <li><h2>And you go up.</h2><p>What they ate becomes muscle and feather. From here on, you are one.</p></li>
         </ol>
         <div class="trip-read" aria-hidden="true"><span class="tr-no" translate="no"></span><b class="tr-amt">All</b><span class="tr-of">of you</span><span class="tr-at">Day 1</span></div>
         <div class="trip-line"><div class="tl-rail"><i></i></div><button type="button" data-to="0" style="--n:3.9">The visit</button><button type="button" data-to="4" style="--n:5.7">The lab</button><button type="button" data-to="10" style="--n:1.3">The station</button><button type="button" data-to="11" style="--n:4.9">The field</button><button type="button" class="textlink" id="tripplay">Play</button></div>
@@ -1333,7 +1336,8 @@ P.forEach((p,i)=>{
   p.mine=i%9===0;
   if(p.mine){const s=rnd()<.5?-1:1;p.m=rnd()<.55?{x:s*(.02+rnd()*.13),y:.07,z:-.1+rnd()*.24}:{x:s*(.12+rnd()*.4),y:.03,z:.1+rnd()*.12-rnd()*.04}}
 });
-let clock=0,step=-1,u=null,last=0,on=false,raf=0,W=0,H=0,dpr=1;
+const last4=document.querySelector('.pitch .one');
+let one=0,clock=0,step=-1,u=null,last=0,on=false,raf=0,W=0,H=0,dpr=1;
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),
   span=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a))),
   mix=(a,b,w)=>w<=0?a:w>=1?b:{x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w,z:a.z+(b.z-a.z)*w,r:a.r+(b.r-a.r)*w,g:a.g+(b.g-a.g)*w,b:a.b+(b.b-a.b)*w,al:a.al+(b.al-a.al)*w,s:a.s+(b.s-a.s)*w},
@@ -1361,8 +1365,10 @@ function meals(p,i,served,sel){
 function bird(p,t,v){
   const src=p.mine?p.m:p.v,ax=Math.abs(src.x),ph=t*1.8+v*5,
     lift=Math.sin(ph)*.2*Math.pow(ax/1.37,1.6)+Math.max(0,ax-.85)*.2;
-  if(!p.mine)return{x:src.x,y:src.y+lift,z:src.z,r:208,g:205,b:196,al:Math.min(1,.82*p.v.sh),s:1.5};
-  const go=ease(span(v,2.6+p.c*.25,2.9+p.c*.25)),bx=(p.a-.5)*.12,bz=-.1+(p.b-.5)*.14,pulse=.5+.5*Math.sin(t*3-ax*9);
+  /* one: what is yours spreads from the breast to the wing tips, until there is nothing left to tell apart */
+  if(!p.mine){const th=ax/1.45*.62+p.c*.16,w=ease(span(one,th,th+.2)),beat=.5+.5*Math.sin(t*3-ax*(9-6*one)),sh=Math.min(1,.82*p.v.sh);
+    return{x:src.x,y:src.y+lift,z:src.z,r:208+(196+40*beat-208)*w,g:205+(62+24*beat-205)*w,b:196+(54+18*beat-196)*w,al:sh+(Math.min(1,sh*1.15)-sh)*w,s:1.5+.1*w}}
+  const go=ease(span(v,2.6+p.c*.25,2.9+p.c*.25)),bx=(p.a-.5)*.12,bz=-.1+(p.b-.5)*.14,pulse=.5+.5*Math.sin(t*3-ax*(9-6*one));
   return{x:bx+(src.x-bx)*go,y:.08+(src.y+lift-.08)*go,z:bz+(src.z-bz)*go,r:196+40*pulse,g:62+24*pulse,b:54+18*pulse,al:1,s:1.6}}
 /* v runs 0..3 with the scroll: each whole number is one reason at the reading line */
 function target(p,i,t,v){
@@ -1381,7 +1387,8 @@ function scrolled(){
   return Math.min(3.4,Math.max(-.5,k+(line-c[k])/(c[k+1]-c[k])))}
 function draw(now){
   const t=now/1000,want=scrolled(),fr=Math.min(12,Math.max(0,(now-last)/16.7));last=now;clock=t;
-  const n=want<.5?0:want<1.5?1:want<2.5?2:3;
+  {const r=last4.getBoundingClientRect(),line=innerWidth<=860?(52+fig.offsetHeight+innerHeight)/2:innerHeight*.56,to=span(line+innerHeight*.46-(r.top+r.bottom)/2,0,innerHeight*.44);one=u===null?to:one+(to-one)*(1-Math.pow(.86,fr))}
+  const n=one>.62?4:want<.5?0:want<1.5?1:want<2.5?2:3;
   if(n!==step){step=n;fig.dataset.s=n;items.forEach((li,i)=>li.classList.toggle('on',i===n))}
   u=u===null?want:u+(want-u)*(1-Math.pow(.82,fr));
   checks.forEach((li,k)=>li.classList.toggle('in',u>[-.28,-.15,-.02][k]));

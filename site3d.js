@@ -111,6 +111,7 @@ function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/
   else if(!wantIn&&d>0){if(inside)exit();d=Math.max(0,d-dt/.7)}
   screen.classList.toggle('hit',d>.80&&!inside);crt.classList.toggle('wait',wantIn&&!inside&&!(G&&G.ok()));
   if(inside)return;
+  /* the dots are used up as the real bird leaves the picture */{const o=(1-smooth(.51,.60,smooth(.02,.98,e))).toFixed(2);if(whyc.style.opacity!==o)whyc.style.opacity=o}
   if(q>end||sy>sA&&sy<sB){air.style.display='none';return}air.style.display='';quality.hold=open&&!!G;
   /* the bird on the page */
   S.air=smooth(.02,.20,e);const k=S.k=smooth(.02,.98,e),p0=perch(),t=tv.getBoundingClientRect(),cx=t.left+t.width/2,cy=t.top+t.height/2,away=smooth(0,.5,k),near=smooth(.5,1,k),m=1-near,f=whyc.getBoundingClientRect(),ox=k<.5?W*.60:f.left+f.width*.5,oy=k<.5?-H*.42:f.top+f.height*.42;
@@ -207,7 +208,7 @@ const haze=mist(G,14,[-8,8,-.1,.5,-5,-2.6],0x7f90ab,.05);dust.push(motes(scene,1
 const MS=.42,BSC=1.32,dinner=new Meal(G,packGeo,()=>muscle(),MS),meal=dinner.mesh;let vult=null;bird(G,{lod:()=>quality.tier>=2?0:1,scale:BSC,env:1.15},b=>vult=b);
 const plan={a:10.4,b:12.3,c:14.7,d:16.2,from:V(-3.4,3.1,-1.7),land:V(-.50,0,.09),face:Math.PI/2+.05,up:2.6,away:2.6,s:0,meal:dinner};
 /* ---- timeline ---- */
-const T=17.8,CAP=[[0,'Day 1','Give','A piece of your arm, the size of a grain of rice.'],[4.4,'Day 2','Grow','It becomes about 160 kg of you.'],[9.4,'Day 70','Serve','You arrive at the feeding station, cold.'],[11.6,'Feeding day','Fly','A vulture eats you. Now you are in its wings.']],cap=box.querySelector('.h3-cap'),say=capper(cap,CAP,c=>`<span>${c[1]}</span><b>${c[2]}</b>${c[3]}`);
+const T=17.8,CAP=[[0,'Day 1','Give','A piece of your arm, the size of a grain of rice.'],[4.4,'Day 2','Grow','It becomes about 160 kg of you.'],[9.4,'Day 70','Serve','You arrive at the feeding station, cold.'],[11.6,'Feeding day','Fly','A vulture eats you. Now you are one.']],cap=box.querySelector('.h3-cap'),say=capper(cap,CAP,c=>`<span>${c[1]}</span><b>${c[2]}</b>${c[3]}`);
 const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=V(),pv=V(),tmp=V(),tgt=V(),vp=V(),C1=3.75,C2=9.95,C3=16,camX=t=>t<C1?-4:t<C2?0:4.5;
 /* between the three places the camera whips away and the next place whips in: the change happens where the picture is all motion */
 const whipOut=(t,c,l)=>t<c&&t>c-l?Math.pow((t-c+l)/l,3):0,whipIn=(t,c,l)=>t>=c&&t<c+l?Math.pow(1-(t-c)/l,3.4):0;
