@@ -19,7 +19,7 @@ const view=(box,o)=>show(box,{...o,size(w,h){dust.forEach(m=>m.material.uniforms
 /* scenes are built one at a time, shortly before they scroll into view */
 const jobs=[];let going=false;const pump=()=>{if(going||!jobs.length)return;going=true;setTimeout(()=>{const f=jobs.shift();try{f()}catch(e){console.error(e)}going=false;pump()},30)};
 /* the four scenes of the journey are built when the journey asks for them, and drawn while they are on show. The picture sits a little high, above the words. */
-const legOf=(id,more={})=>({off:v=>!trip.shows(id)&&(quality.pocket||quality.touch||v.n>5),lead:()=>trip.lead===id?1:.4,cap:()=>quality.by(6e5,5e5,3.6e5,[8e5,1.25e6,2.1e6,3.6e6][quality.tier]),...more}),high=(cam,w,h,k=.10)=>{if(w>860)cam.setViewOffset(w,h,0,h*k,w,h);else cam.clearViewOffset()};
+const legOf=(id,more={})=>({off:v=>!trip.shows(id)&&(quality.pocket||quality.touch||v.n>5),lead:v=>trip.shows(id)&&v.n<3?3:trip.lead===id?1:.4,/* a scene that is about to appear gets its first pictures early */cap:()=>quality.by(6e5,5e5,3.6e5,[8e5,1.25e6,2.1e6,3.6e6][quality.tier]),...more}),high=(cam,w,h,k=.10)=>{if(w>860)cam.setViewOffset(w,h,0,h*k,w,h);else cam.clearViewOffset()};
 const soon=(id,f)=>{const el=document.getElementById(id);if(!el)return;if(trip.has(id))return trip.want(id,()=>{jobs.push(f);pump()});const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();jobs.push(f);pump()}},{rootMargin:'700px 0px'});io.observe(el)};
 const ENVS={studio:()=>makeEnv(R,{top:0x343941,mid:0x121316,low:0x0b0908,lights:[[[-2,2.6,1.6],0xffffff,8,.86],[[3,1,-2.6],0xcddcff,10,.89],[[.2,-1,.5],0x5a4232,.5,.2]]}),
   field:()=>makeEnv(R,{top:0x59687f,mid:0x3a3c42,low:0x1c1a17,lights:[[[-3,2.2,-2],0xffe3c0,5,.80],[[3,1,2],0xb8ccff,1.6,.7]]}),

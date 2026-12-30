@@ -230,13 +230,13 @@ quality.on(()=>{if(!quality.tier)views.forEach(v=>v.hi&&lower(v));if(quality.tie
 function loop(now){raf=0;const all=views.filter(v=>v.on&&v.box.offsetParent!==null&&v.w);if(!all.length||paused)return;raf=requestAnimationFrame(loop);if(document.hidden)return;const shut=document.documentElement.style.overflow==='hidden',on=all.filter(v=>(shut?v.o.modal:!v.o.modal)&&!(v.o.hold&&v.o.hold()&&v.n>6)&&!(v.o.off&&v.o.off(v)));if(!on.length)return;
   order++;
   if(lean()){/* one scene at a time: whichever is most in view. The bird that flies over the page is drawn as well. */
-    const moving=now-scrolled<150,gap=quality.by(0,26,26);if(now-look>220||!main||!main.on||main.o.off&&main.o.off(main)){look=now;let best=0;main=null;for(const v of on){if(!v.ready||v.o.over)continue;const r=v.box.getBoundingClientRect(),a=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*(v.o.lead?v.o.lead():1);if(a>best){best=a;main=v}}}
+    const moving=now-scrolled<150,gap=quality.by(0,26,26);if(now-look>220||!main||!main.on||main.o.off&&main.o.off(main)){look=now;let best=0;main=null;for(const v of on){if(!v.ready||v.o.over)continue;const r=v.box.getBoundingClientRect(),a=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*(v.o.lead?v.o.lead(v):1);if(a>best){best=a;main=v}}}
     if(now-drawn<gap)return;const top=on.find(v=>v.o.over&&v.ready&&(v.o.over()||!v.n||now-(v.at||0)>quality.by(0,90,160)));let some=false;
     if(top){top.at=now;drawView(top,now);some=top.o.over()}
     if(main&&!some&&!(moving&&!main.o.lead&&main.n>2&&(quality.pocket===2||now-main.at<quality.by(0,90,0)))){main.at=now;if(touch)sit(main,now);drawView(main,now);some=true}
     if(some){drawn=now;gov.tick(now)}else gov.skip(now);if(order%40===0)P.sweep();return}
   /* with two scenes in view, the smaller one is drawn every other time */
-  if(on.length>1&&(now-look>220||!main||!main.on||main.o.off&&main.o.off(main))){look=now;let best=0;main=null;for(const v of on){if(v.o.over)continue;const r=v.box.getBoundingClientRect(),a=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*(v.o.lead?v.o.lead():1);if(a>best){best=a;main=v}}}
+  if(on.length>1&&(now-look>220||!main||!main.on||main.o.off&&main.o.off(main))){look=now;let best=0;main=null;for(const v of on){if(v.o.over)continue;const r=v.box.getBoundingClientRect(),a=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*(v.o.lead?v.o.lead(v):1);if(a>best){best=a;main=v}}}
   on.forEach((v,i)=>{if(CALM&&v.done)return;if(on.length>1&&quality.tier<3&&v!==main&&v.n>3&&(order+i)%2&&!(v.o.over&&v.o.over()))return;drawView(v,now);v.done=true});
   if(order%40===0)P.sweep();
   gov.tick(now)}
