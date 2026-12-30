@@ -12,9 +12,13 @@ const CUT=[{at:LAB,a:'clinic',b:'lab',open:true,spot:'clinic'},{at:GLOBE,a:'lab'
 const first={clinic:0,lab:LAB,globe:GLOBE,feed:FIELD},layers={};document.querySelectorAll('.tl').forEach(e=>layers[e.dataset.l]=e);
 export const trip={on:false,pos:0,f:0,stage:0,zoom:1,clock:{clinic:S[0][1][0],feed:S[FIELD][1][0]},spot:{clinic:[.6,.45],globe:[.5,.4]},active:new Set(['clinic']),lead:'clinic',up:false,jobs:{},
   has:id=>id in first||id==='clinic3d'||id==='feed3d'||id==='lab3d',want(id,f){this.jobs[id.replace('3d','')]=f},
-  shows(id){return this.active.has(id)},go(i,f=.3){jump(i+f)}};
+  shows(id){return this.active.has(id)},go(i,f=.3){jump(i+f);keep=-1},
+  /** Builds a scene now, for somebody who needs it before the journey does. */
+  need(id){const g=this.jobs[id];if(g){delete this.jobs[id];g()}},
+  /** Plays the rest of the journey for one donor, from the lab to their own feather. */
+  follow(n){measure();jump(LAB+.02);after=n;setTimeout(()=>{keep=-1;playing=true;play.textContent='Pause'},350)}};
 window.efTrip=trip;
-let unit=1,raf=0,last=0,p=null,cap=-1,moved=0,idle=0,playing=false,yAt=0,keep=-1;
+let after=0,unit=1,raf=0,last=0,p=null,cap=-1,moved=0,idle=0,playing=false,yAt=0,keep=-1;
 const says=[...document.querySelectorAll('.trip-say>li')],ring=$('.trip-ring circle'),side=$('#sdetail'),read={no:$('.tr-no'),amt:$('.tr-amt'),of:$('.tr-of'),at:$('.tr-at')},dot=$('.trip-line i'),legs=[...document.querySelectorAll('.trip-line button[data-to]')],play=$('#tripplay');
 const measure=()=>{unit=box.offsetHeight||1;root.style.height=Math.round((ALL+1)*unit)+'px';$('#process').style.top=yOf(LAB+.3)+'px';$('#stations').style.top=yOf(GLOBE+.75)+'px'};
 const yOf=q=>{const i=clamp(Math.floor(q),0,N-1);return Math.round((CUM[i]+(q-i)*S[i][2])*unit)},top=()=>root.getBoundingClientRect().top-(parseFloat(getComputedStyle(box).top)||0);
@@ -53,7 +57,7 @@ function clocks(q,dt){const i=Math.floor(q),f=q-i;for(const id of['clinic','feed
 const snap=q=>{const i=Math.floor(q),f=q-i;for(const id of['clinic','feed'])trip.clock[id]=S[i][0]===id?lerp(S[i][1][0],S[i][1][1],f):i<first[id]?S[first[id]][1][0]:S[id==='clinic'?LAB-1:N-1][1][1]};
 
 function frame(now){raf=trip.on?requestAnimationFrame(frame):0;const dt=Math.min(.1,(now-last)/1000||.016);last=now;if(document.hidden||document.documentElement.style.overflow==='hidden')return;
-  if(playing){const i=Math.floor(trip.pos),s=S[i];keep=(keep<0?scrollY:keep)+s[2]*unit/s[3]*dt;if(-top()>=ALL*unit-2)stop();else scrollTo({top:keep,behavior:'instant'})}
+  if(playing){const i=Math.floor(trip.pos),s=S[i];keep=(keep<0?scrollY:keep)+s[2]*unit/s[3]*dt;if(-top()>=ALL*unit-2){stop();if(after&&window.efFind){document.getElementById('track').scrollIntoView({behavior:'smooth'});window.efFind(after);after=0}}else scrollTo({top:keep,behavior:'instant'})}
   const q=where();if(q!==trip.pos){trip.up=q<trip.pos;moved=now}else if(now-moved>260)trip.up=false;trip.pos=q;
   if(p===null||Math.abs(q-p)>1.3){p=q;snap(q)}else p+=(q-p)*damp(11,dt);p=clamp(p,0,N-.0001);
   const i=Math.floor(p),f=p-i;trip.i=i;trip.f=f;trip.stage=clamp(i-LAB,0,5);trip.zoom=i<GLOBE?1:i>GLOBE?3.7:lerp(1,3.7,smooth(.16,.62,f));clocks(p,dt);stage(p);

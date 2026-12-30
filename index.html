@@ -309,25 +309,34 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 /* ---------- booking ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .modal.on{opacity:1;visibility:visible}
-.bk{position:relative;background:#050505;border:1px solid var(--hard);width:100%;max-width:980px;height:min(660px,94vh);display:flex;flex-direction:column;overflow:hidden;transform:translateY(14px);transition:transform .4s var(--out)}
-.modal.on .bk{transform:none}
-.bk-top{display:flex;align-items:center;gap:24px;padding:0 22px;height:54px;flex:none;border-bottom:1px solid var(--line);font-size:var(--t2)}
+.modal{padding:0!important}
+.bk{position:relative;background:#000;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.bk-scene{position:absolute;inset:0;display:none}.modal[data-at=room] #visit3d,.modal[data-at=desk] #visit3d,.modal[data-at=scan] #visit3d,.modal[data-at=chair] #visit3d,.modal[data-at=place] #place3d{display:block}
+.bk-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.bk-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 66vw 105vh at 6% 88%,rgba(0,0,0,.90),rgba(0,0,0,.72) 48%,transparent);transition:opacity .6s}
+.modal[data-at=room] .bk-veil{background:linear-gradient(90deg,rgba(0,0,0,.93) 24%,rgba(0,0,0,.72) 44%,transparent 74%)}
+.modal[data-at=scan] .bk-veil{background:linear-gradient(90deg,rgba(0,0,0,.93) 40%,rgba(0,0,0,.62) 62%,rgba(0,0,0,.25))}
+.modal[data-at=desk] .bk-veil,.modal[data-at=chair] .bk-veil{background:radial-gradient(ellipse 62vw 78vh at 8% 96%,rgba(0,0,0,.90),rgba(0,0,0,.74) 45%,transparent)}
+.modal:has(.bk-ok) .bk-veil{background:linear-gradient(90deg,rgba(0,0,0,.95) 12%,rgba(0,0,0,.74) 46%,transparent 74%)}
+.bk.watch .bk-main,.bk.watch .bk-veil{opacity:0;pointer-events:none}.bk-main{transition:opacity .45s}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bk-top{position:relative;z-index:2;display:flex;align-items:center;gap:24px;padding:0 clamp(18px,4vw,64px);height:59px;flex:none;border-bottom:1px solid var(--line);font-size:var(--t3);background:#000}
 .bk-top ol{list-style:none;display:flex;gap:18px;margin:0 auto 0 8px;color:var(--dim)}
 .bk-top li{padding:4px 0;background:linear-gradient(var(--ink),var(--ink)) 0 100%/0 1px no-repeat;transition:color .3s,background-size .4s var(--io)}
 .bk-top li.on{color:var(--ink);background-size:100% 1px}.bk-top li.done{color:var(--mute)}
 .x{width:34px;height:34px;margin:0 -10px 0 auto;font-size:0;background:linear-gradient(var(--ink),var(--ink)) 50%/16px 1px no-repeat,linear-gradient(var(--ink),var(--ink)) 50%/1px 16px no-repeat;transform:rotate(45deg);transition:transform .35s var(--io)}.x:hover{transform:rotate(135deg)}
-.bk-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}
-.bk-main{overflow:auto;padding:36px 40px;display:flex;flex-direction:column;scrollbar-width:thin}
-.bk-main>div{margin:auto 0;width:100%;animation:step .42s var(--out)}.bk-main.back>div{animation-name:stepb}
+.bk-body{position:relative;z-index:1;flex:1;display:flex;min-height:0;pointer-events:none}
+.bk-main{pointer-events:auto;overflow:auto;width:min(680px,100%);padding:32px clamp(18px,4vw,64px) clamp(24px,5vh,54px);display:flex;flex-direction:column;scrollbar-width:none}.bk-main::-webkit-scrollbar{display:none}
+.bk-main>div{margin:auto 0 0;width:100%;animation:step .42s var(--out)}.bk-main.back>div{animation-name:stepb}
 @keyframes step{from{opacity:0;transform:translateX(22px)}}@keyframes stepb{from{opacity:0;transform:translateX(-22px)}}
-.bk-main h2{font-size:clamp(22px,2.4vw,32px);margin-bottom:14px}
-.bk-main p{color:var(--mute);font-size:var(--t3)}
-.bk-count{font-size:var(--t1);color:var(--dim);display:block;margin-bottom:18px}
-.bk-yn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
-.bk-yn button{padding:28px 0;font-size:20px}
+.bk-main h2{font-size:clamp(24px,2.7vw,38px);margin-bottom:14px;text-wrap:balance}
+.bk-main p{color:var(--soft);font-size:15px;line-height:1.65;max-width:54ch}
+.bk-count{font-size:var(--t3);color:var(--soft);display:block;margin-bottom:12px}
+.bk-yn{display:grid;grid-template-columns:repeat(2,minmax(0,190px));gap:12px;margin-top:26px}
+.bk-yn button{padding:20px 0;font-size:20px;background:rgba(0,0,0,.55)}
 @media(hover:hover){.bk-yn button:hover{color:var(--bg)}.bk-yn button:hover::after{transform:none}}
-.bk-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
-.bk-st button{text-align:left;padding:14px 16px;display:block}
+.bk-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.bk-st button{text-align:left;padding:12px 14px;display:block;background:rgba(0,0,0,.55)}
 .bk-st b{display:block;font-weight:400;font-size:16px}
 .bk-st span{display:block;font-size:var(--t1);color:var(--mute);line-height:1.6;transition:color var(--fast)}
 @media(hover:hover){.bk-st button:hover{color:var(--bg)}.bk-st button:hover::after{transform:none}.bk-st button:hover span{color:#44443f}}
@@ -337,18 +346,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .bk-say li.ok span{color:var(--mute)}
 .bk-say button{flex:none}
 .bk-say i{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;margin-right:4px;animation:pop .4s var(--out)}@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.5)}}
-.bk-pad{position:relative;margin-top:12px;border:1px solid var(--line);background:var(--s1);transition:border-color var(--fast)}
+.bk-pad{position:relative;margin-top:14px;max-width:520px;border:1px solid var(--hard);background:rgba(0,0,0,.72);transition:border-color var(--fast)}
 .bk-pad:hover,.bk-pad:focus-within{border-color:var(--hard)}
 .bk-pad::after{content:"×";position:absolute;left:16px;bottom:26px;width:calc(100% - 32px);border-bottom:1px solid var(--line);color:var(--mute);font-size:15px;pointer-events:none}
 .bk-pad canvas{display:block;width:100%;height:150px;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;z-index:1;outline:0}
 .bk-sign .bk-go{margin-top:16px}
 .bk-label{display:block;font-size:var(--t2);color:var(--mute);margin:20px 0 8px}
-.bk-chip{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 13px;font-size:var(--t3);color:var(--mute);text-align:left}
+.bk-chip{background:rgba(0,0,0,.5);display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 13px;font-size:var(--t3);color:var(--mute);text-align:left}
 .bk-days{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .bk-days b{display:block;font-weight:400;font-size:var(--t2);padding-bottom:8px}
 .bk-days .bk-chip+.bk-chip{margin-top:-1px}
 .bk-go{margin-top:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.bk-card{display:block;height:min(530px,calc(94vh - 112px));width:auto;margin:0 auto;animation:card .9s var(--out)}@keyframes card{from{opacity:0;transform:perspective(900px) rotateY(-28deg) translateY(16px)}}
+.bk-card{display:block;height:min(640px,calc(100vh - 130px));height:min(640px,calc(100svh - 130px));width:auto;margin:0 auto;animation:card .9s var(--out)}@keyframes card{from{opacity:0;transform:perspective(900px) rotateY(-28deg) translateY(16px)}}
 .bk-done{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"card head" "card go";column-gap:36px;align-content:center;align-items:start}
 .bk-done #cardslot{grid-area:card}
 .bk-done .bk-head{grid-area:head;align-self:end}
@@ -367,12 +376,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .bk-sig{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--mute)}
 .bk-sig canvas{width:120px;height:48px}
 .bk-file p{margin-top:18px;font-size:var(--t1);color:var(--dim)}
-.bk-main p.bk-sim{font-size:var(--t2);line-height:1.6;margin-bottom:16px}
+.bk-main p.bk-sim{font-size:var(--t3);line-height:1.6;margin-bottom:20px}
 .bk-sim b{font-weight:400;font-size:var(--t1);color:var(--ink);border:1px solid var(--hard);padding:2px 8px;margin-right:9px;white-space:nowrap}
-.bk-main:has(.bk-ai,.bk-ok,.bk-map){padding-top:22px;padding-bottom:22px}
+.bk-main:has(.bk-ok){width:min(980px,100%)}.bk-main:has(.bk-ok)>div{margin:auto 0}
 .bk-stage{position:relative;height:270px;margin-bottom:12px}
 .bk-stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.bk-main p.bk-an{position:absolute;width:29%;font-size:var(--t2);line-height:1.5;color:var(--ink);opacity:0;transition:opacity .35s}
+.bk-main p.bk-an{position:absolute;width:31%;font-size:var(--t3);line-height:1.5;color:var(--ink);opacity:0;transition:opacity .35s}
 .bk-main p.bk-an.on{opacity:1}
 .bk-an b{display:block;font-weight:400;font-size:var(--t1);color:var(--mute);margin-bottom:2px}
 .bk-an i{font-style:normal;opacity:0}
@@ -413,7 +422,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .bk-clinics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .bk-clinics b{display:block;font-weight:400}.bk-clinics small{font-size:var(--t1);opacity:.75}
 .bk-main:has(.bk-map) .bk-go{margin-top:16px}
-.bk-note{font-size:var(--t1);color:var(--dim);flex:1;min-width:180px;line-height:1.5}
+.bk-note{font-size:var(--t2);color:var(--mute);flex:1;min-width:180px;line-height:1.5}
 .bk-push{position:absolute;top:62px;right:14px;width:min(300px,calc(100% - 28px));transform:translateY(-12px);z-index:3}
 .bk-push b{display:flex;justify-content:space-between;font-weight:500;margin-bottom:3px}
 .bk-push b span{color:var(--mute);font-weight:300}
@@ -425,16 +434,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
   html.printing #printsheet{display:block}
   #printsheet img{display:block;width:100%;height:99vh;object-fit:contain}
 }
+@media(max-height:740px) and (min-width:761px){.bk-map{height:150px}.bk-stage{height:216px}.bk-main{padding-top:20px;padding-bottom:22px}.bk-main p.bk-sim{margin-bottom:12px}}
 @media(max-width:760px){
-  .modal{padding:0}
-  .bk{height:100%;height:100dvh;border:0}
-  .bk-body{grid-template-columns:minmax(0,1fr)}
-  .bk-file{display:none}
-  .bk-main{padding:24px 20px}
+  .bk{height:100%;height:100dvh}
+  .bk-scene{inset:52px 0 auto;height:49svh}
+  .modal .bk .bk-veil,.modal[data-at] .bk-veil{background:linear-gradient(transparent calc(52px + 27svh),#000 calc(52px + 48svh))}
+  .modal[data-at=room] .bk-veil,.modal[data-at=scan] .bk-veil{background:linear-gradient(transparent calc(52px + 12svh),rgba(0,0,0,.86) calc(52px + 27svh),#000 calc(52px + 48svh))}
+  .modal[data-at=scan] .bk-veil{background:linear-gradient(rgba(0,0,0,.5) 52px,rgba(0,0,0,.86) calc(52px + 22svh),#000 calc(52px + 48svh))}
+  .modal:has(.bk-ok) .bk-veil{background:linear-gradient(transparent calc(52px + 27svh),#000 calc(52px + 48svh))}
+  .bk-top{height:52px}
+  .bk-main,.bk-main:has(.bk-ok){width:100%;padding:42svh 20px 28px}.bk-main>div,.bk-main:has(.bk-ok)>div{margin:0}
+  .modal[data-at=room] .bk-main{padding-top:25svh}.bk-main:has(#pad){padding-top:33svh}.bk-pad canvas{height:120px}.modal[data-at=place] .bk-main{padding-top:36svh}.modal[data-at=scan] .bk-main{padding-top:20px}
+  .bk-main h2{font-size:23px;margin-bottom:10px}.bk-main p{font-size:14px;line-height:1.6}.bk-yn{margin-top:18px}.bk-yn button{padding:17px 0;font-size:18px}.bk-go{margin-top:18px}
   .bk-top{gap:12px;padding:0 14px}
   .bk-top #bk-no{display:none}
   .bk-top ol{margin-left:0;gap:12px}
-  .bk-st{grid-template-columns:1fr}
+  .bk-st{grid-template-columns:1fr 1fr;gap:8px}.bk-st button{padding:10px 12px}
   .bk-days{gap:6px}
   .bk-days .bk-chip{padding:11px 8px}
   .bk-stage{height:300px}
@@ -442,7 +457,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
   .bk-metrics{grid-template-columns:1fr;gap:0}
   .bk-metrics div{display:flex;justify-content:space-between;padding:2px 0}
   .bk-metrics dd{margin:0}
-  .bk-map{height:210px}
+  .bk-map{height:150px}
   .bk-done{display:flex;flex-direction:column}
   .bk-done #cardslot{margin:6px 0 4px}
   .bk-card{height:auto;width:min(100%,320px)}
@@ -722,7 +737,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 <details><summary>What happens if I die before my line runs out?</summary><p>Your cells keep growing and your batches keep being served until the line reaches its natural limit. Your notices can be sent to someone you name in advance.</p></details>
 <details><summary>Can I change my mind?</summary><p>You can cancel at any point before your visit. Once your sample reaches the lab and the line has started, we can still stop it, but we can't give anything back. Everything grown up to that point will be destroyed rather than served.</p></details>
     <p><button type="button" class="textlink" id="faqall">Show all the questions</button></p>
-    <p class="nores" id="nores">No questions match that search. Try a shorter word, or write to us when you book a visit.</p>
+    <p class="nores" id="nores">No questions match that search. Try a shorter word, or look through the full list.</p>
     </div>
   </section>
 </div></main>
@@ -801,11 +816,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 </div></footer>
 
 <!-- =================== MODAL =================== -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Book a sampling visit"><div class="bk">
-  <header class="bk-top"><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Screening</li><li>Station</li><li>Consent</li><li>Visit</li><li>Sign</li></ol><button class="x" data-close aria-label="Close">×</button></header>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Your visit to the clinic"><div class="bk">
+  <div class="bk-scene" id="visit3d" aria-hidden="true"></div><div class="bk-scene" id="place3d" aria-hidden="true"></div><div class="bk-veil"></div>
+  <header class="bk-top"><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Visit</li><li>Questions</li><li>Station</li><li>Consent</li><li>Sign</li></ol><button class="x" data-close aria-label="Close">×</button></header>
   <div class="bk-body">
     <div class="bk-main" id="bk-main" aria-live="polite"></div>
-    <aside class="bk-file" aria-label="Your donor file">
+    <aside class="bk-file sr" aria-label="Your donor file">
       <h3>Your donor file</h3>
       <dl>
         <dt>Donor</dt><dd id="f-no"></dd>
@@ -891,56 +907,64 @@ function closeKeep(){if(!keep.classList.contains('on'))return;keep.classList.rem
 $('[data-keep]').onclick=()=>openKeep();$('[data-keepx]').onclick=closeKeep;keep.addEventListener('pointerdown',e=>{if(e.target===keep)closeKeep()});addEventListener('keydown',e=>{if(e.key==='Escape')closeKeep()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#studios"]');if(a){e.preventDefault();if(keep.classList.contains('on'))$('#studios').scrollIntoView({behavior:'smooth'});else openKeep('#studios')}});
 
-/* ---------- booking: four taps of screening, a station, consent, a thumb, a time ---------- */
+/* ---------- the visit: a clinic and a time, four questions at the desk, a station, four lines in the chair, a signature ---------- */
 const modal=$('#modal'),main=$('#bk-main');
+/* what the 3D room needs to know. at: room, desk, place, scan or chair */
+const EV=window.efVisit={on:false,quiet:false,at:'room',clinic:'',hour:null,file:[],rev:0,talkEnd:0,act:{k:''},line:0,sign:'',place:0,need(){},
+  go(at){this.at=at;modal.dataset.at=at},say(text){this.talkEnd=performance.now()/1000+.25+text.split(' ').length*.27},react(k){this.act={k,fresh:true}},
+  write(k,v,bad){const f=this.file.find(x=>x[0]===k);if(f){f[1]=v;f[2]=bad}else this.file.push([k,v,bad]);this.rev++}};
 let B=null,lastFocus,lastStep=0,timers=[];
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const Q=[
-  {k:'Painkillers',q:'Have you taken an anti-inflammatory painkiller in the last 14 days?',why:'Some of them, diclofenac and ketoprofen among them, can kill a vulture that eats them.',wait:14,hold:'That’s fine. Keep going.',note:'These drugs can kill a vulture, so we’ll move your visit back 14 days. You can still try the rest now.'},
-  {k:'Antibiotics',q:'Have you taken antibiotics in the last 30 days?',why:'Nothing left over from your medicine should reach a bird.',wait:30,hold:'That’s fine. Keep going.',note:'We’ll move your visit back 30 days, so the drug has time to leave your body. You can still try the rest now.'},
-  {k:'Lead',q:'Do you shoot with lead ammunition, or work with lead?',why:'Vultures are badly harmed by even small amounts of lead.',wait:7,hold:'That’s fine. Keep going.',note:'We’ll add a blood test to your visit. You can still try the rest now.'},
-  {k:'Age',q:'Are you 18 or older?',why:'Only adults can consent to donating.',yes:true,wait:0,hold:'Keep going anyway.',note:'A real clinic would stop here. This is a story, so try it to the end.'}];
-function file(id,text,bad){const d=$('#'+id);d.textContent=text;d.classList.toggle('bad',!!bad);d.classList.remove('new');void d.offsetWidth;d.classList.add('new')}
+  {k:'Painkillers',q:'Have you taken an anti-inflammatory painkiller in the last 14 days?',why:'Some of them, diclofenac and ketoprofen among them, can kill a vulture that eats them.',wait:14,hold:'We would send you home.',note:'These drugs can kill a vulture. A real donor would come back in 14 days, so that later date goes on your card. This is a story, so you can stay.'},
+  {k:'Antibiotics',q:'Have you taken antibiotics in the last 30 days?',why:'Nothing left over from your medicine should reach a bird.',wait:30,hold:'We would ask you to wait.',note:'The drug needs 30 days to leave your body, so that later date goes on your card. This is a story, so you can stay.'},
+  {k:'Lead',q:'Do you shoot with lead ammunition, or work with lead?',why:'Vultures are badly harmed by even small amounts of lead.',wait:7,hold:'We would test your blood first.',note:'The test takes a week, so that later date goes on your card. This is a story, so you can stay.'},
+  {k:'Age',q:'Are you 18 or older?',why:'Only adults can consent to donating.',yes:true,wait:0,hold:'We would stop here.',note:'A real clinic could not let you go on. This is a story, so you can see how it ends.'}];
+const LABEL={'f-q0':'Painkillers','f-q1':'Antibiotics','f-q2':'Lead','f-q3':'Age','f-st':'Station','f-co':'Consent','f-vi':'Visit'};
+function file(id,text,bad){if(LABEL[id])EV.write(LABEL[id],text,!!bad);const d=$('#'+id);d.textContent=text;d.classList.toggle('bad',!!bad);d.classList.remove('new');void d.offsetWidth;d.classList.add('new')}
 function screen(step,html){dropMap();timers.forEach(clearTimeout);timers=[];main.classList.toggle('back',step<lastStep);lastStep=step;main.innerHTML=`<div>${html}</div>`;main.scrollTop=0;
   $$('#bk-steps li').forEach((l,i)=>{l.className=i===step?'on':i<step?'done':''})}
 const focusFirst=()=>{const b=main.querySelector('button');b&&b.focus({preventScroll:true})};
 /* places the drawn signature inside a box, keeping its shape */
 function fit(g,img,x,y,w,h){const k=Math.min(w/img.width,h/img.height,1.6),iw=img.width*k,ih=img.height*k;g.drawImage(img,x+(w-iw)/2,y+h-ih,iw,ih)}
 
-function ask(i){B.q=i;const q=Q[i];
-  screen(0,`${i?'':'<p class="bk-sim"><b>Simulation</b>This booking is fictional. No accounts are looked up, and your answers never leave this window. If we want to keep anything, we’ll ask you first.</p>'}<span class="bk-count">Question ${i+1} of ${Q.length}${i?'':'. Are you good food?'}</span><h2>${q.q}</h2><p>${q.why}</p>
+/* every answer is seen by somebody: she nods and types it in, or lifts her eyebrows */
+const lock=()=>main.querySelectorAll('button').forEach(b=>b.disabled=true);
+function ask(i){B.q=i;const q=Q[i];EV.go('desk');EV.say(q.q);
+  screen(1,`<span class="bk-count">Question ${i+1} of ${Q.length}</span><h2>“${q.q}”</h2><p>${q.why}</p>
     <div class="bk-yn"><button data-a="0">No</button><button data-a="1">Yes</button></div>`);
-  main.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(i,b.dataset.a==='1'));focusFirst()}
-function answer(i,yes){const q=Q[i],ok=q.yes?yes:!yes;
-  file('f-q'+i,q.yes?(yes?'18 or over':'Under 18'):(yes?'Yes, wait':'None'),!ok);
-  if(ok)return i<Q.length-1?ask(i+1):stations();
-  /* no answer ends the booking */
+  main.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{b.classList.add('on');lock();answer(i,b.dataset.a==='1')});focusFirst()}
+function answer(i,yes){const q=Q[i],ok=q.yes?yes:!yes,next=()=>i<Q.length-1?ask(i+1):stations();
+  later(()=>file('f-q'+i,q.yes?(yes?'18 or over':'Under 18'):(yes?'Yes, wait':'None'),!ok),ok?550:700);
+  EV.talkEnd=0;EV.react(ok?'ok':'no');if(ok)return later(next,1150);
+  /* no answer ends the visit */
   B.wait=Math.max(B.wait,q.wait);
-  screen(0,`<h2>${q.hold}</h2><p>${q.note}</p><div class="bk-go"><button class="btn" data-x><span>Try the rest</span></button><button class="textlink" data-r>Change my answer</button></div>`);
-  main.querySelector('[data-x]').onclick=()=>i<Q.length-1?ask(i+1):stations();
-  main.querySelector('[data-r]').onclick=()=>{B.wait=0;Q.slice(0,i).forEach((p,k)=>{if($('#f-q'+k).classList.contains('bad'))B.wait=Math.max(B.wait,p.wait)});ask(i)};focusFirst()}
+  later(()=>{setDate();EV.say(q.hold);screen(1,`<h2>“${q.hold}”</h2><p>${q.note}</p><div class="bk-go"><button class="btn" data-x><span>Stay</span></button><button class="textlink" data-r>Change my answer</button></div>`);
+  main.querySelector('[data-x]').onclick=next;
+  main.querySelector('[data-r]').onclick=()=>{B.wait=0;Q.slice(0,i).forEach((p,k)=>{if($('#f-q'+k).classList.contains('bad'))B.wait=Math.max(B.wait,p.wait)});setDate();ask(i)};focusFirst()},900)}
 
-function stations(){
-  screen(1,`<h2>Where should it fly?</h2><p>Pick the place your tissue will be served. You’ll be told each time it is.</p>
-    <div class="bk-st">${STATIONS.map((s,i)=>`<button data-s="${i}"><b>${s.n}</b><span>${s.c}</span><span>${s.season}</span></button>`).join('')}</div>`);
-  main.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pickStation(+b.dataset.s));
-  if(B.pre!=null){const b=main.querySelector(`[data-s="${B.pre}"]`);b.classList.add('on');b.focus({preventScroll:true})}else focusFirst()}
-function pickStation(i){B.st=STATIONS[i];file('f-st',B.st.n);consent()}
+/* pick a place and you see it */
+function stations(){const q='Where should it fly?';EV.go('desk');EV.say(q);
+  screen(2,`<div class="bk-where"><h2>“${q}”</h2><p id="st-note">Pick the place where your tissue will be served.</p>
+    <div class="bk-st">${STATIONS.map((s,i)=>`<button data-s="${i}"><b>${s.n}</b><span>${s.c}</span></button>`).join('')}</div>
+    <div class="bk-go"><button class="btn" id="st-ok" disabled><span>Feed me here</span></button></div></div>`);
+  let i=-1;const ok=$('#st-ok'),pick=k=>{i=k;const s=STATIONS[k];EV.place=k;EV.go('place');main.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===k));$('#st-note').textContent=`${s.season}, ${s.birds}. ${s.note}`;ok.disabled=false};
+  main.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(+b.dataset.s));ok.onclick=()=>pickStation(i);
+  if(B.pre!=null)pick(B.pre);else focusFirst()}
+function pickStation(i){B.st=STATIONS[i];file('f-st',B.st.n);showStationInfo(i);assess()}
 
+/* in the chair. Each line you agree to lets the needle come closer */
 const SAY=['The bird will not know it is eating me.','Once it has been eaten, none of it can be given back.','My cells may go on growing after I die.','I am doing this for a bird that owes me nothing.'];
-function consent(){
-  screen(2,`<h2>Before we go on.</h2><p>Read each line and agree to it, one at a time.</p><ol class="bk-say" id="say"></ol>`);
-  const list=$('#say');let n=0;
-  (function next(){
-    file('f-co',`${n} of ${SAY.length}`);
-    if(n===SAY.length){file('f-co','Agreed');return later(clinic,450)}
-    const li=document.createElement('li');li.innerHTML=`<span>${SAY[n]}</span><button class="btn ghost"><span>I understand</span></button>`;list.appendChild(li);
-    const b=li.querySelector('button');b.onclick=()=>{li.className='ok';b.outerHTML='<i></i>';n++;next()};b.focus({preventScroll:true});li.scrollIntoView({block:'nearest'})})()}
+function consent(){let n=0;EV.line=0;EV.sign='';EV.go('chair');
+  (function next(){file('f-co',`${n} of ${SAY.length}`);EV.line=n;
+    if(n===SAY.length){file('f-co','Agreed');return later(sign,1200)}
+    screen(3,`<span class="bk-count">${n+1} of ${SAY.length}${n?'':'. Each yes brings the needle closer.'}</span><h2>${SAY[n]}</h2><div class="bk-go"><button class="btn"><span>I understand</span></button></div>`);
+    const b=main.querySelector('button');b.focus({preventScroll:true});b.onclick=()=>{lock();n++;later(next,n===SAY.length?0:420)}})()}
 /* the last step. The signature is the sample: how fast and how steadily the hand moves is kept, its shape is not. */
 function sign(){
   const touch=matchMedia('(pointer:coarse)').matches,F=efOne;
   if(F.mine){B.no=tag(F.mine.n);return done()}
-  screen(4,`<div class="bk-sign"><h2>Last step. Sign here.</h2><p>Draw your signature with your ${touch?'finger':'mouse'}.</p>
+  EV.go('chair');EV.line=4;screen(4,`<div class="bk-sign"><h2>Sign, and it begins.</h2><p>Draw your signature with your ${touch?'finger':'mouse'}. The needle is waiting for it.</p>
     <div class="bk-pad"><canvas id="pad" tabindex="0" aria-label="Signature box. You can also draw with the arrow keys."></canvas></div>
     <p class="bk-keep"><b>What we keep:</b> how fast and how steadily your hand moves, the time, your station and a new donor number. <b>What we don’t keep:</b> the shape of your signature, your name and your answers.${F.tryout?' <b>This is a try-out, so nothing is sent.</b>':''}</p>
     <div class="bk-go"><button class="btn" id="sig-ok" disabled><span>Sign and give</span></button><button class="textlink" id="sig-clear">Clear</button><button class="textlink" id="sig-no">Finish without giving</button></div></div>`);
@@ -954,28 +978,30 @@ function sign(){
   const accept=()=>{if(B.signed)return;const hand=window.efHand&&window.efHand(pts);if(!hand){$('.bk-sign p').textContent='That was too quick to read. Clear it and sign a little more slowly.';return}B.signed=true;
     const p=8*dpr,x=Math.max(0,box[0]-p),y=Math.max(0,box[1]-p),w=Math.min(cv.width,box[2]+p)-x,h=Math.min(cv.height,box[3]+p)-y;
     B.sig=document.createElement('canvas');B.sig.width=w;B.sig.height=h;B.sig.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);
-    fit($('#f-sig').getContext('2d'),B.sig,0,0,240,96);later(()=>gift(pts,hand),350)};
+    fit($('#f-sig').getContext('2d'),B.sig,0,0,240,96);
+    /* first the needle does what it came for */
+    lock();const run=B,t0=performance.now(),there=!!$('#visit3d canvas')&&$('#visit3d').offsetHeight>0;EV.sign='go';later(()=>$('.bk').classList.add('watch'),300);(function wait(){if(run!==B)return;const w=performance.now()-t0;if(!there||w>9000||w>2600&&EV.took)return gift(pts,hand);later(wait,120)})()};
   cv.onpointerdown=e=>{if(B.signed||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);pen++;last=at(e);line(last,[last[0]+.1,last[1]],e.timeStamp)};
   cv.onpointermove=e=>{if(!last||B.signed)return;for(const q of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]){const p=at(q);line(last,p,q.timeStamp);last=p}};
   cv.onpointerup=cv.onpointercancel=()=>last=null;
   /* arrow keys draw too */
   cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||B.signed)return;e.preventDefault();if(!key){key=[cv.width*.2,cv.height*.5];pen++}const b=[Math.max(8,Math.min(cv.width-8,key[0]+d[0]*9*dpr)),Math.max(8,Math.min(cv.height-8,key[1]+d[1]*9*dpr))];line(key,b,e.timeStamp);key=b};
-  ok.onclick=accept;$('#sig-clear').onclick=reset;$('#sig-no').onclick=()=>{B.no='EF-2034-00000';B.none=true;done()};
+  ok.onclick=accept;$('#sig-clear').onclick=reset;$('#sig-no').onclick=()=>{EV.sign='stop';B.no='EF-2034-00000';B.none=true;done()};
   reset();cv.focus({preventScroll:true})}
 /* the room goes quiet, and the signature turns into a feather */
 function gift(pts,hand){
   const run=B,bk=modal,words=$('#gift-say'),go=$('#gift-go'),live=()=>run===B&&modal.classList.contains('on');
   const say=h=>{if(!live())return;words.classList.remove('in');void words.offsetWidth;words.innerHTML=h;words.classList.add('in')};
   const kept=b=>{b.feather&&(B.no=tag(b.feather.n));$('#bk-no').textContent=$('#f-no').textContent=B.no};
-  bk.classList.add('quiet');go.innerHTML='';
+  bk.classList.add('quiet');EV.quiet=true;go.innerHTML='';
   const act=window.efGift&&window.efGift.begin($('#gift'),{pts,say,done(f,seat,where){if(!live())return;
     say(`<b translate="no">${tag(f.n)}</b> is on the ${where}. ${f.n===1?'You are the first person on this bird.':'It stays until 72 more people have given.'}`);
-    go.innerHTML='<button class="btn" data-t><span>Take my ticket</span></button><button class="textlink" data-c>Close</button>';go.querySelector('[data-t]').onclick=()=>{hush();done()};go.querySelector('[data-c]').onclick=closeModal;go.querySelector('[data-t]').focus({preventScroll:true})}});
+    go.innerHTML='<button class="btn" data-t><span>Take my card</span></button><button class="textlink" data-c>Close</button>';go.querySelector('[data-t]').onclick=()=>{hush();done()};go.querySelector('[data-c]').onclick=closeModal;go.querySelector('[data-t]').focus({preventScroll:true})}});
   B.act=act;const body={s:STATIONS.indexOf(B.st),...hand};
   const send=()=>efOne.give(body).then(r=>{if(!live())return;kept(r);if(act)act.answer(r);else{hush();done()}}).catch(e=>{console.warn(e);if(!live())return;later(()=>{say(e.status===429?'Too many people signed from your network just now, so nothing was kept.':'We couldn’t reach the bird, so nothing was kept.');
     go.innerHTML='<button class="btn" data-r><span>Try again</span></button><button class="textlink" data-n>Finish without giving</button>';go.querySelector('[data-r]').onclick=()=>{go.innerHTML='';say('Trying again…');send()};go.querySelector('[data-n]').onclick=()=>{hush();B.no='EF-2034-00000';B.none=true;done()}},1200)});
   send()}
-function hush(){modal.classList.remove('quiet');if(B&&B.act){B.act.stop();B.act=null}}
+function hush(){modal.classList.remove('quiet');$('.bk').classList.remove('watch');EV.quiet=false;if(B&&B.act){B.act.stop();B.act=null}}
 
 /* ---------- where the donor is: guessed from the time zone, or given by the donor ---------- */
 const CITY={'Asia/Seoul':['Seoul',37.57,126.98],'Asia/Tokyo':['Tokyo',35.68,139.76],'Asia/Shanghai':['Shanghai',31.23,121.47],'Asia/Ulaanbaatar':['Ulaanbaatar',47.92,106.92],'Asia/Kathmandu':['Kathmandu',27.72,85.32],
@@ -989,13 +1015,13 @@ let leaf=null,map=null,layer=null;
 function loadMap(){return leaf||(leaf=new Promise((ok,no)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>ok(window.L);s.onerror=()=>{leaf=null;no()};document.head.appendChild(s)}))}
 function dropMap(){if(map){map.remove();map=layer=null}}
-function clinic(){
-  B.clinics=B.clinics||clinics(B.here);B.clinic=B.clinic||B.clinics[0];
-  screen(3,`<h2>Find your clinic.</h2><p>The map is real. The clinics are invented.</p>
+function clinic(){EV.go('room');
+  B.clinics=B.clinics||clinics(B.here);
+  screen(0,`<p class="bk-sim"><b>Simulation</b>This visit is fictional. No accounts are looked up, and your answers never leave this window. If we want to keep anything, we’ll ask you first.</p><h2>Find your clinic.</h2><p>The map is real. The clinics are invented.</p>
     <div class="bk-map" id="map"></div>
     <div class="bk-loc"><span id="where"></span><button class="textlink" id="locate">Use my location</button></div>
     <div class="bk-clinics" id="clinics"></div>
-    <div class="bk-go"><button class="btn" id="to-time"><span>Choose a time</span></button><span class="bk-note">Your location stays in this window. The map pictures come from OpenStreetMap, which can tell what area is on screen.</span></div>`);
+    <div class="bk-go"><button class="btn" id="to-time" disabled><span>Choose a time</span></button><span class="bk-note">Your location stays in this window. The map pictures come from OpenStreetMap, which can tell what area is on screen.</span></div>`);
   const run=B;
   const pins=()=>{if(!map)return;layer.clearLayers();const L=window.L,pt=c=>[c.la,c.lo];
     L.marker(pt(B.here),{icon:L.divIcon({className:'pin-you',iconSize:[14,14]}),title:'You'}).addTo(layer);
@@ -1005,14 +1031,15 @@ function clinic(){
   const draw=()=>{$('#where').textContent=B.here.src==='gps'?'Clinics near you.':B.here.src==='pin'?'Clinics near your pin.':`Clinics around ${B.here.city}. Tap the map to move.`;
     $('#clinics').innerHTML=B.clinics.map((c,i)=>`<button class="bk-chip${c===B.clinic?' on':''}" data-c="${i}"><span><b>${c.n}</b><small>${c.km} km away</small></span></button>`).join('');
     main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(B.clinics[+b.dataset.c]));
-    file('f-cl',B.clinic.n);pins()};
+    /* the name goes up on the board in the room */
+    file('f-cl',B.clinic?B.clinic.n:'');EV.clinic=B.clinic?B.clinic.n:'';EV.rev++;$('#to-time').disabled=!B.clinic;pins()};
   const choose=c=>{B.clinic=c;draw()};
-  const move=here=>{B.here=here;B.clinics=clinics(here);B.clinic=B.clinics[0];draw()};
+  const move=here=>{B.here=here;B.clinics=clinics(here);B.clinic=null;draw()};
   draw();
   $('#locate').onclick=()=>{const fail=()=>{if(run===B&&$('#where'))$('#where').textContent='Couldn’t get your location. Tap the map to move.'};
     if(!navigator.geolocation)return fail();$('#where').textContent='Finding you…';
     navigator.geolocation.getCurrentPosition(p=>{if(run===B&&$('#where'))move({la:+p.coords.latitude.toFixed(2),lo:+p.coords.longitude.toFixed(2),src:'gps'})},fail,{timeout:8000})};
-  $('#to-time').onclick=visit;$('#to-time').focus({preventScroll:true});
+  $('#to-time').onclick=visit;focusFirst();
   loadMap().then(L=>{const el=$('#map');if(run!==B||!el||map)return;
     map=L.map(el,{scrollWheelZoom:false});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
@@ -1021,19 +1048,20 @@ function clinic(){
     later(()=>{if(map){map.invalidateSize();pins()}},600)
   }).catch(()=>{const el=$('#map');if(el)el.textContent='The map couldn’t load. You can still choose a clinic below.'})}
 
+/* the date moves if an answer means waiting */
+const dayName=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''),openDay=d=>{while(!(d.getDay()%6))d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);return d};
+function setDate(){if(!B.day)return;const d=openDay(new Date(2034,0,B.day.getDate()+B.wait));B.slot=`${dayName(d)}, ${B.time}`;file('f-vi',B.slot,B.wait>0)}
 function visit(){
-  const days=[];let d=new Date(2034,0,10+B.wait);
-  while(days.length<3){if(d.getDay()%6)days.push(d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''));d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
+  const days=[];let d=new Date(2034,0,10);while(days.length<3){d=openDay(d);days.push(d);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
   const times=[['09:20','13:40'],['10:40','16:10'],['11:00','17:30']];
-  B.slot=B.slot||`${days[0]}, ${times[0][0]}`;
-  screen(3,`<h2>Pick a time.</h2><p>${B.clinic.n} has these openings${B.wait?`, after your ${B.wait}-day wait`:''}.</p>
-    <span class="bk-label">Visit</span><div class="bk-days">${days.map((day,i)=>`<div><b>${day}</b>${times[i].map(h=>`<button class="bk-chip" data-t="${day}, ${h}">${h}</button>`).join('')}</div>`).join('')}</div>
-    <p style="margin-top:22px">Your donor pack includes a tattoo voucher. If you’d like a tattoo, show your donor card at a partner tattoo studio once the dot has healed.</p>
+  screen(0,`<h2>Pick a time.</h2><p>${B.clinic.n} has these openings.</p>
+    <div class="bk-days">${days.map((day,i)=>`<div><b>${dayName(day)}</b>${times[i].map(h=>`<button class="bk-chip" data-d="${i}" data-t="${h}">${h}</button>`).join('')}</div>`).join('')}</div>
     <label class="bk-label" for="bk-name">Name on your card, if you like</label><input id="bk-name" maxlength="24" autocomplete="off">
-    <div class="bk-go"><button class="btn" id="bk-book"><span>Book my visit</span></button><button class="textlink" id="bk-back">Change clinic</button></div>`);
-  const sync=()=>{main.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===B.slot));file('f-vi',B.slot)};
-  main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{B.slot=b.dataset.t;sync()});
-  sync();$('#bk-back').onclick=clinic;$('#bk-book').focus({preventScroll:true});$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();assess()};window.efGift&&window.efGift.ready($('#gift'))}
+    <div class="bk-go"><button class="btn" id="bk-book" disabled><span>Walk in</span></button><button class="textlink" id="bk-back">Change clinic</button></div>`);
+  /* the light in the room and the clock on the wall follow the time you pick */
+  const sync=()=>{main.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!B.day&&b.dataset.t===B.time));$('#bk-book').disabled=!B.day;if(B.day){const[h,m]=B.time.split(':');EV.hour=+h+m/60;setDate()}};
+  main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{B.day=days[+b.dataset.d];B.time=b.dataset.t;sync()});
+  $('#bk-name').value=B.name;sync();$('#bk-back').onclick=clinic;focusFirst();$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();ask(0)};window.efGift&&window.efGift.ready($('#gift'))}
 
 /* a drawn stand-in for a body scan: nothing is measured, every number is invented */
 function figure(){const r=efBird.seeded(5),P=[],cap=(a,b,rx,rz,n)=>{for(let i=0;i<n;i++){const t=r(),q=r()*6.283;P.push([a[0]+(b[0]-a[0])*t+Math.cos(q)*rx,a[1]+(b[1]-a[1])*t,Math.sin(q)*rz])}};
@@ -1062,8 +1090,8 @@ function assess(){
   B.score=(B.wait?82:91)+Math.floor(Math.random()*7);
   const rows=[['Drug residue',drug?`Clears in ${drug} days`:'None expected'],['Lead',bad(2)?'Test needed':'Low risk'],
     ['Cell growth',`About ${190+Math.floor(Math.random()*40)} meals`],['Station match',B.st.n],['Taste','Vultures don’t say']];
-  const finds=findings(drug);
-  screen(3,`<div class="bk-ai"><h2>AI is assessing your suitability…</h2>
+  const finds=findings(drug);EV.go('scan');EV.talkEnd=0;
+  screen(2,`<div class="bk-ai"><h2>AI is assessing your suitability…</h2>
     <p class="bk-sim"><b>Simulation</b>No camera, body scan or account lookup is running. We cannot see your Instagram or anything else. Every finding and score here is made up.</p>
     <div class="bk-stage"><canvas id="scan" aria-hidden="true"></canvas>${finds.map(f=>`<p class="bk-an ${f.pos}${f.flag?' flag':''}"><b>${f.src}</b><span></span></p>`).join('')}</div>
     <dl class="bk-metrics">${rows.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>
@@ -1094,7 +1122,7 @@ function assess(){
       g.stroke();if(age>500){g.beginPath();g.arc(x,y,3.5,0,6.283);g.stroke()}});
     cells.forEach((c,i)=>c.classList.toggle('ok',k>.14+i*.15));
     $('#ai-n').textContent=Math.round(B.score*Math.min(1,k/.96));$('#ai-bar').style.transform=`scaleX(${k})`;
-    if(k<1)requestAnimationFrame(frame);else later(sign,1800)})(t0)}
+    if(k<1)requestAnimationFrame(frame);else later(consent,1800)})(t0)}
 
 /* ---------- the globe on the card: from the donor to the station ---------- */
 const STLL=[[45.7,108.7],[39.85,-6],[27.5,84.4],[38.2,127.3],[34.97,128.32],[36.78,126.45]],RAD=Math.PI/180;
@@ -1148,7 +1176,7 @@ function card(c,t){
   g.strokeStyle='rgba(240,240,236,.3)';g.setLineDash([10,12]);g.beginPath();g.moveTo(48,1268);g.lineTo(W-48,1268);g.stroke();g.setLineDash([]);
   g.fillStyle='#fff';g.fillRect(30,1308,W-60,176);
   code39(g,B.no,(W-code39Width(B.no,3))/2,1326,3,112,'#000');put(B.no,W/2,1470,23,'#000','center');
-  put('Show this image at the clinic or studio.',W/2,1546,28,ink,'center');
+  put('Show this image at a partner tattoo studio.',W/2,1546,28,ink,'center');
   put('A speculative artwork by Byoungjae Kim. Nothing here is redeemable.',W/2,1592,18,'#6f6f6a','center')}
 
 /* ---------- print: one Letter sheet that folds twice into a 4.25 by 5.5 inch card ---------- */
@@ -1164,12 +1192,12 @@ function sheet(){
     globe(g,W/2,630,370,{bg:'#fff',land:'#444',line:'#999',ink,accent:'#c0392b'},1.6);
     text(B.no,M,1140,88);if(B.name)text(B.name,M,1210,46);text(`${km().toLocaleString('en-US')} km from you to ${B.st.n}`,M,1278,36,soft);
     if(B.sig){const k=document.createElement('canvas');k.width=B.sig.width;k.height=B.sig.height;const kg=k.getContext('2d');kg.drawImage(B.sig,0,0);kg.globalCompositeOperation='source-in';kg.fillStyle=ink;kg.fillRect(0,0,k.width,k.height);fit(g,k,M,1310,520,150)}
-    rule(1470);text('Signature',M,1510,28,soft);text('Speculative artwork. Not a real appointment.',M,1572,28,soft)});
+    rule(1470);text('Signature',M,1510,28,soft);text('Speculative artwork. No visit took place.',M,1572,28,soft)});
   /* back cover, bottom left. The two inside pages stay blank. */
   panel(0,H,false,()=>{text('Your visit',M,170,56);let y=280;
     for(const[k,v]of[['Clinic',`${B.clinic.n}, ${B.clinic.km} km away`],['When',B.slot.replace(',',' 2034,')],['Feeding station',`${B.st.n}, ${B.st.c}`]]){text(k,M,y,30,soft);y=wrap(v,M,y+54,40)+30}
-    rule(y-20);y+=50;text('Before you come',M,y,40);y+=68;
-    for(const s of['No anti-inflammatory painkillers for 14 days.','No antibiotics for 30 days.','Tell us if you work with lead.'])y=wrap('· '+s,M,y,30)+10;
+    rule(y-20);y+=50;text('Looking after your dot',M,y,40);y+=68;
+    for(const s of['Keep the arm dry for a day.','The dot heals in about two weeks.','Your first meal reaches a vulture in about seventy days.'])y=wrap('· '+s,M,y,30)+10;
     y+=20;g.setLineDash([18,12]);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(M,y,W-M*2,350);g.setLineDash([]);
     text('Tattoo voucher',M+40,y+66,40);wrap('Show this, or the card image on your phone, at a partner studio once your dot has healed.',M+40,y+116,27,ink,W-M*2-80);
     code39(g,B.no,(W-code39Width(B.no,4))/2,y+198,4,86,ink);g.textAlign='center';text(`${B.no}. Part of an artwork, not redeemable.`,W/2,y+322,25,soft);g.textAlign='left';
@@ -1184,12 +1212,12 @@ function printCard(){
   (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>window.print())}
 
 function done(){
-  const c=document.createElement('canvas'),run=B;c.width=840;c.height=1640;card(c,0);c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
-  screen(4,`<div class="bk-done"><div class="bk-head"><div class="bk-ok" role="status"><button type="button" id="okmark" aria-label="Accepted. Play the animation again."></button><div><h2>You’re booked.</h2><p class="bk-match"><em>Accepted</em> at ${B.score}% donor match</p></div></div>
-    ${B.none?'<p>You finished without giving, so nothing was kept. This ticket is only a picture.</p>':'<p>The clinic and the visit on this ticket are part of the story. <b>Your feather is real</b>, and the number on the ticket is how you find it again.</p>'}
-    <p>${B.wait?`Keep the ${B.wait} days before your visit clear. `:''}In the story, your first meal reaches a vulture about seventy days after it.</p></div>
+  EV.place=STATIONS.indexOf(B.st);EV.card=true;EV.go('place');const c=document.createElement('canvas'),run=B;c.width=840;c.height=1640;card(c,0);c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
+  screen(4,`<div class="bk-done"><div class="bk-head"><div class="bk-ok" role="status"><button type="button" id="okmark" aria-label="Accepted. Play the animation again."></button><div><h2>${B.none?'You kept all of you.':'You gave.'}</h2><p class="bk-match"><em>Accepted</em> at ${B.score}% donor match</p></div></div>
+    ${B.none?'<p>You finished without giving, so nothing was kept. This card is only a picture.</p>':'<p>The clinic and the visit are part of the story. <b>Your feather is real</b>, and the number on the card is how you find it again.</p>'}
+    ${B.none?'':'<p>In the story, a courier has your sample now. It has seventy days ahead of it.</p>'}</div>
     <div id="cardslot"></div>
-    <div class="bk-go"><button class="btn" id="bk-save"><span>Save the image</span></button><button class="textlink" id="bk-print">Print a folding card</button>${B.none?'':'<button class="textlink" id="bk-follow">See my feather</button>'}<button class="textlink" data-x>Close</button></div></div>`);
+    <div class="bk-go"><button class="btn" id="bk-follow"><span>${B.none?'See what would happen':'Follow my piece'}</span></button><button class="textlink" id="bk-save">Save the card</button><button class="textlink" id="bk-print">Print it to fold</button><button class="textlink" data-x>Close</button></div></div>`);
   $('#cardslot').appendChild(c);
   (function spin(now){if(run!==B||!c.isConnected||!modal.classList.contains('on'))return;card(c,now/1000);requestAnimationFrame(spin)})(performance.now());
   $('#bk-print').onclick=printCard;
@@ -1199,23 +1227,25 @@ function done(){
   $('#bk-save').onclick=()=>c.toBlob(blob=>{const name=`eternal-flight-${run.no}.png`,file=new File([blob],name,{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
     const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
-  if(!B.none)$('#bk-follow').onclick=()=>{const no=B.no;closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};
-  main.querySelector('[data-x]').onclick=closeModal;$('#bk-save').focus({preventScroll:true});
-  later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>See you ${B.slot} at ${B.clinic.n}. No painkillers until then, please. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
+  /* the journey goes on from where the visit ended: the lab, your station, your feather */
+  $('#bk-follow').onclick=()=>{const n=B.none?0:+B.no.slice(-5);closeModal();showView('details');history.replaceState(null,'','#how');setTimeout(()=>window.efTrip&&window.efTrip.follow(n),650)};
+  main.querySelector('[data-x]').onclick=closeModal;$('#bk-follow').focus({preventScroll:true});
+  if(!B.none)later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>Your sample has left ${B.clinic.n}. Keep the arm dry today. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
 
 window.openModal=openModal;
 function openModal(o={}){closeKeep();lastFocus=document.activeElement;window.efLand&&window.efLand();
-  B={sig:null,here:guess(),clinic:null,clinics:null,no:'New donor',wait:0,pre:o.station,name:'',slot:'',signed:false};
+  B={sig:null,here:guess(),clinic:null,clinics:null,no:'New donor',wait:0,pre:o.station,name:'',slot:'',day:null,time:'',signed:false};
+  Object.assign(EV,{on:true,live:false,quiet:false,clinic:'',hour:null,file:[],talkEnd:0,act:{k:''},line:0,sign:'',took:false,card:false});EV.rev++;EV.go('room');EV.need();$('.bk').classList.remove('watch');
   $('#bk-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-no').textContent=B.no;
   $('#f-sig').getContext('2d').clearRect(0,0,240,96);$('#bk-push').classList.remove('on');
   modal.classList.remove('quiet');
-  modal.classList.add('on');document.documentElement.style.overflow='hidden';if(efOne.mine)again();else ask(0)}
+  modal.classList.add('on');document.documentElement.style.overflow='hidden';if(efOne.mine)again();else clinic()}
 /* one person, one feather */
 function again(){const no=tag(efOne.mine.n);$('#bk-no').textContent=$('#f-no').textContent=no;
-  screen(0,`<h2>You have already given.</h2><p>Each person gives once. Your feather is number ${no}.</p><div class="bk-go"><button class="btn" data-x><span>See my feather</span></button><button class="textlink" data-r>Look at the booking again</button></div>`);
-  main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};main.querySelector('[data-r]').onclick=()=>ask(0);focusFirst()}
-function closeModal(){dropMap();hush();document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
-$$('[data-open]').forEach(b=>b.addEventListener('click',()=>openModal()));
+  screen(0,`<h2>You have already given.</h2><p>Each person gives once. Your feather is number ${no}.</p><div class="bk-go"><button class="btn" data-x><span>See my feather</span></button><button class="textlink" data-r>Go through the visit again</button></div>`);
+  main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};main.querySelector('[data-r]').onclick=clinic;focusFirst()}
+function closeModal(){dropMap();hush();EV.on=false;document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
+$$('[data-open]').forEach(b=>{b.addEventListener('click',()=>openModal());/* the room is made ready while the hand is still on its way */b.addEventListener('pointerenter',()=>EV.need(),{once:true})});
 $('[data-close]').onclick=$('.gift-x').onclick=closeModal;{let down=null;modal.addEventListener('pointerdown',e=>down=e.target,true);modal.onclick=e=>{if(e.target===modal&&down===modal)closeModal()}}
 document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
   if(e.key==='Escape')closeModal()});
@@ -1250,7 +1280,7 @@ efOne.on(o=>{if(!$('#res').innerHTML&&!o.mine){$('#res').innerHTML='<p class="sm
 const since=(a,b=Date.now())=>{const m=Math.max(1,(b-a)/6e4),f=(n,u)=>`${Math.round(n)} ${u}${Math.round(n)===1?'':'s'}`;return m<60?f(m,'minute'):m<1440?f(m/60,'hour'):f(m/1440,'day')};
 $('#trackf').onsubmit=async e=>{e.preventDefault();const res=$('#res'),bird=window.efFlock;
   const v=($('#tid').value||'').trim().toUpperCase(),m=v.match(/^EF-2034-(\d{5})$/);
-  if(!m){const f=$('#trackf');f.classList.remove('no');void f.offsetWidth;f.classList.add('no');res.innerHTML='<p class="small">That doesn’t look like a donor number. It should look like EF-2034-00001, with two dashes. You’ll find it on your ticket.</p>';return}
+  if(!m){const f=$('#trackf');f.classList.remove('no');void f.offsetWidth;f.classList.add('no');res.innerHTML='<p class="small">That doesn’t look like a donor number. It should look like EF-2034-00001, with two dashes. You’ll find it on your donor card.</p>';return}
   const n=+m[1];let f=null;try{f=await efOne.find(n)}catch(err){res.innerHTML='<p class="small">We couldn’t reach the bird just now. Try again in a moment.</p>';return}
   bird&&bird.focus(f&&!f.fell?n:0);if(f&&!f.fell)$('#flock').scrollIntoView({block:'nearest',behavior:'smooth'});
   if(!f){res.innerHTML=`<p class="small">Nobody has the number ${v} yet.</p>`;return}

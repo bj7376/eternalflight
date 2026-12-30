@@ -1,11 +1,11 @@
 /* The people of the site scenes, from photographs of real skin and cloth.
    Bodies and textures: Microsoft Rocketbox Avatar Library, (c) 2020 Microsoft, MIT licence (see LICENSES.txt). They were repacked, and moved to the site's skeleton:
-   the sixteen bones of people.js drive them, plus two collar bones and thirty finger bones. */
+   the sixteen bones of people.js drive them, plus two collar bones, thirty finger bones and nine for the face. */
 import * as THREE from 'three';
 import {Crowd,N} from './people.js';
 import {bytes} from './vulture.js';
 import {quality,alive} from './gfx.js';
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),NB=48,files=new Map(),small=()=>quality.touch||!quality.tier;
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),NB=57,files=new Map(),small=()=>quality.touch||!quality.tier;
 const img=(u,srgb)=>new THREE.TextureLoader().loadAsync(new URL(u,import.meta.url).href).then(t=>{t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.flipY=false;t.anisotropy=quality.by(2,2,1,4);t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t});
 /** Unpacks folk_<name>.bin and its pictures */
 const person=n=>files.get(n)||files.set(n,(async()=>{const q=small()?'_s':'',b=await bytes(new URL(`folk_${n}.bin`,import.meta.url)),hl=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),v=h.v;let o=4+hl;
@@ -20,13 +20,13 @@ const MOVE=`mat4 hM=hB(aB.x)*aW.x+hB(aB.y)*aW.y+hB(aB.z)*aW.z+hB(aB.w)*aW.w;vK=a
 /* skin scatters light: the edge of a shadow turns red, and thin parts glow a little. Cloth catches light at its edges */
 const LIGHT=`{vec3 vd=normalize(vViewPosition);float ndv=clamp(dot(normal,vd),0.,1.);
   #if NUM_DIR_LIGHTS>0
-  for(int i=0;i<NUM_DIR_LIGHTS;i++){float nl=dot(normal,directionalLights[i].direction),w=max(0.,(nl+.4)/1.4)-max(0.,nl);reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[i].color*w*vec3(.42,.13,.07)*skinK;}
+  for(int i=0;i<NUM_DIR_LIGHTS;i++){float nl=dot(normal,directionalLights[i].direction),w=max(0.,(nl+.4)/1.4)-max(0.,nl);reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[i].color*w*vec3(.30,.11,.065)*skinK;}
   #endif
   reflectedLight.indirectDiffuse+=vec3(.20,.06,.04)*diffuseColor.rgb*pow(1.-ndv,2.)*(irradiance+.1)*skinK;
   reflectedLight.indirectDiffuse+=diffuseColor.rgb*pow(1.-ndv,3.)*.45*(irradiance+vec3(.02))*(1.-skinK)*step(vK.x,1.5);}`;
 /** Same calls as Crowd (set, joints, hide, flush, bones). who: [{as:'nurse'}, ...] */
 export class Cast extends Crowd{
-  constructor(who,o={}){super(who,{env:o.env,bare:true});const n=who.length;this.grip=Array.from({length:n},()=>new THREE.Vector4());this.full=new Float32Array(NB*12*n);this.ft=new THREE.DataTexture(this.full,NB*3,n,THREE.RGBAFormat,THREE.FloatType);this.ft.needsUpdate=true;this.who=[];
+  constructor(who,o={}){super(who,{env:o.env,bare:true});const n=who.length;this.grip=Array.from({length:n},()=>new THREE.Vector4());this.full=new Float32Array(NB*12*n);this.ft=new THREE.DataTexture(this.full,NB*3,n,THREE.RGBAFormat,THREE.FloatType);this.ft.needsUpdate=true;this.who=[];this.face=who.map(()=>({jaw:0,lid:0,ex:0,ey:0,brow:0,smile:0}));
     this.mesh=new THREE.Group();this.mats=who.map((d,i)=>this.stuff(i,d,o));
     this.ready=Promise.all(who.map((d,i)=>person(d.as).then(p=>{const{main,depth}=this.mats[i],U=main.userData.u;U.uMap.value=p.map;U.uNor.value=p.nmap;U.uHair.value=p.hair||p.map;main.defines.FULLSKIN=p.nmap?1:0;
       const m=new THREE.Mesh(p.g,main);m.customDepthMaterial=depth;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;this.who[i]=p.h;this.finish(i);this.ft.needsUpdate=true;this.mesh.add(m)}))).then(()=>o.then&&o.then(this)).catch(e=>console.error(e))}
@@ -51,13 +51,18 @@ float roughnessFactor=mix(mix(.92,.60,clamp(gloss*3.,0.,1.)),mix(.62,.44,clamp(g
   /** The full set of bones of one person: ours, then collar bones and fingers, each times the matrix that brings the body to our resting pose. */
   finish(i){const h=this.who[i];if(!h)return;const R=this.bones,F=this.full,at=i*NB*12;
     for(let b=0;b<16;b++)mul(R,(i*N+b)*12,h.pre[b],0,F,at+b*12);for(let s=0;s<2;s++)mul(R,(i*N+2)*12,h.pre[46+s],0,F,at+(46+s)*12);
+    /* the face: everyone blinks, and the eyes are never quite still */
+    const e=this.face[i],T=performance.now()/1000+i*1.73,bl=T%(3.3+i*.7),lid=Math.max(e.lid,bl<.17?1-Math.abs(bl/.085-1):0),dart=Math.floor(T*.9+i),ex=e.ex+(Math.sin(dart*12.9)*.5)*.05,ey=e.ey+Math.sin(dart*7.3)*.02,[J,R0,L0]=h.face,head=(i*N+3)*12;
+    const put=(b,m)=>{mul(R,head,m,0,m34,0);mul(m34,0,h.pre[b],0,F,at+b*12)},shift=(x,y,z)=>{I34(t34);t34[3]=x;t34[7]=y;t34[11]=z;return t34};
+    put(48,turnAt(J,XA,e.jaw*.20,t34));for(let s=0;s<2;s++){const E=s?L0:R0;put(49+s,turnAt(E,XA,lid*.80+Math.max(0,ey)*.6,t34));turnAt(E,YA,ex,t34);turnAt(E,XA,ey,u34);mul(t34,0,u34,0,c34,0);put(51+s,c34)}
+    put(53,shift(0,e.brow*.0045,0));put(54,shift(0,e.brow*.0030,0));for(let s=0;s<2;s++){turnAt(J,XA,e.jaw*.07,c34);c34[3]+=(s?1:-1)*(e.smile*.0030-e.jaw*.0012);c34[7]+=e.smile*.0032;c34[11]-=e.smile*.0014;put(55+s,c34)}
     const g=this.grip[i];for(let s=0;s<2;s++){const hand=(i*N+(s?9:6))*12,gx=s?g.z:g.x,gy=s?g.w:g.y,ax=h.ax[s];
       for(let f=0;f<5;f++){const fi=f?(4-f)/3:1,cu=f?gx+gy*Math.sin(fi*4.2+.4):gx;I34(c34);
         for(let k=0;k<3;k++){const a=f?cu*[.62,.78,.42][k]+(k?.05:0)-(f===1?.10*cu:0):cu*[.10,.22,.30][k];turnAt(h.fj[s][f*3+k],f?ax:TH[s],f?a:a,t34);mul(c34,0,t34,0,u34,0);c34.set(u34);mul(R,hand,c34,0,m34,0);mul(m34,0,h.pre[16+s*15+f*3+k],0,F,at+(16+s*15+f*3+k)*12)}}}}
   hide(i){super.hide(i)}
   flush(){for(let i=0;i<this.n;i++)this.finish(i);this.ft.needsUpdate=true}}
 /* 3 by 4 matrices, row by row */
-const c34=new Float32Array(12),t34=new Float32Array(12),u34=new Float32Array(12),m34=new Float32Array(12),I34=m=>{m.fill(0);m[0]=m[5]=m[10]=1};
+const XA=[1,0,0],YA=[0,1,0],c34=new Float32Array(12),t34=new Float32Array(12),u34=new Float32Array(12),m34=new Float32Array(12),I34=m=>{m.fill(0);m[0]=m[5]=m[10]=1};
 function mul(A,a,B,b,O,o){for(let r=0;r<3;r++){const x=A[a+r*4],y=A[a+r*4+1],z=A[a+r*4+2],w=A[a+r*4+3];for(let c=0;c<4;c++)O[o+r*4+c]=x*B[b+c]+y*B[b+4+c]+z*B[b+8+c]+(c===3?w:0)}}
 const TH=[[.35,-.25,-.9],[.35,.25,.9]].map(a=>{const l=Math.hypot(...a);return a.map(x=>x/l)});
-function turnAt(p,ax,a,O){const c=Math.cos(a),s=Math.sin(a),t=1-c,[x,y,z]=ax;O[0]=t*x*x+c;O[1]=t*x*y-s*z;O[2]=t*x*z+s*y;O[4]=t*x*y+s*z;O[5]=t*y*y+c;O[6]=t*y*z-s*x;O[8]=t*x*z-s*y;O[9]=t*y*z+s*x;O[10]=t*z*z+c;for(let r=0;r<3;r++)O[r*4+3]=p[r]-(O[r*4]*p[0]+O[r*4+1]*p[1]+O[r*4+2]*p[2])}
+function turnAt(p,ax,a,O){const c=Math.cos(a),s=Math.sin(a),t=1-c,[x,y,z]=ax;O[0]=t*x*x+c;O[1]=t*x*y-s*z;O[2]=t*x*z+s*y;O[4]=t*x*y+s*z;O[5]=t*y*y+c;O[6]=t*y*z-s*x;O[8]=t*x*z-s*y;O[9]=t*y*z+s*x;O[10]=t*z*z+c;for(let r=0;r<3;r++)O[r*4+3]=p[r]-(O[r*4]*p[0]+O[r*4+1]*p[1]+O[r*4+2]*p[2]);return O}
