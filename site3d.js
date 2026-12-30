@@ -129,7 +129,7 @@ view(box,{scene,cam,over:()=>S.air>.01||d>0||Math.abs(scrollY-sy)>1,still:2,post
   /* sitting: it watches the pointer, in quick bird-like turns */
   const near=A<.02&&mx!==null&&S.ppm&&Math.abs(mx-S.x)<(opened>.4?1.35:.34)*S.ppm&&Math.abs(my-S.y+.05*S.ppm)<.46*S.ppm&&my>BAR;
   /* it does this by itself too, each time it starts to call */
-  S.near=near;if(coat&&A<.02&&!document.hidden)peek+=dt;const at=(peek-.9)%23,own=peek>.9&&(at>.5&&at<4.6||at>15.4&&at<22);/* once to be noticed, and once to show the feathers it talks about */opened=damp(opened,(near||own)&&A<.02?1:0,near||own?3.6:2.4,dt);
+  S.near=near;if(coat&&A<.02&&!document.hidden)peek+=dt;const at=(peek-.9)%23,own=peek>.9&&(at>.5&&at<9.3||at>15.4&&at<22);/* open whenever it talks about its feathers */opened=damp(opened,(near||own)&&A<.02?1:0,near||own?3.6:2.4,dt);
   VU.resting(t*.8,2,rest);if(mx!==null){const ty=clamp(wrapA(Math.atan((mx-S.x)/420)-REST),-1.7,1.7),tp=clamp((S.y-my)/900,-.5,.35);if(Math.abs(ty-lookX)>.16)lookX=ty;lookY=damp(lookY,tp,6,dt);S.hx=damp(S.hx||0,lookX,13,dt);rest.headYaw=S.hx*.66+rest.headYaw*.12;rest.neckYaw=S.hx*.34;rest.headPitch+=lookY*.7}if(nod<.7)rest.headPitch+=Math.sin(nod/.7*Math.PI)*.30;
   /* flying: turning right, away from us, then straight at the screen */
   const kt=smooth(.10,.86,S.k),bank=-Math.sin(kt*Math.PI)*.55*(1-back);S.bank=damp(S.bank,bank,6,dt);
@@ -145,10 +145,10 @@ view(box,{scene,cam,over:()=>S.air>.01||d>0||Math.abs(scrollY-sy)>1,still:2,post
 let line='',nod=9;const words=cap.querySelector('p'),act=cap.querySelector('button'),BEAT=[4.4,5.2,5.4,8],CYCLE=BEAT.reduce((a,b)=>a+b);
 function calls(){const F=window.efOne,d=F&&F.data,n=d?d.total:-1,m=F&&F.mine&&F.mine.n;
   if(m)return n-m<72?['You are one of my feathers now.','You stay until 72 more people come.','Come and find yourself.']:['Your feather has fallen.','72 people came after you.','Thank you for flying with me.'];
-  return['Hey. You look healthy.','I’m hungry. There is less to eat every winter.','Could I have a piece of you? A small one.',
-    n<0?'You’d become one of my feathers.':n===0?'You’d be my first person. All I have is bots.':n<72?`${n===1?'One person has':n+' people have'} already. They’re my feathers now.`:'The last 72 who did are my feathers now.']}
+  return['Hey. You look healthy.','Hunger broke my feathers. The clear ones are only spares.','Could I have a piece of you? A small one.',
+    n<1?'Feed me, and a real feather grows back. That one is you.':n<72?`${n===1?'One person has':n+' people have'}. Each one grew me a real feather.`:'72 people have. Every feather you see is one of them.']}
 function talk(dt){const F=window.efOne,mine=F&&F.mine;let s='';
-  if(shown>=0){const f=coat.at[shown];s=f.bot?'This one is only a bot. You can have its place.':mine&&f.n===mine.n?'This one is you.':`This one is a person. They came ${ago(f.t)}.`}
+  if(shown>=0){const f=coat.at[shown];s=f.spare?'This one is a spare. Yours would grow here.':mine&&f.n===mine.n?'This one is you.':`This one is a person. They fed me ${ago(f.t)}.`}
   else if(peek>.9){let c=(peek-.9)%CYCLE,k=0;while(c>BEAT[k])c-=BEAT[k++];{const all=calls();s=all[Math.min(k,all.length-1)]}}
   if(s!==line){const quiet=shown>=0;line=s;words.textContent=s;words.classList.remove('in');void words.offsetWidth;words.classList.add('in');if(!quiet)nod=0;const b=mine?'Find my feather':'Take a piece of me';if(act.textContent!==b)act.textContent=b;act.classList.add('on')}
   nod+=dt;cap.style.opacity=1-smooth(.02,.14,S.air)}

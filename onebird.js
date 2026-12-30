@@ -8,7 +8,7 @@ export const studio=()=>fresh(env||(env=makeEnv(R,{top:0x343941,mid:0x121316,low
 export const ago=t=>{const m=Math.max(0,(Date.now()-t)/6e4),f=(n,u)=>`${n} ${u}${n===1?'':'s'} ago`;return m<1.5?'just now':m<60?f(Math.round(m),'minute'):m<1440?f(Math.round(m/60),'hour'):f(Math.round(m/1440),'day')};
 export const label=n=>'EF-2034-'+String(n).padStart(5,'0');
 /** What to say about a feather. */
-export const tell=(f,seat)=>f&&f.bot?`<b translate="no">${f.name}</b><span>Filling in until a person comes</span><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`:f?`<b translate="no">${label(f.n)}</b><span>Gave ${ago(f.t)}${window.efStations?`, for ${window.efStations[f.s].n}`:''}</span><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`:`<b>This place is open.</b><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`;
+export const tell=(f,seat)=>f&&f.spare?`<b>Spare feather</b><span>Not from a person. It falls when one gives.</span><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`:f?`<b translate="no">${label(f.n)}</b><span>Gave ${ago(f.t)}${window.efStations?`, for ${window.efStations[f.s].n}`:''}</span><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`:`<b>This place is open.</b><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`;
 
 /** Builds the view. Returns a handle: p (the plumage), v (the bird), cam, scene, focus(n), run(fn): fn(t,dt) each frame before drawing. */
 export function oneBird(box,o={}){
@@ -39,7 +39,7 @@ export function oneBird(box,o={}){
     h.p.turn(dt,scene);
     let i=h.hold,near=!o.modal;if(px!==null){cam.updateMatrixWorld();const q=h.p.pick(px,py,cam,w,hh,18);if(q>=0){i=q;near=true}}
     h.seat=i;h.p.point(i,dt);
-    if(i>=0&&near&&h.p.at[i]){h.p.matrix(i,m);at.set(h.p.size(i)*.8,0,0).applyMatrix4(m).project(cam);const x=(at.x*.5+.5)*w,y=(.5-at.y*.5)*hh,s=i+'/'+(h.p.at[i].n||h.p.at[i].name);if(tag.dataset.k!==s){tag.dataset.k=s;tag.innerHTML=tell(h.p.at[i],i)}
+    if(i>=0&&near&&h.p.at[i]){h.p.matrix(i,m);at.set(h.p.size(i)*.8,0,0).applyMatrix4(m).project(cam);const x=(at.x*.5+.5)*w,y=(.5-at.y*.5)*hh,s=i+'/'+(h.p.at[i].n||'spare');if(tag.dataset.k!==s){tag.dataset.k=s;tag.innerHTML=tell(h.p.at[i],i)}
       const tw=tag.offsetWidth,th=tag.offsetHeight;tag.style.transform=w<560?`translate(10px,${hh-th-10}px)`:`translate(${Math.round(clamp(x+(x>w/2?14:-tw-14),8,w-tw-8))}px,${Math.round(clamp(y-th/2,8,hh-th-8))}px)`;tag.classList.add('on')}else tag.classList.remove('on')}});
   return h}
 window.efOneBird=oneBird;

@@ -25,21 +25,23 @@ export function handOf(pts){const seg=[];let T=0;for(let i=1;i<pts.length;i++){c
   /* trembling: how much longer the line is than the same line smoothed */
   let raw=0,sm=0;const q=pts.map((p,i)=>{let x=0,y=0,n=0;for(let k=-3;k<=3;k++){const o=pts[i+k];if(o&&o[3]===p[3]){x+=o[0];y+=o[1];n++}}return[x/n,y/n]});for(let i=1;i<pts.length;i++)if(pts[i][3]===pts[i-1][3]){raw+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);sm+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1])}
   const j=Math.round(clamp((raw/Math.max(sm,1)-1)*3.2)*100);return new Set(r).size<3?null:{r:r.map(x=>x.toString(36)).join(''),j,d:Math.round(clamp(T,150,600000))}}
-const speeds=f=>f.bot?new Array(BARS).fill(f.v):[...f.r].map(c=>parseInt(c,36)/35);
+const speeds=f=>f.spare?new Array(BARS).fill(f.v):[...f.r].map(c=>parseInt(c,36)/35);
 
-/* ---- bots ----
-   Until 72 people have given, bots keep the empty places and take turns: every half minute one lets go and the next one signs.
-   They are worked out from the clock, so everyone sees the same ones and nothing about them is stored. A bot signs at one speed and never trembles, so its bars are all alike. */
-const TURN=30000,hash=k=>{const x=Math.sin(k*12.9898+4.137)*43758.5453;return x-Math.floor(x)};
-export const botAt=(i,now=Date.now())=>{const k0=Math.floor(now/TURN),k=k0-(((k0-i*5)%SEATS)+SEATS)%SEATS;return{bot:true,k,name:'Bot '+(1000+k%9000),t:k*TURN,v:.10+.80*hash(k),j:0}};
-const same=(a,b)=>a&&b&&(a.bot?a.k===b.k&&!!b.bot:!b.bot&&a.n===b.n),GIVEN=.80;
+/* ---- spares ----
+   Hunger broke this bird's own feathers. Where nobody has given yet, a clear spare is joined to the broken stump to keep it in the air. (Falconers mend a hawk the same way.)
+   Spares do not hold for long: every half minute one drops and another is put in. When a person gives, the spare falls and a real feather grows.
+   They are worked out from the clock, so everyone sees the same ones and nothing about them is stored. */
+const TURN=30000;
+export const spareAt=(i,now=Date.now())=>{const k0=Math.floor(now/TURN),k=k0-(((k0-i*5)%SEATS)+SEATS)%SEATS;return{spare:true,k,t:k*TURN,v:.5,j:0}};
+const same=(a,b)=>a&&b&&(a.spare?a.k===b.k&&!!b.spare:!b.spare&&a.n===b.n);/* the freshness of a spare: joined to its stump, or falling without it */
+const JOINED=-1,LOOSE=-2;
 /** One row of the picture that every feather reads: bars, and speed. */
 function barRow(f,out,o){const v=speeds(f),at=t=>{const x=clamp(t)*(BARS-1),i=Math.floor(x);return lerp(v[i],v[Math.min(BARS-1,i+1)],x-i)};let ph=0;for(let x=0;x<W;x++){const s=at(x/(W-1));ph+=10.5/W/(.34+1.25*s);const b=.5+.5*Math.sin(ph*Math.PI*2);out[o+x*4]=255*Math.pow(b,.75);out[o+x*4+1]=255*s}}
 
 /* ---- the surface: thin enough for light to come through ---- */
 function surface(k){
   const bars=new THREE.DataTexture(new Uint8Array(W*ROWS*4),W,ROWS);bars.minFilter=bars.magFilter=THREE.LinearFilter;bars.needsUpdate=true;
-  /* two texels per feather: [length grown, given 0..1, freshness, width opened], [pointed at, trembling, mine, seen] */
+  /* two texels per feather: [length grown, given 0..1, freshness (below zero: a spare), width opened], [pointed at, trembling, mine, seen] */
   const state=new THREE.DataTexture(new Float32Array(2*ROWS*4),2,ROWS,THREE.RGBAFormat,THREE.FloatType);state.needsUpdate=true;
   const U={uFlex:{value:0},uFold:{value:0},uWind:{value:0},uTime:{value:0},uBars:{value:bars},uState:{value:state},uSun:{value:V(0,1,0)},uShow:{value:1},uGhost:{value:1},uDense:{value:1},uPale:{value:new THREE.Color(0xf2ece0)},uRed:{value:new THREE.Color(0xe0453c)}};
   const m=new THREE.MeshStandardMaterial({map:k.map,vertexColors:true,side:THREE.DoubleSide,roughness:.55,transparent:true,depthWrite:false,envMapIntensity:.55});
@@ -50,6 +52,7 @@ function surface(k){
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSeat;varying vec4 vA,vB;uniform sampler2D uBars;uniform vec3 uSun,uPale,uRed;uniform float uShow,uGhost,uDense;\nfloat h1(float x){return fract(sin(x*91.7)*4375.85);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}')
       .replace('#include <color_fragment>','')
       .replace('#include <alphatest_fragment>',`float cov=clamp((diffuseColor.a-.34)/max(fwidth(diffuseColor.a),.02)+.5,0.,1.),along=vSeat.y,side=abs(vSeat.z),seat=vSeat.x;
+        float spare=step(vA.z,-.5),fresh=max(vA.z,0.);vec3 own=diffuseColor.rgb;
         /* the vane opens from the shaft outward, and trembling leaves splits along its edge */
         cov*=1.-smoothstep(vA.w-.12,vA.w+.001,side*.94);
         float split=n1(along*(26.+30.*vB.y)-side*3.+seat*7.3+sign(vSeat.z)*31.);cov*=1.-smoothstep(.0,.08,side-1.+vB.y*.62*smoothstep(.55,.95,split));
@@ -57,11 +60,16 @@ function surface(k){
         float at=clamp(along-side*.10,0.,1.);vec2 bs=texture2D(uBars,vec2(at,(seat+.5)/${ROWS}.)).rg;
         float shaft=1.-smoothstep(.015,.075+.05*(1.-along),side),edge=smoothstep(.80,.97,side)+smoothstep(.93,.99,along);
         float grain=.75+dot(diffuseColor.rgb,vec3(.5));float bar=bs.r;
-        vec3 pale=uPale*mix(.50,.92,bar)*grain;float blood=vA.z*(1.-smoothstep(.45,.98,along))*(.30+shaft*.7);
+        vec3 pale=uPale*mix(.50,.92,bar)*grain;float blood=fresh*(1.-smoothstep(.45,.98,along))*(.30+shaft*.7);
         pale=mix(pale,uRed*1.15,clamp(blood*1.2,0.,1.));
         float given=mix(.045,.235,bar)+shaft*.24+edge*.06+blood*.34+vB.x*mix(.10,.40,bar)+vB.z*mix(.04,.16,bar);
         float ghost=(.006+shaft*.085+edge*.030)*uGhost+vB.x*.12;
-        given*=(seat<19.5||seat>71.5?1.:.58)*uDense;diffuseColor.rgb=mix(uPale*.8,pale,vA.y);diffuseColor.a=cov*clamp(mix(ghost,given,vA.y),0.,.96)*vB.w*(seat>71.5?1.:uShow);`)
+        given*=(seat<19.5||seat>71.5?1.:.58)*uDense;diffuseColor.rgb=mix(uPale*.8,pale,vA.y);diffuseColor.a=cov*clamp(mix(ghost,given,vA.y),0.,.96);
+        /* a spare: the bird's own broken stump, then a clear blank feather joined to its shaft */
+        if(spare>.5){float brk=.30+.10*n1(side*8.*sign(vSeat.z)+seat*11.3);
+          if(along<brk){if(vA.z<-1.5)discard;diffuseColor.rgb=own;diffuseColor.a=cov*.94;}
+          else{float vane=smoothstep(brk+.015,brk+.03,along);diffuseColor.rgb=mix(uPale,vec3(.80,.93,1.),.6);diffuseColor.a=cov*vA.y*clamp((max(shaft,vane)*.030+shaft*.34+vane*edge*.17+vB.x*vane*.22)*uDense,0.,.8);}}
+        diffuseColor.a*=vB.w*(seat>71.5?1.:uShow);`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
         {/* light coming through from the far side */float tr=clamp(dot(-normal,uSun),0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*(tr*.80+.14)*mix(vec3(1.),vec3(1.12,1.0,.86),tr);reflectedLight.directDiffuse+=diffuseColor.rgb*(vB.x*.45+vB.z*.18);}`)};
   m.customProgramCacheKey=()=>'given';return{m,U,bars,state}}
@@ -81,23 +89,23 @@ export class Plumage{
   bars(i,f){barRow(f,this.s.bars.image.data,i*W*4);this.s.bars.needsUpdate=true;this.st(i,null,null,null,null,null,f.j/100)}
   /** The whole bird at once. mine: this visitor's own number. */
   wear(feathers,total,mine,quiet){const now=Date.now(),want=new Array(SEATS).fill(null);feathers.forEach(f=>want[seatOf(f.n)]=f);this.total=total;this.mine=mine;if(quiet){this.wait=[];this.stop()}
-    for(let i=0;i<SEATS;i++){const f=want[i]||botAt(i,now),busy=this.cur&&this.cur.i===i||this.wait.some(w=>w.i===i);
+    for(let i=0;i<SEATS;i++){const f=want[i]||spareAt(i,now),busy=this.cur&&this.cur.i===i||this.wait.some(w=>w.i===i);
       if(busy){for(const w of[this.cur,...this.wait])if(w&&w.i===i&&!w.grown)w.next=f;continue}
       if(!quiet&&this.live&&this.at[i]&&!same(this.at[i],f)&&this.wait.length<3)this.wait.push({i,next:f,t:0});else this.put(f,total,mine,i)}}
-  put(f,total,mine,i=seatOf(f.n)){this.at[i]=f;this.bars(i,f);if(f.bot)this.st(i,1,GIVEN,0,1,null,0,0,1);else this.st(i,1,1,clamp(1-(total-f.n)/7),1,null,null,f.n===mine?1:0,1);return i}
-  /** Lets bots take turns, and shows a feather that has just arrived. Call it every frame. scene: where a falling feather may be drawn. */
+  put(f,total,mine,i=seatOf(f.n)){this.at[i]=f;this.bars(i,f);if(f.spare)this.st(i,1,1,JOINED,1,null,0,0,1);else this.st(i,1,1,clamp(1-(total-f.n)/7),1,null,null,f.n===mine?1:0,1);return i}
+  /** Changes the spares one by one, and shows a feather that has just arrived. Call it every frame. scene: where a falling feather may be drawn. */
   turn(dt,scene){this.live=true;const k=Math.floor(Date.now()/TURN);
-    if(this.tick!==k){const i=k*29%SEATS,a=this.at[i];if(this.tick!==undefined&&a&&a.bot&&!this.wait.some(w=>w.i===i))this.wait.push({i,next:botAt(i),t:0});this.tick=k}
+    if(this.tick!==k){const i=k*29%SEATS,a=this.at[i];if(this.tick!==undefined&&a&&a.spare&&!this.wait.some(w=>w.i===i))this.wait.push({i,next:spareAt(i),t:0});this.tick=k}
     if(!this.cur){const w=this.cur=this.wait.shift()||null;if(!w)return;const old=this.at[w.i];
-      if(scene&&old){this.bars(OLD,old);this.st(OLD,1,old.bot?GIVEN:1,0,1,.2,null,0,1);w.fall=this.loose(w.i,OLD);w.from=this.matrix(w.i);w.scene=scene;scene.add(w.fall);this.st(w.i,1,0,0,1)}}
+      if(scene&&old){this.bars(OLD,old);this.st(OLD,1,1,old.spare?LOOSE:0,1,.2,null,0,1);w.fall=this.loose(w.i,OLD);w.from=this.matrix(w.i);w.scene=scene;scene.add(w.fall);this.st(w.i,1,0,old.spare?JOINED:0,1)}}
     const w=this.cur,i=w.i;w.t+=dt;
-    if(!w.fall&&!w.grown)this.st(i,1,(this.at[i]&&this.at[i].bot?GIVEN:1)*(1-smooth(0,1.1,w.t)));
+    if(!w.fall&&!w.grown)this.st(i,1,1-smooth(0,1.1,w.t));
     if(w.t>1.5&&!w.grown){w.grown=true;this.put(w.next,this.total,this.mine,i)}
-    if(w.grown){const g=smooth(1.5,4.2,w.t);this.st(i,.12+.88*g,null,null,smooth(.15,1,g))}
+    if(w.grown){const g=smooth(1.5,4.2,w.t);if(w.next.spare)this.st(i,1,g);else this.st(i,.12+.88*g,null,null,smooth(.15,1,g))}
     if(w.fall){const u=clamp(w.t/5),e=u*u*(1.6-.6*u),d=i%2?1:-1,sw=Math.sin(w.t*2.3)*(1-Math.exp(-w.t*1.4));w.from.decompose(_a,_q,_s);_a.x+=sw*.11;_a.y-=e*2.3;_a.z-=e*.55;
       _q.premultiply(_r.setFromAxisAngle(_b.set(0,1,0),w.t*.30*d)).multiply(_r.setFromAxisAngle(_b.set(1,0,0),sw*.75));w.fall.matrix.compose(_a,_q,_s);w.fall.matrixWorldNeedsUpdate=true;this.st(OLD,null,null,null,null,null,null,null,1-smooth(.78,1,u))}
     if(w.t>5)this.stop()}
-  stop(){const w=this.cur;if(!w)return;if(!w.grown)this.put(w.next,this.total,this.mine,w.i);else this.st(w.i,1,null,null,1);if(w.fall){w.scene.remove(w.fall);w.fall.geometry.dispose()}this.cur=null}
+  stop(){const w=this.cur;if(!w)return;this.put(w.next,this.total,this.mine,w.i);if(w.fall){w.scene.remove(w.fall);w.fall.geometry.dispose()}this.cur=null}
   /** Where a seat's feather is in the world: x along the shaft, y up through the vane. */
   matrix(i,out=M()){const o=this.rec[i],F=this.k.F,b=F[o+19],now=this.v.now;_m.fromArray(now,b*16).multiply(VU.INV[b]);out.compose(_a.set(F[o+1],F[o+2],F[o+3]),_q.set(F[o+4],F[o+5],F[o+6],F[o+7]),_s.set(1,1,1));return out.premultiply(_m).premultiply(this.v.matrixWorld)}
   size(i){return this.k.F[this.rec[i]+8]}

@@ -1,5 +1,5 @@
 /* Eternal Flight: the end of booking. The signature straightens into the shaft of a feather, the vane opens, the feather flies up to the bird,
-   and a bot or the oldest feather lets go of the place and falls past us. Everything here is drawn from what the server answered. */
+   and a spare or the oldest feather lets go of the place and falls past us. Everything here is drawn from what the server answered. */
 import * as THREE from 'three';
 import {oneBird,label,tell} from './onebird.js';
 import {seatOf,place,NEW,OLD,handOf} from './plumage.js';
@@ -27,7 +27,7 @@ function step(t,dt){const s=state;if(!s||!h.p)return;s.t+=dt;const cam=h.cam;cam
   const asp=cam.aspect,k=.4252,big=k*Math.max(1,asp);
   const T=s.res?s.t-s.at:-1,f=s.res&&s.res.feather,seat=f?seatOf(f.n):0;
   if(f)once('set',()=>{const P=h.p;P.wear(s.before?s.before.feathers:[],f.n-1,0,true);if(!s.res.gone)s.res.gone=P.at[seat];P.bars(NEW,f);P.st(NEW,1,1,1,0,0,null,1,1);s.loose=P.loose(seat,NEW);h.scene.add(s.loose);
-    const g=s.res.gone;if(g){P.bars(OLD,g);P.st(OLD,1,g.bot?.8:1,0,1,.25,null,0,0);s.old=P.loose(seat,OLD);s.old.visible=false;h.scene.add(s.old)}
+    const g=s.res.gone;if(g){P.bars(OLD,g);P.st(OLD,1,1,g.spare?-2:0,1,.25,null,0,0);s.old=P.loose(seat,OLD);s.old.visible=false;h.scene.add(s.old)}
     s.clean=()=>{for(const m of[s.loose,s.old])if(m){h.scene.remove(m);m.geometry.dispose()}s.loose=s.old=null}});
   /* where the feather lies while it is being looked at */
   const len=f?h.p.size(seat):.55,dn=len/(.60*big),tall=asp<1,ang=tall?1.42:.10;ex.copy(R0).multiplyScalar(Math.cos(ang)).addScaledVector(U0,Math.sin(ang));ey.copy(F0).negate().addScaledVector(U0,.18).normalize();ey.addScaledVector(ex,-ey.dot(ex)).normalize();ez.crossVectors(ex,ey);
@@ -38,13 +38,13 @@ function step(t,dt){const s=state;if(!s||!h.p)return;s.t+=dt;const cam=h.cam;cam
       const bend=f?h.p.k.F[h.p.rec[seat]+10]||1e-4:1e-4;q.set(len*Math.sin(bend*u)/bend,-len*(1-Math.cos(bend*u))/bend,0).applyMatrix4(A);P.push([tmp.clone().lerp(q,m).addScaledVector(U0,Math.sin(m*Math.PI)*dn*.012*Math.sin(u*9)),m,l[2]])}
     for(let i=0;i<N;i++){const a=P[Math.max(0,i-1)][0],b=P[Math.min(N-1,i+1)][0],c=P[i];tmp.copy(b).sub(a);q.crossVectors(tmp,F0);if(q.lengthSq()<1e-14)q.copy(U0);q.normalize().multiplyScalar(dn*(tall?.0009:.0015)*lerp(1,1.25-i/N,c[1]));pos.setXYZ(i*2,c[0].x+q.x,c[0].y+q.y,c[0].z+q.z);pos.setXYZ(i*2+1,c[0].x-q.x,c[0].y-q.y,c[0].z-q.z);const v=show*Math.max(c[2],smooth(.35,.9,c[1]));al.setX(i*2,v);al.setX(i*2+1,v)}pos.needsUpdate=al.needsUpdate=true}
   if(!f)return;const P=h.p,o=s.o;
-  if(T>0)once('a',()=>o.say('We kept one thing: how your hand moved.'));
+  if(T>0)once('a',()=>o.say('We kept one thing for the bird: how your hand moved.'));
   P.st(NEW,1,1,1,ease(span(T,2.3,4.7)),.30*(1-m0(T)));
   if(T>4.2)once('b',()=>o.say('It was quick where the bars are wide, and slow where they are close together.'));
   /* the bird comes out of the dark */
   const up=smooth(6.4,8.6,T);h.light=up;P.s.U.uShow.value=smooth(6.6,8.8,T);
   /* the oldest feather lets go */
-  if(s.old){const d=T-8.2;if(d>0){once('fall',()=>{P.matrix(seat,C);s.from=C.clone();s.old.visible=true;P.st(OLD,1,1,0,1,.25,null,0,1);P.st(seat,1,0,0,1);const g=s.res.gone;o.say(g.bot?`<b translate="no">${g.name}</b> falls. It was only keeping your place.`:`<b translate="no">${label(g.n)}</b> falls. It was here for ${long(f.t-g.t)}.`)});
+  if(s.old){const d=T-8.2;if(d>0){once('fall',()=>{P.matrix(seat,C);s.from=C.clone();s.old.visible=true;const g=s.res.gone;P.st(OLD,1,1,g.spare?-2:0,1,.25,null,0,1);P.st(seat,1,0,g.spare?-1:0,1);o.say(g.spare?'A spare falls. It was only there until you came.':`<b translate="no">${label(g.n)}</b> falls. It was here for ${long(f.t-g.t)}.`)});
       s.from.decompose(pa,qa,tmp);const u=clamp(d/5.6),e=u*u*(1.6-.6*u),side=seat%2?-1:1;pb.copy(cam.position).addScaledVector(R0,side*dn*.30).addScaledVector(U0,-dn*.16).addScaledVector(F0,.25);pc.copy(pa).lerp(pb,e);const sw=Math.sin(d*2.3)*(1-Math.exp(-d*1.4));pc.addScaledVector(R0,sw*.13*(1-u));
       qb.setFromAxisAngle(tmp.set(1,0,0),sw*.75).premultiply(qa);qa.setFromAxisAngle(tmp.set(0,1,0),d*.28*side);qb.premultiply(qa);s.old.matrix.compose(pc,qb,s1);s.old.matrixWorldNeedsUpdate=true;P.st(OLD,null,null,null,null,null,null,null,1-smooth(.80,1,u));if(u>=1)s.old.visible=false}}
   /* ours goes up */
