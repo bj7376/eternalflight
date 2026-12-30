@@ -128,7 +128,7 @@ section.s:first-child{border-top:0;padding-top:72px}
 .feedbar li button:hover{color:var(--soft);border-color:var(--hard)}
 .feedbar li.on button{color:var(--ink);border-color:var(--ink)}
 .feedbar>.textlink{margin-top:9px;font-size:var(--t1)}
-.light .bar,.light .toast,.light .bk-push,.light .modal,.light .g-panel,.light .g-start,.light .g-note,.light .g-end{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.light .bar{background:#000}.light .toast,.light .bk-push{background:#0b0b0b}.light .modal{background:rgba(0,0,0,.93)}.light .g-end{background:rgba(0,0,0,.86)}
+.light .bar,.light .bk-push,.light .modal,.light .g-panel,.light .g-start,.light .g-note,.light .g-end{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.light .bar{background:#000}.light .bk-push{background:#0b0b0b}.light .modal{background:rgba(0,0,0,.93)}.light .g-end{background:rgba(0,0,0,.86)}
 .v3d.live{pointer-events:none}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:48px}}
 @media(max-width:700px){.feed3d{aspect-ratio:4/3}.feedbar ol{grid-template-columns:repeat(4,1fr)}#clinicbar ol{grid-template-columns:repeat(3,1fr)}}
@@ -263,10 +263,10 @@ section.s:first-child{border-top:0;padding-top:72px}
 .track form{display:flex}
 .track input{flex:1;border-right:0;letter-spacing:.02em}
 .track form.no{animation:no .35s}@keyframes no{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
-.result{border-top:1px solid var(--hard);border-bottom:1px solid var(--hard);padding:20px 0;min-height:300px}
+.result{padding:18px 0 0;min-height:118px}
 .result .row{display:flex;justify-content:space-between;gap:20px;padding:10px 0;border-top:1px solid var(--line);font-size:var(--t3)}
 .result .row span:first-child{color:var(--mute)}
-.result .big{font-weight:300;font-size:46px;letter-spacing:-.06em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.result .big{font-weight:300;font-size:clamp(22px,2.3vw,30px);letter-spacing:-.05em;line-height:1.25;margin:10px 0 2px;font-variant-numeric:tabular-nums}
 .prog2{height:2px;background:var(--line);margin:20px 0 8px}
 .prog2 i{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform 1.6s var(--out)}
 @media(max-width:860px){.track{grid-template-columns:1fr}}
@@ -290,13 +290,10 @@ details p{color:var(--mute);font-size:var(--t3);padding-bottom:20px}
 footer{border-top:1px solid var(--line);padding:34px 0 56px;font-size:var(--t2);color:var(--dim)}
 footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 
-/* ---------- toast ---------- */
-.toast,.bk-push{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);padding:12px 16px;font-size:var(--t2);opacity:0;pointer-events:none;transition:transform var(--slow) var(--out),opacity var(--slow)}
+/* ---------- a message inside the booking window ---------- */
+.bk-push{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);padding:12px 16px;font-size:var(--t2);opacity:0;pointer-events:none;transition:transform var(--slow) var(--out),opacity var(--slow)}
 .gfx-lost{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;gap:18px;align-items:baseline;padding:12px 18px;background:#0b0b0b;border:1px solid var(--hard);font-size:var(--t2);color:var(--soft);max-width:calc(100vw - 32px)}
-.toast{position:fixed;left:24px;bottom:24px;z-index:40;max-width:340px;transform:translateY(20px)}
-.toast.on,.bk-push.on{transform:none;opacity:1}
-.toast small{display:block;color:var(--mute);font-size:var(--t1)}
-body.landing .toast{display:none}
+.bk-push.on{transform:none;opacity:1}
 
 /* ---------- booking ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
@@ -329,7 +326,6 @@ body.landing .toast{display:none}
 .bk-say li.ok span{color:var(--mute)}
 .bk-say button{flex:none}
 .bk-say i{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;margin-right:4px;animation:pop .4s var(--out)}@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.5)}}
-.bk-sign{border-top:1px solid var(--hard);padding-top:20px;animation:fade .5s var(--out)}
 .bk-pad{position:relative;margin-top:12px;border:1px solid var(--line);background:var(--s1);transition:border-color var(--fast)}
 .bk-pad:hover,.bk-pad:focus-within{border-color:var(--hard)}
 .bk-pad::after{content:"×";position:absolute;left:16px;bottom:26px;width:calc(100% - 32px);border-bottom:1px solid var(--line);color:var(--mute);font-size:15px;pointer-events:none}
@@ -478,15 +474,23 @@ body.landing .toast{display:none}
   .globe{aspect-ratio:1/1}
   .track{gap:28px}
   .result{min-height:0}
-  .result .big{font-size:34px}
   .screen-cards{margin-top:48px}
   .screen-cards .grid3{gap:20px}
   summary{font-size:15px}
-  .toast{left:12px;right:12px;bottom:12px;max-width:none}
   footer{padding:28px 0 40px}
 }
 
 /* ---------- desktop: the game on an old screen ---------- */
+.flock{aspect-ratio:2/1;margin-top:34px;touch-action:pan-y}@media(max-width:860px){.flock{aspect-ratio:6/5}}
+.fb-tag{position:absolute;left:0;top:0;z-index:3;margin:0;padding:10px 13px;background:var(--panel);border:1px solid var(--line);font-size:var(--t1);line-height:1.6;color:var(--soft);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+.fb-tag.on{opacity:1}.fb-tag b,.fb-tag span{display:block}.fb-tag b{font-weight:500;font-size:var(--t2);color:var(--ink)}
+.perch-cap{font-size:var(--t2);line-height:1.6;color:var(--mute);margin:0}.perch-cap b,.perch-cap span{display:block}.perch-cap b{font-weight:500;color:var(--ink)}
+.gift{position:absolute;inset:0;z-index:4;background:#000;opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 1.1s}
+.gift-words{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 28px max(34px,5vh);text-align:center;opacity:0;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:20px;min-height:196px;justify-content:flex-start}
+.modal:not(.quiet) .gift{pointer-events:none}.quiet .gift,.quiet .gift-words{opacity:1;visibility:visible}.quiet .gift-words{pointer-events:auto}.gift-words p{font-size:clamp(16px,1.7vw,21px);line-height:1.5;font-weight:300;letter-spacing:-.02em;color:var(--ink);max-width:44ch;text-wrap:balance;opacity:0}.gift-words p.in{animation:say 1.1s .1s var(--out) forwards}@keyframes say{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.gift-words p b{font-weight:500}
+.gift-words .bk-go{margin:0;min-height:46px;justify-content:center}
+.gift-x{position:absolute;right:26px;top:14px;z-index:6;opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 1.1s}.quiet .gift-x{opacity:.7;visibility:visible}
+.bk-main p.bk-keep{font-size:var(--t2);line-height:1.65;margin-top:16px;color:var(--mute)}.bk-keep b,.bk-done p b{font-weight:500;color:var(--ink)}
 .crt,.air,.cue .c-game{display:none}
 .onpc{color:var(--mute);font-size:var(--t2);margin-top:22px;max-width:44ch}
 .pcgame .onpc,.pcgame .cue .c-page{display:none}.pcgame .cue .c-game{display:inline}
@@ -497,6 +501,7 @@ body.landing .toast{display:none}
 .pcgame .cue{position:relative;z-index:2;height:64px;margin:-84px 0 20px;color:var(--ink);font-size:var(--t5);font-weight:300;letter-spacing:-.02em}
 .pcgame .cue i{height:52px}
 /* the vulture that crosses from the page into the game */
+.pcgame .hero{position:relative}.pcgame .perch-cap{position:absolute;transform:translateY(-100%);max-width:34ch;z-index:2;min-height:0}
 .pcgame .air{display:block;position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .air>div{position:absolute;left:0;top:0;will-change:transform}
 .pcgame .crt{display:block;height:360vh;margin:0 calc(50% - 50vw)}
@@ -568,7 +573,7 @@ body.landing .toast{display:none}
 <div class="bar"><div class="wrap">
   <button class="logo" data-home aria-label="Eternal Flight home"><canvas id="logoc" aria-hidden="true"></canvas><span>Eternal Flight</span></button>
   <nav class="links" id="links" aria-label="Sections">
-    <a href="#how">How it works</a><a href="#process">Process</a><a href="#stations">Stations</a><a href="#track">Track your tissue</a><a href="#faq">Questions</a>
+    <a href="#how">How it works</a><a href="#process">Process</a><a href="#stations">Stations</a><a href="#track">Your feather</a><a href="#faq">Questions</a>
     <i class="ink" id="ink"></i>
   </nav>
   <button class="textlink toDetails" data-details>See the details</button>
@@ -585,6 +590,7 @@ body.landing .toast{display:none}
       <div class="hero-actions"><button class="btn" data-open><span>Book a visit</span></button><button class="textlink" data-details>See how it works</button></div>
     </div>
     <div class="stage3d hero3d" id="hero3d" role="img" aria-label="Animation: a small sample is taken from an arm, its cells are grown in a vessel, packed as food, and eaten by a vulture."><p class="h3-cap" aria-hidden="true"></p></div>
+    <p class="perch-cap" id="perchcap"></p>
   </section>
   <p class="onpc">Open this page on a computer to play the game: ask people for food as a vulture.</p>
   <button class="cue" id="cue"><i></i><span class="c-page">Scroll down</span><span class="c-game">Scroll down and play as this vulture</span></button>
@@ -746,13 +752,15 @@ body.landing .toast{display:none}
   <section class="s" id="track">
     <div class="track">
       <div>
-        <h2>Where is your tissue now?</h2>
-        <p class="mute" style="margin-bottom:24px">Type in the donor number from your visit confirmation to see how much of your tissue has been served, and where.</p>
-        <form id="trackf"><label for="tid" class="vh">Donor number</label><input id="tid" placeholder="EF-2034-00413" autocomplete="off"><button class="btn"><span>Track</span></button></form>
-        <p style="margin-top:12px"><button class="textlink" id="try">Try the example number EF-2034-00413</button></p>
+        <h2>Where is your feather now?</h2>
+        <p class="mute" style="margin-bottom:24px"><span id="crowd">One vulture lives on this site.</span> Each long feather comes from one person. Type in your donor number to find yours, or pick any feather to see who gave it.</p>
       </div>
-      <div class="result" id="res" aria-live="polite"><span class="mute small">Your results will appear here.</span></div>
+      <div>
+        <form id="trackf"><label for="tid" class="vh">Donor number</label><input id="tid" placeholder="EF-2034-00001" autocomplete="off"><button class="btn"><span>Find</span></button></form>
+        <div class="result" id="res" aria-live="polite"></div>
+      </div>
     </div>
+    <div class="stage3d flock" id="flock" role="img" aria-label="A vulture seen from below. Its long feathers are see-through, and each one came from a different person."></div>
     <div class="screen-cards">
       <div class="grid3">
         <div><span class="tag">Wait 14 days before donating</span><h3>Painkillers</h3><p class="mute small">Anti-inflammatory drugs like diclofenac or ibuprofen can stay in tissue. These are the same drugs that wiped out vultures in South Asia.</p></div>
@@ -765,6 +773,8 @@ body.landing .toast{display:none}
   <section class="s" id="faq">
     <div class="shead"><div><h2>Things people ask us.</h2><div class="faqbar"><label for="fq" class="vh">Search questions</label><input id="fq" type="search" placeholder="Search the questions"><span id="fn" aria-live="polite"></span></div></div></div>
     <div id="faqs">
+<details><summary>Is any of this real?</summary><p>One part is. There is no clinic, no lab and no needle, and nobody’s tissue feeds a bird. But one vulture is kept on this site, and every long feather you see on it came from a real visitor. It has room for 72. After that, each new feather makes the oldest one fall.</p></details>
+<details><summary>What do you keep about me?</summary><p>If you sign: how fast and how steadily your hand moved, the time, the station you chose and a donor number. We don’t keep your signature, your name or your answers, so we can’t tell whose feather is whose. Your network address is only used to stop floods of signatures, and we don’t write it down. Your browser remembers your number so that you give only once.</p></details>
 <details><summary>Why vultures?</summary><p>Vultures are built to eat what others leave behind, and for thousands of years they lived on what people left them: a herder's dead cattle and, in the Tibetan highlands and among the Parsis of India, the bodies of the dead themselves. That bond broke in the last century. Drugs given to livestock poisoned the birds, and carcasses were cleared from the fields. Feeding sites now keep many populations alive, but the meat they put out comes from no one in particular. We wanted vultures to be fed by someone again.</p></details>
 <details><summary>Why not just donate meat or money?</summary><p>You can, and we hope you do. Feeding sites keep these birds alive, and they always need both. But meat from a butcher comes from an animal you never knew, and money turns into meat you never see. Your own tissue is different. You can trace it from your arm to a particular field on a particular day.</p></details>
 <details><summary>Does it hurt?</summary><p>Less than most people expect. A clinician numbs the spot first, so what you feel during sampling is mostly pressure. It can be sore for a day or two afterwards, much like after a vaccination.</p></details>
@@ -786,14 +796,12 @@ body.landing .toast{display:none}
 
 <footer><div class="wrap">
   <div>Eternal Flight, 2034</div>
-  <p style="max-width:70ch">Eternal Flight is a speculative design project by Byoungjae Kim. It is not a real service. No tissue is collected and nothing you type on this site is sent or stored. Donors, numbers and partner clinics and stations shown here are fictional, although the places named are real vulture habitats. The background on vulture declines refers to real events.</p>
+  <p style="max-width:70ch">Eternal Flight is a speculative design project by Byoungjae Kim. It is not a real service. No tissue is collected, and your answers never leave your browser. If you sign, we keep how your hand moved, the time, the station you chose and a number, and nothing that says who you are. The clinics, studios, stations and meals are invented, although the places named are real vulture habitats. The background on vulture declines refers to real events.</p>
 </div></footer>
-
-<div class="toast" id="toast" role="status"></div>
 
 <!-- =================== MODAL =================== -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Book a sampling visit"><div class="bk">
-  <header class="bk-top"><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Screening</li><li>Station</li><li>Consent</li><li>Visit</li></ol><button class="x" data-close aria-label="Close">×</button></header>
+  <header class="bk-top"><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Screening</li><li>Station</li><li>Consent</li><li>Visit</li><li>Sign</li></ol><button class="x" data-close aria-label="Close">×</button></header>
   <div class="bk-body">
     <div class="bk-main" id="bk-main" aria-live="polite"></div>
     <aside class="bk-file" aria-label="Your donor file">
@@ -804,23 +812,39 @@ body.landing .toast{display:none}
         <dt>Station</dt><dd id="f-st"></dd><dt>Consent</dt><dd id="f-co"></dd><dt>Clinic</dt><dd id="f-cl"></dd><dt>Visit</dt><dd id="f-vi"></dd>
       </dl>
       <div class="bk-sig"><span>Signature</span><canvas id="f-sig" width="240" height="96" aria-hidden="true"></canvas></div>
-      <p>Nothing you type or draw here is sent or stored. Eternal Flight is a speculative artwork.</p>
+      <p>Your answers never leave this window. Eternal Flight is a speculative artwork.</p>
     </aside>
   </div>
   <div class="bk-push" id="bk-push" role="status"></div>
-</div></div>
+</div>
+<div class="gift" id="gift"></div><div class="gift-words"><p id="gift-say" role="status"></p><div class="bk-go" id="gift-go"></div></div><button class="x gift-x" aria-label="Close">×</button></div>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const pick=a=>a[Math.floor(Math.random()*a.length)];
 const STATIONS=[
- {k:'Ikh Nart, MN',n:'Ikh Nart',c:'Mongolia',sp:'cinereous vultures',season:'Breeding colony, March to September',birds:'about 120 nesting pairs',since:2033,donors:410,note:'Steppe and rocky outcrops where young cinereous vultures fledge before many of them fly south to Korea for the winter.',route:'Many young birds winter in Korea, about 1,800 km to the southeast.'},
- {k:'Monfragüe, ES',n:'Monfragüe',c:'Spain',sp:'cinereous and griffon vultures',season:'All year',birds:'several hundred birds',since:2034,donors:132,note:'River gorges and cork-oak hills in Extremadura with large breeding colonies of both species.',route:'Many young griffons cross the Strait of Gibraltar and spend their first winters in the Sahel of West Africa.'},
- {k:'Chitwan, NP',n:'Chitwan',c:'Nepal',sp:'white-rumped vultures',season:'All year',birds:'a recovering local population',since:2034,donors:96,note:'Lowland grasslands where community-run feeding sites helped vultures recover after the diclofenac collapse.',route:'White-rumped vultures stay in the same area all year and do not migrate.'},
- {k:'Cheorwon, KR',n:'Cheorwon',c:'South Korea',sp:'cinereous vultures',season:'Wintering, November to March',birds:'several hundred wintering birds',since:2031,donors:1410,note:'Farmland near the border where young vultures from Mongolia spend the winter and depend on donated food.',route:'These birds return to breed in Mongolia each spring, about 1,800 km to the northwest.'},
- {k:'Goseong, KR',n:'Goseong',c:'South Korea (Gyeongnam)',sp:'cinereous vultures',season:'Wintering, November to March',birds:'several hundred wintering birds',since:2032,donors:1236,note:'Fields on the southern coast, the far end of the flyway, where a long-running winter feeding programme draws vultures each year.',route:'These birds fly about 2,300 km back to Mongolia to breed in spring.'},
- {k:'Seosan, KR',n:'Seosan',c:'South Korea',sp:'cinereous vultures',season:'Wintering, November to March',birds:'a smaller wintering group',since:2032,donors:584,note:'Reclaimed farmland by Cheonsu Bay on the west coast, a major stopover for migratory birds, where vultures are fed through the winter.',route:'These birds return north to Mongolia in spring, about 2,000 km away.'}];
-const stn=STATIONS.map(s=>s.k);
+ {k:'Ikh Nart, MN',n:'Ikh Nart',c:'Mongolia',sp:'cinereous vultures',season:'Breeding colony, March to September',birds:'about 120 nesting pairs',since:2033,note:'Steppe and rocky outcrops where young cinereous vultures fledge before many of them fly south to Korea for the winter.',route:'Many young birds winter in Korea, about 1,800 km to the southeast.'},
+ {k:'Monfragüe, ES',n:'Monfragüe',c:'Spain',sp:'cinereous and griffon vultures',season:'All year',birds:'several hundred birds',since:2034,note:'River gorges and cork-oak hills in Extremadura with large breeding colonies of both species.',route:'Many young griffons cross the Strait of Gibraltar and spend their first winters in the Sahel of West Africa.'},
+ {k:'Chitwan, NP',n:'Chitwan',c:'Nepal',sp:'white-rumped vultures',season:'All year',birds:'a recovering local population',since:2034,note:'Lowland grasslands where community-run feeding sites helped vultures recover after the diclofenac collapse.',route:'White-rumped vultures stay in the same area all year and do not migrate.'},
+ {k:'Cheorwon, KR',n:'Cheorwon',c:'South Korea',sp:'cinereous vultures',season:'Wintering, November to March',birds:'several hundred wintering birds',since:2031,note:'Farmland near the border where young vultures from Mongolia spend the winter and depend on donated food.',route:'These birds return to breed in Mongolia each spring, about 1,800 km to the northwest.'},
+ {k:'Goseong, KR',n:'Goseong',c:'South Korea (Gyeongnam)',sp:'cinereous vultures',season:'Wintering, November to March',birds:'several hundred wintering birds',since:2032,note:'Fields on the southern coast, the far end of the flyway, where a long-running winter feeding programme draws vultures each year.',route:'These birds fly about 2,300 km back to Mongolia to breed in spring.'},
+ {k:'Seosan, KR',n:'Seosan',c:'South Korea',sp:'cinereous vultures',season:'Wintering, November to March',birds:'a smaller wintering group',since:2032,note:'Reclaimed farmland by Cheonsu Bay on the west coast, a major stopover for migratory birds, where vultures are fed through the winter.',route:'These birds return north to Mongolia in spring, about 2,000 km away.'}];
+window.efStations=STATIONS;
+
+/* ---------- the one bird: the only part of this site that is kept anywhere ---------- */
+/* data: {total, seats, by:[per station], feathers:[{n,t,s,r,j,d}]}. With ?try in the address, giving works but nothing is sent. */
+const efOne=window.efOne=(()=>{const cbs=[],KEY='ef-feather',tryout=new URLSearchParams(location.search).has('try');let mine=null;try{mine=tryout?null:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  const o={data:null,mine,tryout,failed:false,on(f){cbs.push(f);if(o.data)f(o)},tell(){cbs.forEach(f=>{try{f(o)}catch(e){console.error(e)}})},
+    async get(u,i){const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined,...i});if(!r.ok)throw Object.assign(new Error(u+' '+r.status),{status:r.status});return r.json()},
+    async load(){try{const d=await o.get('/api/bird');if(!Array.isArray(d.feathers))throw new Error('shape');if(!(tryout&&o.data)){o.data=d;o.failed=false}}catch(e){o.failed=!o.data}o.tell()},
+    async find(n){const f=o.data&&o.data.feathers.find(f=>f.n===n);if(f)return{...f,fell:null,total:o.data.total};if(tryout)return null;try{return await o.get('/api/feather/'+n)}catch(e){if(e.status===404)return null;throw e}},
+    async give(b){let r;if(tryout){const d=o.data||{total:0,seats:72,by:[0,0,0,0,0,0],feathers:[]},n=d.total+1;await new Promise(k=>setTimeout(k,500));r={feather:{n,t:Date.now(),...b},gone:n>72?d.feathers.find(f=>f.n===n-72)||null:null,total:n,seats:72}}
+      else r=await o.get('/api/give',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+      const d=o.data||{seats:72,by:[0,0,0,0,0,0],feathers:[]},by=[...d.by];by[b.s]++;o.data={...d,total:r.total,by,feathers:[...d.feathers.filter(f=>f.n>r.total-72),r.feather]};o.mine={n:r.feather.n};if(!tryout)try{localStorage.setItem(KEY,JSON.stringify(o.mine))}catch(e){}
+      o.tell();return r}};
+  o.load();setInterval(()=>{if(!document.hidden&&!tryout&&document.documentElement.style.overflow!=='hidden')o.load()},60000);return o})();
+const tag=n=>'EF-2034-'+String(n).padStart(5,'0');
+/* how full the bird is, in a sentence */
+const crowd=d=>d.total<1?'Nobody’s feathers are on this bird yet.':d.total===1?'One person is on this bird.':d.total<72?`${d.total} people are on this bird. ${72-d.total} places are open.`:'This bird is made of the last 72 people who gave.';
 
 /* ---------- view switching ---------- */
 function showView(v,anchor){if(document.startViewTransition&&!document.body.classList.contains(v==='landing'?'landing':'none')){document.startViewTransition(()=>swap(v,anchor));return}swap(v,anchor)}
@@ -832,6 +856,7 @@ function swap(v,anchor){
 }
 $$('[data-details]').forEach(b=>b.addEventListener('click',()=>{showView('details');history.replaceState(null,'','#how')}));
 $('[data-home]').addEventListener('click',()=>showView('landing'));
+{const c=$('#perchcap'),pc=document.documentElement.classList.contains('pcgame');efOne.on(o=>{if(c.dataset.hold)return;if(pc)return void(c.innerHTML=`<span>${crowd(o.data)}</span>`);if(c.firstChild)return;c.innerHTML='<span>One vulture lives on this site. Its long feathers come from people who gave.</span><button class="textlink">See the bird</button>';c.lastChild.onclick=()=>showView('details','#track')})}
 $('#cue').onclick=()=>{if($('#crt').offsetHeight&&window.efPlay)window.efPlay();else $('.pitch').scrollIntoView({behavior:'smooth'})};$('[data-play]').onclick=()=>window.efPlay&&window.efPlay();$('.crt-skip').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});
 $$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});history.replaceState(null,'',a.getAttribute('href'))}));
 
@@ -866,13 +891,15 @@ showStage(0);requestAnimationFrame(tick);
 /* ---------- stations ---------- */
 $('#slist').innerHTML=STATIONS.map((s,i)=>`<li><button data-i="${i}"><span>${s.n}, ${s.c}</span><small>${s.sp}</small></button></li>`).join('');
 const sb=$$('#slist button');
-window.showStationInfo=showStationInfo;function showStationInfo(i){window.efStation=i;if(window.globeFocus)window.globeFocus(i);sb.forEach((b,k)=>b.classList.toggle('on',k===i));const s=STATIONS[i],max=1410;
+window.showStationInfo=showStationInfo;function showStationInfo(i){window.efStation=i;if(window.globeFocus)window.globeFocus(i);sb.forEach((b,k)=>b.classList.toggle('on',k===i));const s=STATIONS[i];
   $('#sdetail').innerHTML=`<div class="fade"><span class="label">${s.c}</span><h2 style="margin-top:10px">${s.n}</h2><p class="mute">${s.note}</p><p class="small" style="margin-top:10px">${s.route||''}</p>
   <dl><div><dt>Birds fed here</dt><dd>${s.sp[0].toUpperCase()+s.sp.slice(1)}</dd></div><div><dt>When birds are present</dt><dd>${s.season}</dd></div><div><dt>Local population</dt><dd>${s.birds}</dd></div><div><dt>Part of Eternal Flight since</dt><dd>${s.since}</dd></div></dl>
-  <div style="margin-top:24px;display:flex;justify-content:space-between" class="small"><span class="mute">Donors giving to this station</span><span>${s.donors.toLocaleString('en-US')}</span></div><div class="meter"><i id="sm"></i></div>
+  <div style="margin-top:24px;display:flex;justify-content:space-between" class="small"><span class="mute">People who gave for this station</span><span id="sm-n"></span></div><div class="meter"><i id="sm"></i></div>
   <p style="margin-top:24px"><button class="textlink" data-pick="${i}">Choose this station when I book a visit</button></p></div>`;
-  requestAnimationFrame(()=>setTimeout(()=>$('#sm').style.transform=`scaleX(${s.donors/max})`,30));
+  requestAnimationFrame(()=>setTimeout(shares,30));
   $('[data-pick]').onclick=()=>openModal({station:i})}
+/* these are real people: everyone who signed and chose this station */
+function shares(){const d=efOne.data,i=window.efStation,by=d&&d.by;if(!$('#sm-n'))return;$('#sm-n').textContent=by?by[i].toLocaleString('en-US'):'…';$('#sm').style.transform=`scaleX(${by?by[i]/Math.max(1,...by):0})`}efOne.on(shares);
 sb.forEach(b=>b.onclick=()=>showStationInfo(+b.dataset.i));showStationInfo(3);
 
 /* ---------- booking: four taps of screening, a station, consent, a thumb, a time ---------- */
@@ -892,7 +919,7 @@ const focusFirst=()=>{const b=main.querySelector('button');b&&b.focus({preventSc
 function fit(g,img,x,y,w,h){const k=Math.min(w/img.width,h/img.height,1.6),iw=img.width*k,ih=img.height*k;g.drawImage(img,x+(w-iw)/2,y+h-ih,iw,ih)}
 
 function ask(i){B.q=i;const q=Q[i];
-  screen(0,`${i?'':'<p class="bk-sim"><b>Simulation</b>This booking is fictional. No accounts are looked up, and nothing you tap or draw is collected, sent or stored.</p>'}<span class="bk-count">Question ${i+1} of ${Q.length}${i?'':'. Are you good food?'}</span><h2>${q.q}</h2><p>${q.why}</p>
+  screen(0,`${i?'':'<p class="bk-sim"><b>Simulation</b>This booking is fictional. No accounts are looked up, and your answers never leave this window. If we want to keep anything, we’ll ask you first.</p>'}<span class="bk-count">Question ${i+1} of ${Q.length}${i?'':'. Are you good food?'}</span><h2>${q.q}</h2><p>${q.why}</p>
     <div class="bk-yn"><button data-a="0">No</button><button data-a="1">Yes</button></div>`);
   main.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(i,b.dataset.a==='1'));focusFirst()}
 function answer(i,yes){const q=Q[i],ok=q.yes?yes:!yes;
@@ -914,35 +941,53 @@ function pickStation(i){B.st=STATIONS[i];file('f-st',B.st.n);consent()}
 
 const SAY=['The bird will not know it is eating me.','Once it has been eaten, none of it can be given back.','My cells may go on growing after I die.','I am doing this for a bird that owes me nothing.'];
 function consent(){
-  screen(2,`<h2>Before you sign.</h2><p>Read each line and agree to it, one at a time.</p><ol class="bk-say" id="say"></ol><div id="hold"></div>`);
+  screen(2,`<h2>Before we go on.</h2><p>Read each line and agree to it, one at a time.</p><ol class="bk-say" id="say"></ol>`);
   const list=$('#say');let n=0;
   (function next(){
     file('f-co',`${n} of ${SAY.length}`);
-    if(n===SAY.length)return signing();
+    if(n===SAY.length){file('f-co','Agreed');return later(clinic,450)}
     const li=document.createElement('li');li.innerHTML=`<span>${SAY[n]}</span><button class="btn ghost"><span>I understand</span></button>`;list.appendChild(li);
     const b=li.querySelector('button');b.onclick=()=>{li.className='ok';b.outerHTML='<i></i>';n++;next()};b.focus({preventScroll:true});li.scrollIntoView({block:'nearest'})})()}
-function signing(){
-  const touch=matchMedia('(pointer:coarse)').matches;
-  $('#hold').innerHTML=`<div class="bk-sign"><h3>Sign here</h3><p>Draw your signature with your ${touch?'finger':'mouse'}.</p>
-    <div class="bk-pad"><canvas id="pad" tabindex="0" aria-label="Signature box"></canvas></div>
-    <div class="bk-go"><button class="btn" id="sig-ok" disabled><span>Sign</span></button><button class="textlink" id="sig-clear">Clear</button><button class="textlink" id="sig-x">Sign with a cross instead</button></div></div>`;
+/* the last step. The signature is the sample: how fast and how steadily the hand moves is kept, its shape is not. */
+function sign(){
+  const touch=matchMedia('(pointer:coarse)').matches,F=efOne;
+  if(F.mine){B.no=tag(F.mine.n);return done()}
+  screen(4,`<div class="bk-sign"><h2>Last step. Sign here.</h2><p>Draw your signature with your ${touch?'finger':'mouse'}.</p>
+    <div class="bk-pad"><canvas id="pad" tabindex="0" aria-label="Signature box. You can also draw with the arrow keys."></canvas></div>
+    <p class="bk-keep"><b>What we keep:</b> how fast and how steadily your hand moves, the time, your station and a new donor number. <b>What we don’t keep:</b> the shape of your signature, your name and your answers.${F.tryout?' <b>This is a try-out, so nothing is sent.</b>':''}</p>
+    <div class="bk-go"><button class="btn" id="sig-ok" disabled><span>Sign and give</span></button><button class="textlink" id="sig-clear">Clear</button><button class="textlink" id="sig-no">Finish without giving</button></div></div>`);
   const cv=$('#pad'),g=cv.getContext('2d'),ok=$('#sig-ok'),dpr=Math.min(devicePixelRatio||1,2);
-  let last=null,len=0,box;
-  const reset=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;g.strokeStyle='#f0f0ec';g.lineWidth=2.8*dpr;g.lineCap=g.lineJoin='round';last=null;len=0;box=[1e9,1e9,0,0];ok.disabled=true};
+  let last=null,len=0,pen=0,pts=[],box,key=null;
+  const reset=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;g.strokeStyle='#f0f0ec';g.lineWidth=2.8*dpr;g.lineCap=g.lineJoin='round';last=null;len=pen=0;pts=[];key=null;box=[1e9,1e9,0,0];ok.disabled=true};
   const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
-  const line=(a,b)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
+  const line=(a,b,t)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();pts.push([b[0]/dpr,b[1]/dpr,t,pen]);
     for(const[x,y]of[a,b])box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)];
-    len+=Math.hypot(b[0]-a[0],b[1]-a[1])/dpr;ok.disabled=len<60};
-  const accept=()=>{if(B.signed)return;B.signed=true;
+    len+=Math.hypot(b[0]-a[0],b[1]-a[1])/dpr;ok.disabled=len<60||pts.length<8};
+  const accept=()=>{if(B.signed)return;const hand=window.efHand&&window.efHand(pts);if(!hand){$('.bk-sign p').textContent='That was too quick to read. Clear it and sign a little more slowly.';return}B.signed=true;
     const p=8*dpr,x=Math.max(0,box[0]-p),y=Math.max(0,box[1]-p),w=Math.min(cv.width,box[2]+p)-x,h=Math.min(cv.height,box[3]+p)-y;
     B.sig=document.createElement('canvas');B.sig.width=w;B.sig.height=h;B.sig.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);
-    fit($('#f-sig').getContext('2d'),B.sig,0,0,240,96);file('f-co','Signed');later(clinic,500)};
-  cv.onpointerdown=e=>{if(B.signed||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);last=at(e);line(last,[last[0]+.1,last[1]])};
-  cv.onpointermove=e=>{if(!last||B.signed)return;const p=at(e);line(last,p);last=p};
+    fit($('#f-sig').getContext('2d'),B.sig,0,0,240,96);later(()=>gift(pts,hand),350)};
+  cv.onpointerdown=e=>{if(B.signed||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);pen++;last=at(e);line(last,[last[0]+.1,last[1]],e.timeStamp)};
+  cv.onpointermove=e=>{if(!last||B.signed)return;for(const q of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]){const p=at(q);line(last,p,q.timeStamp);last=p}};
   cv.onpointerup=cv.onpointercancel=()=>last=null;
-  ok.onclick=accept;$('#sig-clear').onclick=reset;
-  $('#sig-x').onclick=()=>{if(B.signed)return;reset();const w=cv.width,h=cv.height;line([w*.44,h*.25],[w*.56,h*.75]);line([w*.56,h*.25],[w*.44,h*.75]);accept()};
-  reset();cv.focus({preventScroll:true});$('.bk-sign').scrollIntoView({block:'nearest'})}
+  /* arrow keys draw too */
+  cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||B.signed)return;e.preventDefault();if(!key){key=[cv.width*.2,cv.height*.5];pen++}const b=[Math.max(8,Math.min(cv.width-8,key[0]+d[0]*9*dpr)),Math.max(8,Math.min(cv.height-8,key[1]+d[1]*9*dpr))];line(key,b,e.timeStamp);key=b};
+  ok.onclick=accept;$('#sig-clear').onclick=reset;$('#sig-no').onclick=()=>{B.no='EF-2034-00000';B.none=true;done()};
+  reset();cv.focus({preventScroll:true})}
+/* the room goes quiet, and the signature turns into a feather */
+function gift(pts,hand){
+  const run=B,bk=modal,words=$('#gift-say'),go=$('#gift-go'),live=()=>run===B&&modal.classList.contains('on');
+  const say=h=>{if(!live())return;words.classList.remove('in');void words.offsetWidth;words.innerHTML=h;words.classList.add('in')};
+  const kept=b=>{b.feather&&(B.no=tag(b.feather.n));$('#bk-no').textContent=$('#f-no').textContent=B.no};
+  bk.classList.add('quiet');go.innerHTML='';
+  const act=window.efGift&&window.efGift.begin($('#gift'),{pts,say,done(f,seat,where){if(!live())return;
+    say(`<b translate="no">${tag(f.n)}</b> is on the ${where}. It stays until 72 more people have given.`);
+    go.innerHTML='<button class="btn" data-t><span>Take my ticket</span></button><button class="textlink" data-c>Close</button>';go.querySelector('[data-t]').onclick=()=>{hush();done()};go.querySelector('[data-c]').onclick=closeModal;go.querySelector('[data-t]').focus({preventScroll:true})}});
+  B.act=act;const body={s:STATIONS.indexOf(B.st),...hand};
+  const send=()=>efOne.give(body).then(r=>{if(!live())return;kept(r);if(act)act.answer(r);else{hush();done()}}).catch(e=>{console.warn(e);if(!live())return;later(()=>{say(e.status===429?'Too many people signed from your network just now, so nothing was kept.':'We couldn’t reach the bird, so nothing was kept.');
+    go.innerHTML='<button class="btn" data-r><span>Try again</span></button><button class="textlink" data-n>Finish without giving</button>';go.querySelector('[data-r]').onclick=()=>{go.innerHTML='';say('Trying again…');send()};go.querySelector('[data-n]').onclick=()=>{hush();B.no='EF-2034-00000';B.none=true;done()}},1200)});
+  send()}
+function hush(){modal.classList.remove('quiet');if(B&&B.act){B.act.stop();B.act=null}}
 
 /* ---------- where the donor is: guessed from the time zone, or given by the donor ---------- */
 const CITY={'Asia/Seoul':['Seoul',37.57,126.98],'Asia/Tokyo':['Tokyo',35.68,139.76],'Asia/Shanghai':['Shanghai',31.23,121.47],'Asia/Ulaanbaatar':['Ulaanbaatar',47.92,106.92],'Asia/Kathmandu':['Kathmandu',27.72,85.32],
@@ -1000,7 +1045,7 @@ function visit(){
     <div class="bk-go"><button class="btn" id="bk-book"><span>Book my visit</span></button><button class="textlink" id="bk-back">Change clinic</button></div>`);
   const sync=()=>{main.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===B.slot));file('f-vi',B.slot)};
   main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{B.slot=b.dataset.t;sync()});
-  sync();$('#bk-back').onclick=clinic;$('#bk-book').focus({preventScroll:true});$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();assess()}}
+  sync();$('#bk-back').onclick=clinic;$('#bk-book').focus({preventScroll:true});$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();assess()};window.efGift&&window.efGift.ready($('#gift'))}
 
 /* a drawn stand-in for a body scan: nothing is measured, every number is invented */
 function figure(){const r=efBird.seeded(5),P=[],cap=(a,b,rx,rz,n)=>{for(let i=0;i<n;i++){const t=r(),q=r()*6.283;P.push([a[0]+(b[0]-a[0])*t+Math.cos(q)*rx,a[1]+(b[1]-a[1])*t,Math.sin(q)*rz])}};
@@ -1021,7 +1066,7 @@ function assess(){
     drug?{src:'Instagram, 12 Dec',text:'“Headache again.” This matches your answer.',at:[.2,8.6,.5],pos:'r r0'}
         :{src:'Instagram, 12 Dec',text:'A blister pack on your desk. You said no painkillers.',at:[1.72,4.1,.1],pos:'r r2',flag:true},
     {src:'Fitness app',text:'Your left arm does less. We’ll sample that one.',at:[1.36,6.6,.25],pos:'r r1'}];
-  screen(4,`<div class="bk-ai"><h2>AI is assessing your suitability…</h2>
+  screen(3,`<div class="bk-ai"><h2>AI is assessing your suitability…</h2>
     <p class="bk-sim"><b>Simulation</b>No camera, body scan or account lookup is running. We cannot see your Instagram or anything else. Every finding and score here is made up.</p>
     <div class="bk-stage"><canvas id="scan" aria-hidden="true"></canvas>${finds.map(f=>`<p class="bk-an ${f.pos}${f.flag?' flag':''}"><b>${f.src}</b><span></span></p>`).join('')}</div>
     <dl class="bk-metrics">${rows.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>
@@ -1052,7 +1097,7 @@ function assess(){
       g.stroke();if(age>500){g.beginPath();g.arc(x,y,3.5,0,6.283);g.stroke()}});
     cells.forEach((c,i)=>c.classList.toggle('ok',k>.14+i*.15));
     $('#ai-n').textContent=Math.round(B.score*Math.min(1,k/.96));$('#ai-bar').style.transform=`scaleX(${k})`;
-    if(k<1)requestAnimationFrame(frame);else later(done,2000)})(t0)}
+    if(k<1)requestAnimationFrame(frame);else later(sign,1800)})(t0)}
 
 /* ---------- the globe on the card: from the donor to the station ---------- */
 const STLL=[[45.7,108.7],[39.85,-6],[27.5,84.4],[38.2,127.3],[34.97,128.32],[36.78,126.45]],RAD=Math.PI/180;
@@ -1144,33 +1189,37 @@ function printCard(){
 function done(){
   const c=document.createElement('canvas'),run=B;c.width=840;c.height=1640;card(c,0);c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
   screen(4,`<div class="bk-done"><div class="bk-head"><div class="bk-ok" role="status"><button type="button" id="okmark" aria-label="Accepted. Play the animation again."></button><div><h2>You’re booked.</h2><p class="bk-match"><em>Accepted</em> at ${B.score}% donor match</p></div></div>
-    <p>This image is your ticket. Show it on your phone at the clinic, and later at a partner tattoo studio. Printing is optional.</p>
-    <p>${B.wait?`Keep the ${B.wait} days before your visit clear. `:''}Your first meal should reach a vulture about seventy days after it.</p></div>
+    ${B.none?'<p>You finished without giving, so nothing was kept. This ticket is only a picture.</p>':'<p>The clinic and the visit on this ticket are part of the story. <b>Your feather is real</b>, and the number on the ticket is how you find it again.</p>'}
+    <p>${B.wait?`Keep the ${B.wait} days before your visit clear. `:''}In the story, your first meal reaches a vulture about seventy days after it.</p></div>
     <div id="cardslot"></div>
-    <div class="bk-go"><button class="btn" id="bk-save"><span>Save the image</span></button><button class="textlink" id="bk-print">Print a folding card</button><button class="textlink" id="bk-follow">Follow my tissue</button><button class="textlink" data-x>Close</button></div></div>`);
+    <div class="bk-go"><button class="btn" id="bk-save"><span>Save the image</span></button><button class="textlink" id="bk-print">Print a folding card</button>${B.none?'':'<button class="textlink" id="bk-follow">See my feather</button>'}<button class="textlink" data-x>Close</button></div></div>`);
   $('#cardslot').appendChild(c);
   (function spin(now){if(run!==B||!c.isConnected||!modal.classList.contains('on'))return;card(c,now/1000);requestAnimationFrame(spin)})(performance.now());
   $('#bk-print').onclick=printCard;
   const ok=$('#okmark'),play=()=>{ok.innerHTML=`<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="halo" cx="26" cy="26" r="24"/><circle class="track" cx="26" cy="26" r="24"/><circle class="arc" cx="26" cy="26" r="24"/><path d="M17 26.5l6.2 6.2L35.5 20.5"/></svg>`;navigator.vibrate&&navigator.vibrate(20)};
   ok.onclick=play;play();
   $$('#bk-steps li').forEach(l=>l.className='done');
-  window.myLine={no:B.no,st:B.st,slot:B.slot};
   $('#bk-save').onclick=()=>c.toBlob(blob=>{const name=`eternal-flight-${run.no}.png`,file=new File([blob],name,{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
     const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
-  $('#bk-follow').onclick=()=>{const no=B.no;closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};
+  if(!B.none)$('#bk-follow').onclick=()=>{const no=B.no;closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};
   main.querySelector('[data-x]').onclick=closeModal;$('#bk-save').focus({preventScroll:true});
   later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>See you ${B.slot} at ${B.clinic.n}. No painkillers until then, please. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
 
 window.openModal=openModal;
 function openModal(o={}){lastFocus=document.activeElement;window.efLand&&window.efLand();
-  B={sig:null,here:guess(),clinic:null,clinics:null,no:'EF-2034-0'+(4800+Math.floor(Math.random()*900)),wait:0,pre:o.station,name:'',slot:'',signed:false};
+  B={sig:null,here:guess(),clinic:null,clinics:null,no:'New donor',wait:0,pre:o.station,name:'',slot:'',signed:false};
   $('#bk-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-no').textContent=B.no;
   $('#f-sig').getContext('2d').clearRect(0,0,240,96);$('#bk-push').classList.remove('on');
-  modal.classList.add('on');document.documentElement.style.overflow='hidden';ask(0)}
-function closeModal(){dropMap();document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
+  modal.classList.remove('quiet');
+  modal.classList.add('on');document.documentElement.style.overflow='hidden';if(efOne.mine)again();else ask(0)}
+/* one person, one feather */
+function again(){const no=tag(efOne.mine.n);$('#bk-no').textContent=$('#f-no').textContent=no;
+  screen(0,`<h2>You have already given.</h2><p>Each person gives once. Your feather is number ${no}.</p><div class="bk-go"><button class="btn" data-x><span>See my feather</span></button><button class="textlink" data-r>Look at the booking again</button></div>`);
+  main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};main.querySelector('[data-r]').onclick=()=>ask(0);focusFirst()}
+function closeModal(){dropMap();hush();document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>openModal()));
-$('[data-close]').onclick=closeModal;modal.onclick=e=>{if(e.target===modal)closeModal()};
+$('[data-close]').onclick=$('.gift-x').onclick=closeModal;{let down=null;modal.addEventListener('pointerdown',e=>down=e.target,true);modal.onclick=e=>{if(e.target===modal&&down===modal)closeModal()}}
 document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
   if(e.key==='Escape')closeModal()});
 
@@ -1199,23 +1248,16 @@ $('#stuq').oninput=studios;studios();
 /* ---------- track ---------- */
 /* the dashes type themselves */
 $('#tid').oninput=e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;let v=e.target.value.toUpperCase().replace(/[^EF0-9]/g,'');if(/^\d/.test(v))v='EF'+v;const m=v.match(/^(E?F?)(\d{0,4})(\d{0,5})/);if(!m)return;e.target.value=m[1]+(m[1]==='EF'?'-':'')+m[2]+(m[2].length===4?'-':'')+m[3]};
-$('#try').onclick=()=>{$('#tid').value='EF-2034-00413';$('#trackf').requestSubmit()};
-$('#trackf').onsubmit=e=>{e.preventDefault();
-  const v=($('#tid').value||'').trim().toUpperCase();
-  if(!/^EF-\d{4}-\d{5}$/.test(v)){const f=$('#trackf');f.classList.remove('no');void f.offsetWidth;f.classList.add('no');$('#res').innerHTML='<p class="small">That doesn\'t look like a donor number. It should look like EF-2034-00413, with two dashes. You\'ll find it in your visit confirmation.</p>';return}
-  const mine=window.myLine;
-  if(mine&&v===mine.no){$('#res').innerHTML=`<span class="label">${v}</span><div class="big">Not started yet</div><span class="mute small">Your visit is ${mine.slot}. The first meal for wild ${mine.st.sp} at ${mine.st.n} should follow about seventy days later.</span><div class="prog2"><i></i></div>`;return}
-  let h=0;for(const ch of v)h=(h*31+ch.charCodeAt(0))>>>0;
-  const tot=180+h%60,done=20+h%(tot-20),s=STATIONS[h%STATIONS.length],d=new Date(2034,10,1+h%11).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  const pct=(0.02/(tot*0.75*1000)*100).toFixed(4);
-  $('#res').innerHTML=`<span class="label">${v}</span><div class="big" id="bn">Batch 0 of ${tot}</div><span class="mute small">served to wild ${s.sp} at ${s.n}, ${s.c}</span>
-  <div class="prog2"><i id="pb"></i></div><span class="small">${Math.round(done/tot*100)}% of everything grown from your cells has now been eaten</span>
-  <div style="margin-top:18px"><div class="row"><span>Most recent feeding</span><span>${d}</span></div><div class="row"><span>Weight of this batch</span><span>750 g</span></div>
-  <div class="row"><span>How much of this batch came from your original sample</span><span>${pct}%</span></div></div>`;
-  setTimeout(()=>$('#pb').style.transform=`scaleX(${done/tot})`,60);
-  const t0=performance.now();(function f(t){const k=Math.min((t-t0)/1500,1);const el=$('#bn');if(el)el.textContent=`Batch ${Math.round(done*(1-Math.pow(1-k,3)))} of ${tot}`;if(k<1)requestAnimationFrame(f)})(t0)};
-
-
+efOne.on(o=>{const t=crowd(o.data);$('#crowd').textContent=t;if(o.mine&&!$('#tid').value&&!$('#res').innerHTML)$('#res').innerHTML=`<button class="textlink" id="seemine">Show my feather, ${tag(o.mine.n)}</button>`;const b=$('#seemine');if(b)b.onclick=()=>{$('#tid').value=tag(o.mine.n);$('#trackf').requestSubmit()}});
+const since=(a,b=Date.now())=>{const m=Math.max(1,(b-a)/6e4),f=(n,u)=>`${Math.round(n)} ${u}${Math.round(n)===1?'':'s'}`;return m<60?f(m,'minute'):m<1440?f(m/60,'hour'):f(m/1440,'day')};
+$('#trackf').onsubmit=async e=>{e.preventDefault();const res=$('#res'),bird=window.efFlock;
+  const v=($('#tid').value||'').trim().toUpperCase(),m=v.match(/^EF-2034-(\d{5})$/);
+  if(!m){const f=$('#trackf');f.classList.remove('no');void f.offsetWidth;f.classList.add('no');res.innerHTML='<p class="small">That doesn’t look like a donor number. It should look like EF-2034-00001, with two dashes. You’ll find it on your ticket.</p>';return}
+  const n=+m[1];let f=null;try{f=await efOne.find(n)}catch(err){res.innerHTML='<p class="small">We couldn’t reach the bird just now. Try again in a moment.</p>';return}
+  bird&&bird.focus(f&&!f.fell?n:0);if(f&&!f.fell)$('#flock').scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(!f){res.innerHTML=`<p class="small">Nobody has the number ${v} yet.</p>`;return}
+  const after=f.total-n,where=window.efPlace?window.efPlace((n-1)%72):'';
+  res.innerHTML=`<div class="fade"><span class="label" translate="no">${v}</span>${f.fell?`<div class="big">It has fallen.</div><p class="small mute">It was on the ${where} for ${since(f.t,f.fell)}. The person who gave number ${tag(n+72)} is there now.</p>`:`<div class="big">${where[0].toUpperCase()+where.slice(1)}</div><p class="small mute">Given ${since(f.t)} ago, for ${STATIONS[f.s].n}. ${after?after===1?'One person has':after+' people have':'Nobody has'} given since. It falls after ${72-after} more.</p>`}</div>`};
 
 /* ---------- faq search ---------- */
 const faqs=$$('#faqs details').map(d=>({d,q:d.querySelector('summary'),t:d.querySelector('summary').textContent,all:d.textContent.toLowerCase()}));
@@ -1224,13 +1266,6 @@ $('#fq').oninput=()=>{const q=$('#fq').value.trim().toLowerCase();let n=0;faqs.f
   $('#fn').textContent=q?`${n} of ${faqs.length}`:'';$('#nores').style.display=n?'none':'block'};
 /* sliders show how far along they are */
 const fill=r=>r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');$$('input[type=range]').forEach(r=>{fill(r);r.addEventListener('input',()=>fill(r))});window.efFill=fill;
-
-/* ---------- toasts ---------- */
-const cities=['Lyon','Osaka','Seville','Toronto','Busan','Leipzig','Kathmandu','Cape Town','Melbourne','Porto','Ulaanbaatar','Daejeon'];
-const acts=['just booked a visit','received their first feeding notice','left the clinic with a new dot','saw their tissue served for the first time'];
-function toast(){if(document.body.classList.contains('landing')||modal.classList.contains('on'))return;const s=pick(STATIONS);
-  $('#toast').innerHTML=`Someone in ${pick(cities)} ${pick(acts)}.<small>Their tissue is going to ${s.n}, ${s.c}.</small>`;$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),4200)}
-setInterval(toast,16000);
 
 /* ---------- start ---------- */
 const startHash=location.hash.slice(1);
@@ -1382,6 +1417,8 @@ items[0].classList.add('on');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 
 <script type="module" src="./site3d.js"></script>
+<script type="module">import {oneBird} from './onebird.js';import {place} from './plumage.js';import './gift.js';window.efPlace=place;
+const el=document.getElementById('flock');new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){io.disconnect();window.efFlock=oneBird(el)}},{rootMargin:'500px 0px'}).observe(el);</script>
 
 
 </body>

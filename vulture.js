@@ -91,7 +91,7 @@ export const PAT=()=>PATLEN;
 
 const BM=new Float32Array(NB*16);solve(BIND,BM);
 export const bindMatrices=BM;
-const INV=Array.from({length:NB},(_,i)=>M().fromArray(BM,i*16).invert());
+export const INV=Array.from({length:NB},(_,i)=>M().fromArray(BM,i*16).invert());
 
 /* ------------------------------------------------ poses ------------------------------------------------ */
 export const pose=(o={})=>{const p={...BIND,...o};p.neck=[...(o.neck||BIND.neck)];p.foot=(o.foot||BIND.foot).map(f=>[...f]);p.toe=[...(o.toe||BIND.toe)];p.shin=[...(o.shin||[0,0])];p.liftBias=o.liftBias||0;p.alula=o.alula||0;p.toeOut=o.toeOut||0;p.hock=o.hock??.70;p.tar=o.tar??1.34;p.thi=o.thi??.74;p.hip=o.hip??1;return p};
@@ -160,12 +160,13 @@ const SEG=[{pA:[14,4],pB:[12,4],sA:[9,4],sB:[9,4],tl:[8,4],cA:[5,2],cB:[5,2],b:[
   {pA:[4,1],pB:[4,1],sA:[3,1],sB:[3,1],tl:[3,1],cA:[2,1],cB:[2,1],b:[1,1],r:[1,1],d:[1,1],hr:[1,1]}];
 /** Feather records: 24 floats each. See bake.mjs. */
 export const REC=24;
-export function buildFeathers(F,lod){
+/** pick: which records to use. With tag set, each corner also carries its seat, its place along and across the feather, and the root. */
+export function buildFeathers(F,lod,pick,tag){
   const n=F.length/REC;let nv=0,ni=0;const use=[];
   for(let i=0;i<n;i++){const o=i*REC,ty=TYPES[F[o]],rank=F[o+23];
-    if(lod===1&&rank>.62)continue;if(lod===2&&rank>.22)continue;
+    if(pick&&!pick(o))continue;if(lod===1&&rank>.62)continue;if(lod===2&&rank>.22)continue;
     const s=SEG[lod],g=s[ty]||(ty[0]==='c'?s[ty]:s[ty[0]]);use.push([o,ty,g]);nv+=(g[0]+1)*(g[1]+1);ni+=g[0]*g[1]*6}
-  const pos=new Float32Array(nv*3),nor=new Int8Array(nv*4),uv=new Float32Array(nv*2),col=new Uint8Array(nv*4),si=new Uint8Array(nv*4),sw=new Uint8Array(nv*4),fx=new Float32Array(nv*2),idx=new Uint32Array(ni);
+  const pos=new Float32Array(nv*3),nor=new Int8Array(nv*4),uv=new Float32Array(nv*2),col=new Uint8Array(nv*4),si=new Uint8Array(nv*4),sw=new Uint8Array(nv*4),fx=new Float32Array(nv*2),idx=new Uint32Array(ni),seat=tag&&new Float32Array(nv*3),root=tag&&new Float32Array(nv*3);
   let v=0,k=0;const q=Q(),p=V(),nn=V();
   for(const[o,ty,[nl,nw]]of use){const c=CELL[ty],len=F[o+8]*(lod===2&&F[o+23]>0?1.45:lod===1&&F[o+23]>.3?1.22:1),hw=F[o+9]*(lod===2&&F[o+23]>0?1.7:lod===1&&F[o+23]>.3?1.3:1),bend=F[o+10]||1e-4,cup=F[o+11],ao0=F[o+12],flex=F[o+13],R=REACH[ty],base=v;
     q.set(F[o+4],F[o+5],F[o+6],F[o+7]);const tw=F[o+14];
@@ -177,10 +178,11 @@ export function buildFeathers(F,lod){
         uv[v*2]=(c[0]+1+t*(c[2]-2))/2048;uv[v*2+1]=1-(c[1]+c[3]*(.5-zz*.5*.985))/2048;
         const ao=lerp(ao0,1,smooth(F[o+15],F[o+15]+.45,t));for(let h=0;h<3;h++)col[v*4+h]=clamp(F[o+16+h]*ao)*255;col[v*4+3]=clamp(F[o+22])*255;
         si[v*4]=F[o+19];si[v*4+1]=F[o+20];sw[v*4]=Math.round(F[o+21]*255);sw[v*4+1]=255-sw[v*4];
+        if(tag){seat[v*3]=tag(o);seat[v*3+1]=t;seat[v*3+2]=s;root[v*3]=F[o+1];root[v*3+1]=F[o+2];root[v*3+2]=F[o+3]}
         fx[v*2]=flex*len*t*t;fx[v*2+1]=o*.37+t*2;v++}}
     for(let i=0;i<nl;i++)for(let j=0;j<nw;j++){const a=base+i*(nw+1)+j,b=a+nw+1;const c=a+1,d=b+1;if(hw<0){idx[k++]=a;idx[k++]=c;idx[k++]=b;idx[k++]=c;idx[k++]=d;idx[k++]=b}else{idx[k++]=a;idx[k++]=b;idx[k++]=c;idx[k++]=c;idx[k++]=b;idx[k++]=d}}}
   const g=new THREE.BufferGeometry(),A=(n,a,s,norm)=>g.setAttribute(n,new THREE.BufferAttribute(a,s,norm));
-  A('position',pos,3);A('normal',nor,4,true);A('uv',uv,2);A('color',col,4,true);A('skinIndex',si,4);A('skinWeight',sw,4,true);A('aFlex',fx,2);g.setIndex(new THREE.BufferAttribute(idx,1));
+  A('position',pos,3);A('normal',nor,4,true);A('uv',uv,2);A('color',col,4,true);A('skinIndex',si,4);A('skinWeight',sw,4,true);A('aFlex',fx,2);if(tag){A('aSeat',seat,3);A('aRoot',root,3)}g.setIndex(new THREE.BufferAttribute(idx,1));
   g.boundingSphere=new THREE.Sphere(V(),1.9);g.boundingBox=new THREE.Box3(V(-1.6,-1,-1),V(1.6,1,1));return g}
 
 /* ------------------------------------------------ loading ------------------------------------------------ */
@@ -202,7 +204,7 @@ export function loadVulture(base=import.meta.url){
     return{F,skins,map,nmap,geo:[],points:h.points}}))}
 
 /* ------------------------------------------------ materials ------------------------------------------------ */
-const FLEXV=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aFlex;uniform float uFlex,uWind,uTime,uFold;')
+export const FLEXV=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aFlex;uniform float uFlex,uWind,uTime,uFold;')
   .replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normal*(aFlex.x*(uFlex+sin(uTime*7.+aFlex.y)*uWind));\n#if defined(USE_COLOR_ALPHA)\n if((color.a<.6&&color.a>.3&&uFold>.62)||(color.a<.3&&uFold<.55))transformed=vec3(0.);\n#endif')};
 function materials(k,o){
   const feather=new THREE.MeshStandardMaterial({map:k.map,normalMap:k.nmap,normalScale:new THREE.Vector2(.9,.9),vertexColors:true,side:THREE.DoubleSide,roughness:.62,alphaTest:.34,envMapIntensity:o.env??1});
@@ -240,15 +242,15 @@ class Rig extends THREE.Skeleton{constructor(){const b=[];for(let i=0;i<NB;i++)b
   write(mats){for(let i=0;i<NB;i++){_m.fromArray(mats,i*16).multiply(INV[i]).toArray(this.boneMatrices,i*16)}if(this.boneTexture===null)this.computeBoneTexture();this.boneTexture.image.data.set(this.boneMatrices);this.boneTexture.needsUpdate=true}}
 const vs=V();
 export class Vulture extends THREE.Group{
-  /** k: the loaded kit. o: {lod, shadow, a2c, env} */
+  /** k: the loaded kit. o: {lod, shadow, a2c, env, given}. given: leaves out the 72 long feathers, which plumage.js puts in from what people gave */
   constructor(k,o={}){super();const lod=o.lod??1;this.kit=k;this.lod=lod;this.opt=o;
     this.mats=o.share?o.share.mats:materials(k,o);this.rig=new Rig();
-    k.geo[lod]=k.geo[lod]||buildFeathers(k.F,lod);
+    const own=o.given?(k.bare||(k.bare=[])):k.geo,geo=l=>own[l]||(own[l]=buildFeathers(k.F,l,o.given&&(i=>k.F[i]>4)));this.geo=geo;geo(lod);
     const mk=(g,m)=>{const s=new THREE.SkinnedMesh(g,m);s.bindMode='detached';s.bind(this.rig,M());s.frustumCulled=false;s.castShadow=!!o.shadow;s.receiveShadow=!!o.shadow;this.add(s);return s};
-    this.feathers=mk(k.geo[lod],this.mats.feather);this.hard=mk(k.skins[lod?1:0],this.mats.hard);
+    this.mk=mk;this.feathers=mk(geo(lod),this.mats.feather);this.hard=mk(k.skins[lod?1:0],this.mats.hard);
     this.pose=pose(SOAR);this.apply()}
   /** Swap level of detail in place. */
-  setLod(l){if(l===this.lod)return;this.lod=l;this.kit.geo[l]=this.kit.geo[l]||buildFeathers(this.kit.F,l);this.feathers.geometry=this.kit.geo[l];this.hard.geometry=this.kit.skins[l?1:0]}
+  setLod(l){if(l===this.lod)return;this.lod=l;this.feathers.geometry=this.geo(l);this.hard.geometry=this.kit.skins[l?1:0]}
   apply(p=this.pose,time=0,wind=.0){solve(p,this.now||(this.now=new Float32Array(NB*16)));this.rig.write(this.now);const U=this.mats.U;U.uFlex.value=p.flex*.2;U.uWind.value=wind;U.uFold.value=Array.isArray(p.fold)?Math.max(...p.fold):p.fold;U.uTime.value=time;return this}
   sun(dirWorld,cam,color){vs.copy(dirWorld).transformDirection(cam.matrixWorldInverse);this.mats.U.uSun.value.copy(vs);if(color)this.mats.U.uGlow.value.copy(color)}
   /** Where the tip of the beak is, in world space. */

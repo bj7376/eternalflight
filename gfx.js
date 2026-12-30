@@ -226,7 +226,8 @@ export async function raise(v){if(R.getContext().isContextLost())return;if(v&&!v
     v.hi=true;v.done=false;v.o.raise&&v.o.raise()}catch(e){FULL.on=false;R.setRenderTarget(null);console.warn(e);v.hi=true}
   busy=false;if(line.length)setTimeout(raise,120)}
 quality.on(()=>{if(!quality.tier)views.forEach(v=>v.hi&&lower(v));if(quality.tier)views.forEach(v=>{if(!v.hi&&v.n>=4)raise(v)})});
-function loop(now){raf=0;const on=views.filter(v=>v.on&&v.box.offsetParent!==null&&v.w);if(!on.length||paused)return;raf=requestAnimationFrame(loop);if(document.hidden||document.documentElement.style.overflow==='hidden')return;
+/* While the booking window is open only the scene inside it is drawn. hold: built and ready, but not shown yet. */
+function loop(now){raf=0;const all=views.filter(v=>v.on&&v.box.offsetParent!==null&&v.w);if(!all.length||paused)return;raf=requestAnimationFrame(loop);if(document.hidden)return;const shut=document.documentElement.style.overflow==='hidden',on=all.filter(v=>(shut?v.o.modal:!v.o.modal)&&!(v.o.hold&&v.o.hold()&&v.n>6));if(!on.length)return;
   order++;
   if(lean()){/* one scene at a time: whichever is most in view. The bird that flies over the page is drawn as well. */
     const moving=now-scrolled<150,gap=quality.by(0,26,26);if(now-look>220||!main||!main.on){look=now;let best=0;main=null;for(const v of on){if(!v.ready||v.o.over)continue;const r=v.box.getBoundingClientRect(),a=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(a>best){best=a;main=v}}}

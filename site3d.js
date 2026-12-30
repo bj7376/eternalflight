@@ -9,6 +9,8 @@ import {Cast} from './human.js';
 import {walk as stride3,idle,gaze,still,blend} from './people.js';
 import {Route,body,reach,look,grip,grip as close,track,during} from './act.js';
 import {Meal,dine,served} from './feast.js';
+import {Plumage,SUNNING} from './plumage.js';
+import {tell} from './onebird.js';
 let quick=true;const fine=(hi,lo)=>quality.tier>1&&!quick?hi:Math.max(8,Math.round(lo*quality.by(1,.7,.5,1)));/* mesh detail, by what the machine can take */
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),TAU=Math.PI*2;
 const R=shared(),dust=[];
@@ -49,7 +51,7 @@ const keyLight=(scene,c,k,p,sh)=>{const l=new THREE.DirectionalLight(c,k);l.posi
 /* ------------------------------------------------ the vulture comes to eat ------------------------------------------------ */
 const birds=[];const kitP=VU.loadVulture();
 /** Adds a bird to a scene as soon as its files arrive. */
-function bird(scene,o,then){kitP.then(k=>{const hi=()=>views.some(q=>q.hi&&q.o.scene===root(scene)),v=new VU.Vulture(k,{lod:hi()?o.lod():2,shadow:o.shadow!==false,a2c:true,env:o.env??1});v.scale.setScalar(o.scale||1);scene.add(v);birds.push([v,o,scene]);then(v);views.forEach(q=>q.done=false)}).catch(e=>console.error(e))}
+function bird(scene,o,then){kitP.then(k=>{const hi=()=>views.some(q=>q.hi&&q.o.scene===root(scene)),v=new VU.Vulture(k,{lod:hi()?o.lod():2,shadow:o.shadow!==false,a2c:true,env:o.env??1,given:o.given});v.scale.setScalar(o.scale||1);scene.add(v);birds.push([v,o,scene]);then(v);views.forEach(q=>q.done=false)}).catch(e=>console.error(e))}
 const root=o=>{while(o.parent)o=o.parent;return o},relod=()=>birds.forEach(([v,o,s])=>{if(views.some(q=>q.hi&&q.o.scene===root(s)))v.setLod(o.lod())});quality.on(relod);
 const FOOT=.369,pa=VU.pose(),pb=VU.pose(),q1=V(),q2=V();
 /** One visit: glide in, flare, land, feed, leave. o: a,b,c,d times; from, land, to positions; face; scale */
@@ -76,13 +78,16 @@ const box=air.firstElementChild,stick=crt.querySelector('.crt-stick'),tv=crt.que
 /* ---- the bird, alone on a clear background ---- */
 const scene=new THREE.Scene();scene.environment=ENV.studio;const cam=new THREE.PerspectiveCamera(18,1,.5,60),SPAN=3.4,DIST=SPAN/2/Math.tan(9*Math.PI/180),turnG=new THREE.Group();scene.add(turnG);
 const key=keyLight(scene,0xfff0dc,3.2,[-3,5,5]),rim=keyLight(scene,0xcfdcff,2.4,[4,3,-5]);
-let v=null;bird(turnG,{lod:()=>quality.tier>=2?0:quality.pocket>1?2:1,shadow:false,env:1.15},b=>v=b);
+let v=null;bird(turnG,{lod:()=>quality.tier>=2?0:quality.pocket>1?2:1,shadow:false,env:1.15,given:true},b=>{v=b;coat=new Plumage(b);coat.s.U.uDense.value=1.7;coat.s.U.uGhost.value=1.6;dress()});
+/* it wears the feathers people gave. Point at it and it opens its wings, as vultures do to warm up in the sun */
+let coat=null,opened=0,shown=-1,peek=0;const cap=document.getElementById('perchcap'),SUN=V(-.25,.55,-1).normalize(),dress=()=>{const F=window.efOne;if(coat&&F&&F.data)coat.wear(F.data.feathers,F.data.total,F.mine&&F.mine.n)};window.efOne&&window.efOne.on(dress);
 /* ---- where everything is ---- */
 let W=1,H=1,top=1,s0=.5,tx0=0,ppmMax=200,size0=700;
 function measure(){W=document.documentElement.clientWidth;H=innerHeight;top=crt.getBoundingClientRect().top+scrollY-BAR;
   const w=wrap.getBoundingClientRect(),cs=getComputedStyle(wrap),r=w.right-parseFloat(cs.paddingRight),l=w.left+parseFloat(cs.paddingLeft);
   s0=clamp((r-l)*.56/tv.offsetWidth,.3,.62);tx0=r-tv.offsetWidth*s0/2-W/2;txt.style.left=l+'px';txt.style.width=(r-l)*.37+'px';
-  ppmMax=Math.min(W*.46/2.9,H*.33);size0=Math.round(ppmMax*SPAN);box.style.width=box.style.height=size0+'px';box.style.margin=-size0/2+'px 0 0 '+-size0/2+'px'}
+  ppmMax=Math.min(W*.46/2.9,H*.33);size0=Math.round(ppmMax*SPAN);box.style.width=box.style.height=size0+'px';box.style.margin=-size0/2+'px 0 0 '+-size0/2+'px';
+  const f=frame.getBoundingClientRect(),h=cap.offsetParent&&cap.offsetParent.getBoundingClientRect();if(h){cap.style.left=f.left-h.left+'px';cap.style.top=f.top-h.top-10+'px'}}
 /* ---- state ---- */
 let sy=scrollY,open=false,wantIn=false,inside=false,d=0,back=0,game=null,G=null,lookX=0,lookY=0,mx=null,my=0,ph=0,last=0;
 const S={e:0,q:-1,air:0,yaw:0,bank:0,k:0};
@@ -93,7 +98,7 @@ const idle0=()=>{/* an old computer has enough to do: it waits for a scroll */if
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
 function enter(){inside=true;crt.classList.add('in');air.style.display='none';quality.hold=false;G.ghost(false);G.enter()}
 function exit(){inside=false;crt.classList.remove('in');air.style.display='';G&&(G.leave(),G.ghost(true))}
-const perch=()=>{const r=frame.getBoundingClientRect(),h=Math.min(r.top+scrollY-BAR-14,r.width*.36),ppm=h/.80;return{x:r.right-r.width*.20,y:r.top-.352*ppm,ppm}};
+const perch=()=>{const r=frame.getBoundingClientRect(),h=Math.min(r.top+scrollY-BAR-14,r.width*.36),ppm=h/.80;return{x:Math.min(r.right-r.width*.20,W-1.24*ppm),y:r.top-.352*ppm,ppm}};
 function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!crt.offsetParent||document.hidden||document.documentElement.style.overflow==='hidden')return;
   const was=sy;sy=Math.abs(scrollY-sy)<.3?scrollY:damp(sy,scrollY,11,dt);const vel=dt?(sy-was)/dt:0;
   if(scrollY>20)load();
@@ -117,19 +122,26 @@ function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/
   if(d>0&&G){const a=G.aim(),r=gv.getBoundingClientRect(),z=r.width/gv.clientWidth,f=Math.pow(d,2.4),pull=Math.sin(clamp(d/.42)*Math.PI)*.10;
     x=lerp(x,r.left+a.x*z,smooth(.12,.95,d));y=lerp(y,r.top+a.y*z,smooth(.12,.95,d))-Math.sin(d*Math.PI)*H*.05;ppm=Math.exp(lerp(Math.log(ppm),Math.log(a.ppm*z),f))*(1+pull)}
   back=damp(back,vel<-60&&e<.96&&!d?1:vel>40||e>.985||e<.05?0:Math.round(back),6,dt);
-  box.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(ppm*SPAN/size0).toFixed(4)})`;box.style.opacity=d>.93?(1-d)/.07:1;S.x=x;S.y=y}
+  box.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(ppm*SPAN/size0).toFixed(4)})`;box.style.opacity=d>.93?(1-d)/.07:1;S.x=x;S.y=y;S.z=ppm*SPAN/size0;S.ppm=ppm}
 const rest=VU.pose(),fly=VU.pose(),up=VU.pose(),out=VU.pose(),REST=-.72,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 view(box,{scene,cam,over:()=>S.air>.01||d>0||Math.abs(scrollY-sy)>1,still:2,post:{cut:1,ao:.7,aoR:.14,bloom:0,sharp:0,expo:1.1,con:.1},frame(t,dt){
   const A=S.air,el=.40*smooth(.1,.9,S.k),day=smooth(.6,1,S.k);cam.position.set(0,Math.sin(el)*DIST,Math.cos(el)*DIST);cam.lookAt(0,0,0);
   key.position.set(lerp(-3,-4,day),5,lerp(5,1,day));key.intensity=lerp(3.2,3.9,day);rim.intensity=lerp(2.4,1.2,day);if(!v)return;
   /* sitting: it watches the pointer, in quick bird-like turns */
+  const near=A<.02&&mx!==null&&S.ppm&&Math.abs(mx-S.x)<(opened>.4?1.35:.34)*S.ppm&&Math.abs(my-S.y+.05*S.ppm)<.46*S.ppm&&my>BAR;
+  /* once, soon after the page opens, it does this by itself */
+  if(coat&&A<.02&&!document.hidden)peek+=dt;const own=peek>2.6&&peek<7.4;opened=damp(opened,(near||own)&&A<.02?1:0,near||own?3.6:2.4,dt);
   VU.resting(t*.8,2,rest);if(mx!==null){const ty=clamp(wrapA(Math.atan((mx-S.x)/420)-REST),-1.7,1.7),tp=clamp((S.y-my)/900,-.5,.35);if(Math.abs(ty-lookX)>.16)lookX=ty;lookY=damp(lookY,tp,6,dt);S.hx=damp(S.hx||0,lookX,13,dt);rest.headYaw=S.hx*.66+rest.headYaw*.12;rest.neckYaw=S.hx*.34;rest.headPitch+=lookY*.7}
   /* flying: turning right, away from us, then straight at the screen */
   const kt=smooth(.10,.86,S.k),bank=-Math.sin(kt*Math.PI)*.55*(1-back);S.bank=damp(S.bank,bank,6,dt);
   const dive=smooth(.18,.55,d)*(1-smooth(.80,1,d)),flap=lerp(.85,.55,smooth(.2,.8,S.k))*(1-dive);ph+=dt*lerp(8.2,10.5,smooth(.5,0,A));
+  if(opened>.003)VU.mixPose(rest,SUNNING,ease(opened),rest);
   VU.mixPose(rest,VU.FLARE,smooth(0,.5,A),up);VU.beat(up,ph,smooth(.08,.4,A)*.9);
   VU.flying({bank:S.bank,turn:S.bank,dive,flap,phase:ph,t},fly);VU.mixPose(up,fly,smooth(.4,1,A),out);out.tuck=smooth(.35,1,A);
-  turnG.rotation.y=lerp(REST,-Math.PI,kt)+Math.PI*back*smooth(.12,.35,S.k);v.rotation.set(-.10*A*(1-dive)+.12*dive,0,-S.bank*A,'ZXY');v.position.y=0;v.apply(out,t,.005+A*.008)}});
+  turnG.rotation.y=lerp(REST,-Math.PI,kt)+Math.PI*back*smooth(.12,.35,S.k);v.rotation.set(-.10*A*(1-dive)+.12*dive,0,-S.bank*A,'ZXY');v.position.y=0;v.apply(out,t,.005+A*.008);
+  if(!coat)return;v.updateMatrixWorld(true);cam.updateMatrixWorld();coat.sun(SUN,cam);
+  let i=-1;if(near&&opened>.6)i=coat.pick((mx-S.x)/S.z+size0/2,(my-S.y)/S.z+size0/2,cam,size0,size0,20);coat.point(i,dt);
+  const F=window.efOne,k0=i<0||!F||!F.data?-1:i;if(k0!==shown){shown=k0;if(k0>=0){cap.dataset.hold=1;cap.innerHTML=tell(coat.at[i],i)}else{delete cap.dataset.hold;F&&F.data&&F.tell()}}}});
 measure();new ResizeObserver(measure).observe(document.body);addEventListener('resize',measure);requestAnimationFrame(step);
 /* one press does the whole flight */
 let auto=0;const stop=()=>{auto=0};['wheel','touchstart','pointerdown'].forEach(n=>addEventListener(n,stop,{passive:true}));
