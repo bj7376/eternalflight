@@ -167,7 +167,7 @@ window.efPlay=()=>{measure();load();const from=scrollY,to=top+H*1.0,T=clamp(Math
 })();
 
 /* =============================== the story in four steps =============================== */
-(()=>{const box=document.getElementById('hero3d');if(!box)return;
+(()=>{const box=document.getElementById('hero3d');if(!box||new URLSearchParams(location.search).has('board'))return;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x050505);scene.fog=new THREE.Fog(0x050505,8,19);scene.environment=ENV.studio;scene.environmentIntensity=.75;
 const cam=new THREE.PerspectiveCamera(30,3/2,.05,60);const key=keyLight(scene,0xfff3e4,3.2,[4,7,5],{r:3.6,m:2048,n:.015});const back=keyLight(scene,0xcfdcff,1.5,[-5,3,-5]),kc=[0xfff3e4,0xffd2a0,0xcfdcff,0xc4d4f2].map(c=>new THREE.Color(grey(c)));
 /* ---- the arm, lying on a draped rest (x = -4) ---- */

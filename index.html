@@ -1450,6 +1450,7 @@ items[0].classList.add('on');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 
 <script type="module" src="./site3d.js"></script>
+<script type="module">/* ?board: a wall of lamps in place of the film, to compare */if(new URLSearchParams(location.search).has('board')){const{board}=await import('./board.js');window.efBoard=board(document.getElementById('hero3d'),window.efOne)}</script>
 <script type="module">import {oneBird} from './onebird.js';import {place} from './plumage.js';import './gift.js';window.efPlace=place;
 const el=document.getElementById('flock'),tk=document.querySelector('#track .track');new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){io.disconnect();window.efFlock=oneBird(el,{words:()=>innerWidth>860?tk.offsetHeight+34:0})}},{rootMargin:'500px 0px'}).observe(el);</script>
 
