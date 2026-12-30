@@ -5,7 +5,10 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {view as show,views,drawView,shared,makeEnv,fresh,Mirror,quality,raise,stage as step3,clamp,lerp,smooth,ease,seg,damp} from './gfx.js';
 import {bev,cyl,turn,soft,fuse,grain,grass,conifers,rock,beam,motes,NOISE,WIND} from './matter.js';
 import * as VU from './vulture.js';
-import {Cast} from './human.js';
+import {Cast as Real} from './human.js';
+import {Crowd} from './people.js';
+import {LOOK,calm} from './gfx.js';
+const Cast=LOOK==='low'?class extends Crowd{constructor(w,o){super(w.map(d=>({top:d.as==='nurse'||d.as==='donor'||d.as==='clerk'?0:1,hair:{donor:1,clerk:4,nurse:3,courier:1,worker:1}[d.as],hat:d.as==='worker'||d.as==='courier'?2:0,...d})),o);this.ready=Promise.resolve();this.mesh.visible=true}}:Real;
 import {walk as stride3,idle,gaze,still,blend} from './people.js';
 import {Route,body,reach,look,grip,grip as close,track,during} from './act.js';
 import {Meal,dine,served} from './feast.js';
@@ -293,7 +296,7 @@ const BS=.92,vs=[],plans=[{a:20.0,b:22.4,c:29.6,d:31.2,from:V(-7,6.4,-8),land:V(
 for(let i=0;i<3;i++)bird(scene,{lod:()=>quality.tier>=3?0:quality.tier?1:2,scale:BS*(1-.04*i),env:1.1},b=>vs[i]=b);
 const puff=t=>puffs.forEach(p=>{const pl=plans[p.i%3],off=p.i%4===3?pl.c+.15+p.o*.45:pl.b-.75+p.o*.95,u=(t-off)/1.5;if(u<0||u>1){p.s.visible=false;return}p.s.visible=true;const d=.25+1.5*p.k*(1-Math.pow(1-u,2.4));p.s.position.set(pl.land.x+Math.cos(p.a)*d,.07+u*.20*p.k,pl.land.z+Math.sin(p.a)*d);p.s.scale.set(.5+u*1.5,.26+u*.7,1);p.s.material.opacity=.32*Math.pow(1-u,1.6)*smooth(0,.12,u)});
 const PI=Math.PI;
-const post={ao:.9,aoR:.28,bloom:.34,threshold:1.05,expo:1.15,vig:.38,con:.12,fade:1,dof:[12,.5,.013]};
+const post={ao:.9,aoR:.28,bloom:.34,threshold:1.05,expo:1.15,vig:.38,con:.12,fade:1,dof:[12,.5,.013],only:LOOK?1:0};calm(truck);calm(crew.mesh);
 /* ---- the arrival: flat out, then the handbrake, and the truck slides round until its doors face the field ---- */
 const STOP=-3.2,A0=1.55,A1=3.65,VEL=7.4,NS=440,DT=.01,run=[];
 {const L=VEL*(A1-A0)/2;let spin=0;for(let i=0;i<=NS;i++){const t=i*DT,k=clamp((t-A0)/(A1-A0)),x=t<A0?STOP-L-VEL*(A0-t):STOP-L+L*(2*k-k*k),z=lerp(-.25,1,smooth(0,.9,k))+Math.sin(k*PI)*.42,o=Math.max(0,t-A1),yaw=-PI*smooth(.03,.90,k)-.10*Math.sin(clamp((k-.62)/.38)*PI)*(1-k*.4),v=VEL*(1-k);
@@ -354,7 +357,7 @@ keyLight(scene,0xfff4e6,1.9,[-3,8,6],{r:8.5,t:5,m:2048,n:.02});const lamp=new TH
 const put=(g,m,x,y,z,p=scene)=>add(g,m,x,y,z,p),B=(a,b,c,m,x,y,z,p=scene,e=.012)=>add(bev(a,b,c,e),m,x,y,z,p);
 const white=flat(0xdedcd5,{roughness:.48}),steel=mat(0xc2c4c5,{metalness:.92,roughness:.26}),dark=flat(0x202123,{roughness:.42}),red=flat(0xa8322b,{roughness:.42}),wood=flat(0xa27a55,{roughness:.50,k:'wood',along:'y'}),woodX=flat(0xa27a55,{roughness:.50,k:'wood',along:'x'}),woodZ=flat(0xa27a55,{roughness:.42,k:'wood',along:'z'}),wallM=flat(0x7b7972,{roughness:.96,k:'plaster'}),low=flat(0x4f5f5a,{roughness:.62,k:'plaster',bump:.6}),mir=new Mirror(0);
 /* the town outside at dusk, out of focus */
-const dusk=x=>{const c=document.createElement('canvas');c.width=340;c.height=290;const g=c.getContext('2d'),r=g.createLinearGradient(0,0,0,290);r.addColorStop(0,'#1d2a44');r.addColorStop(.55,'#41506e');r.addColorStop(.74,'#a0705c');r.addColorStop(.80,'#33364a');r.addColorStop(1,'#151924');g.fillStyle=r;g.fillRect(0,0,340,290);g.filter='blur(5px)';for(let i=0;i<9;i++){const w=rr(28,64),h=rr(30,110);g.fillStyle=`rgba(${20+rnd()*14},${24+rnd()*12},${36+rnd()*14},.92)`;g.fillRect(rr(-20,320),290-h,w,h)}g.filter='blur(1.4px)';for(let i=0;i<30;i++){const a=rr(4,13);g.fillStyle=['rgba(255,190,110,.42)','rgba(255,226,180,.36)','rgba(255,104,80,.38)','rgba(150,190,255,.28)'][i%4];g.beginPath();g.arc(rr(0,340),rr(188,286),a,0,7);g.fill()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+const dusk=x=>{const c=document.createElement('canvas');c.width=340;c.height=290;const g=c.getContext('2d'),r=g.createLinearGradient(0,0,0,290);r.addColorStop(0,'#1d2a44');r.addColorStop(.55,'#41506e');r.addColorStop(.74,'#a0705c');r.addColorStop(.80,'#33364a');r.addColorStop(1,'#151924');g.fillStyle=r;g.fillRect(0,0,340,290);g.filter='blur(5px)';for(let i=0;i<9;i++){const w=rr(28,64),h=rr(30,110);g.fillStyle=`rgba(${20+rnd()*14},${24+rnd()*12},${36+rnd()*14},.92)`;g.fillRect(rr(-20,320),290-h,w,h)}g.filter='blur(1.4px)';for(let i=0;i<30;i++){const a=rr(4,13);g.fillStyle=['rgba(255,190,110,.42)','rgba(255,226,180,.36)','rgba(255,104,80,.38)','rgba(150,190,255,.28)'][i%4];g.beginPath();g.arc(rr(0,340),rr(188,286),a,0,7);g.fill()}if(LOOK){g.globalCompositeOperation='copy';g.filter='grayscale(1)';g.drawImage(c,0,0)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
 /* room: boards on the floor, two-tone wall, windows with evening light */
 {const f=put(new THREE.PlaneGeometry(22,12),mir.patch(grain(new THREE.MeshStandardMaterial({color:0x6d5a48,roughness:.46}),'floor'),.62,2.2,'clinic'),0,0,4.2);f.rotation.x=-Math.PI/2;f.geometry=f.geometry.clone();f.geometry.rotateX(-Math.PI/2);f.rotation.x=0;f.castShadow=false;f.userData.live=true;mir.hide.push(f);
  put(new THREE.BoxGeometry(22,6,.12),wallM,0,3,-1.75).castShadow=false;put(new THREE.BoxGeometry(22,1.02,.05),low,0,.51,-1.67).castShadow=false;B(22,.06,.09,white,0,1.05,-1.65);B(22,.12,.07,white,0,.06,-1.64);B(22,.10,.12,white,0,3.02,-1.65);
@@ -377,7 +380,7 @@ const cm=flat(0x3f625c,{roughness:.40,k:'vinyl'});B(.66,.15,.68,cm,.72,.515,0,sc
 put(cyl(.022,.022,2.2,10),steel,-.05,1.1,-.75);put(cyl(.18,.20,.05,14),dark,-.05,.03,-.75);const am=put(cyl(.018,.018,1.12,8),steel,.42,2.30,-.36);am.quaternion.setFromUnitVectors(UP,V(.9,.18,.72).normalize());const sh=put(cyl(.06,.21,.18,14,1,true),flat(0xe3e1da,{side:THREE.DoubleSide,roughness:.5}),.90,2.40,.05);const lb=put(new THREE.CircleGeometry(.18,20),new THREE.MeshBasicMaterial({color:new THREE.Color(5,4.4,3.5)}),.90,2.325,.05);lb.rotation.x=Math.PI/2;lb.castShadow=false;
 B(.60,.035,.44,steel,TX,.86,TZ);B(.60,.03,.44,steel,TX,.38,TZ);for(const x of[TX-.27,TX+.27])for(const z of[TZ-.18,TZ+.18]){put(cyl(.013,.013,.86,8),steel,x,.45,z);put(cyl(.035,.035,.03,10),dark,x,.03,z).rotation.x=Math.PI/2}B(.30,.016,.21,mat(0xcdd3d6,{metalness:.8,roughness:.3}),TX-.05,.886,TZ-.01);for(let i=0;i<4;i++)put(cyl(.024,.024,.11,12),i===2?red:white,TX-.02+i*.07,.935,TZ-.15);put(cyl(.030,.030,.050,16),steel,TX-.23,.903,TZ+.15);
 B(1.5,.86,.62,white,3.35,.43,-.62);for(let i=0;i<3;i++){B(.46,.74,.02,flat(0xcfcdc5),2.86+i*.49,.44,-.30);B(.14,.02,.03,steel,2.86+i*.49,.74,-.28)}B(1.58,.045,.70,dark,3.35,.885,-.62);
-const cool=new THREE.Group();scene.add(cool);B(.48,.25,.32,white,0,0,0,cool,.03);B(.49,.05,.33,red,0,-.03,0,cool,.02);put(new THREE.BoxGeometry(.40,.02,.24),dark,0,.128,0,cool);const lidH=new THREE.Group();lidH.position.set(0,.125,-.16);cool.add(lidH);B(.48,.055,.32,white,0,.028,.16,lidH,.02);B(.20,.03,.035,dark,0,.075,.16,lidH);const COOL=V(3.2,1.03,-.45);
+const cool=new THREE.Group();scene.add(cool);B(.48,.25,.32,white,0,0,0,cool,.03);const band=LOOK?flat(0xb02a22,{roughness:.43}):red;B(.49,.05,.33,band,0,-.03,0,cool,.02);put(new THREE.BoxGeometry(.40,.02,.24),dark,0,.128,0,cool);const lidH=new THREE.Group();lidH.position.set(0,.125,-.16);cool.add(lidH);B(.48,.055,.32,white,0,.028,.16,lidH,.02);B(.20,.03,.035,dark,0,.075,.16,lidH);const COOL=V(3.2,1.03,-.45);
 fuse(scene);fuse(cool);fuse(lidH);fuse(rest);
 {const cone=beam(.17,.98,1.75,0xffe9c4,.085);cone.position.set(.90,2.32,.05);scene.add(cone);mir.hide.push(cone);const d=motes(scene,190,[[.05,.75,-.75],[1.75,2.3,.85]],0xfff0d2,.0052,.85);dust.push(d);mir.hide.push(d)}
 /* ---- people ---- */
@@ -390,7 +393,7 @@ const mark=put(new THREE.SphereGeometry(.009,12,10),new THREE.MeshBasicMaterial(
 const PI=Math.PI;
 const KEY=[[0,[-3.6,2.3,8.8],[-3.6,1.1,0]],[2.6,[-3.6,2.0,6.3],[-3.2,1.1,0]],[4.8,[-3.75,1.75,4.5],[-3.02,1.18,.05]],[8.8,[-3.45,1.75,4.3],[-3.02,1.18,.05]],[8.8,[1.2,1.95,6.3],[.55,.98,.2]],[11.2,[1.25,1.8,5.0],[.80,.98,.2]],[12.7,[.35,1.7,3.7],[.88,1.0,.25]],[14.4,[.05,1.58,2.75],[.80,1.0,.35]],[17.4,[-.05,1.52,2.65],[.80,1.0,.35]],[18.7,[.8,1.75,3.6],[1.25,1.02,.35]],[20.8,[2.35,1.9,4.7],[2.5,1.05,-.05]],[22.9,[2.5,1.8,4.3],[2.75,1.08,-.15]],[24.6,[1.7,2.1,6.8],[1.75,1.08,0]],[27.2,[.2,2.3,9],[.1,1.1,0]],[30,[-1.7,2.2,8.8],[-1.7,1.1,0]]],cp=V(),ct=V(),V2=V();
 function camera(t){let i=0;while(i<KEY.length-2&&t>=KEY[i+1][0])i++;const[a,p,q]=KEY[i],[b,u,w]=KEY[i+1],k=smooth(0,1,seg(t,a,b));cp.set(...p).lerp(V2.set(...u),k);ct.set(...q).lerp(V2.set(...w),k);cam.position.copy(ct).add(cp.sub(ct).multiplyScalar(cam.aspect<1.5?1.3:1));cam.lookAt(ct);const D=cam.position.distanceTo(ct);post.dof[0]=D*.985;post.dof[1]=lerp(.75,1.15,smooth(6,2.4,D))}
-const post={ao:1,aoR:.20,bloom:.30,threshold:1.2,expo:.94,vig:.42,con:.12,fade:1,dof:[5,.8,.017]};
+const post={ao:1,aoR:.20,bloom:.30,threshold:1.2,expo:.94,vig:.42,con:.12,fade:1,dof:[5,.8,.017],only:LOOK?1:0};calm(scene,new Set([crumb.material,band]));
 /* who goes where, and when */
 const CX=.66,CZ=.62,NX=1.03,NZ=.80,NH=-2.36,WAY={
  donor:new Route(-6.4,-1.0,PI/2,[{a:0,b:3.0,go:[[-5.2,-.75],[-4.3,.02],[-3.80,.10]],h:PI/2},{a:8.8,b:8.8001,go:[[-1.5,1.0],[-1.4,1.02]],h:PI/2},{a:8.8002,b:10.7,go:[[-.6,1.0],[.25,.88],[CX,CZ]],h:0},{a:25.4,b:30,go:[[.35,1.02],[-.8,1.12],[-3.2,.75],[-5.2,-.35]]}]),
