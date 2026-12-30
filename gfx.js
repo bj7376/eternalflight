@@ -108,7 +108,7 @@ export class Post{
     this.rays=pass(`varying vec2 u;uniform sampler2D t,tD;uniform vec2 s;uniform float k;void main(){vec2 d=(s-u)/28.;float h=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 q=u+d*h;vec3 c=vec3(0.);float w=1.;for(int i=0;i<28;i++){float sky=step(.99999,texture2D(tD,q).r);c+=min(texture2D(t,q).rgb,vec3(3.))*sky*w;w*=.95;q+=d;}gl_FragColor=vec4(c/28.*k,1.);}`,{t:T(),tD:T(),s:v2(),k:{value:1}});
     this.coc=pass(`varying vec2 u;uniform sampler2D t,tD;uniform mat4 I;uniform float F,K;void main(){float z=texture2D(tD,u).r;vec4 p=I*vec4(0.,0.,z*2.-1.,1.);float d=-p.z/p.w;gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(12.)),clamp(K*(1.-F/max(d,.01)),-1.,1.));}`,{t:T(),tD:T(),I:{value:new THREE.Matrix4()},F:{value:5},K:{value:.5}});
     this.bokeh=pass(`varying vec2 u;uniform sampler2D t;uniform vec2 px;uniform float R;void main(){vec4 c=texture2D(t,u);float w=.04+min(1.,abs(c.a)*3.),m=max(0.,-c.a),fo=step(abs(c.a),.07);vec3 s=c.rgb*w;float h=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283;for(float i=1.;i<32.;i++){float r=sqrt(i/32.),a=i*2.39996+h;vec4 q=texture2D(t,u+vec2(cos(a),sin(a))*r*R*px);float k=q.a>c.a&&fo<.5?min(abs(q.a),abs(c.a)):abs(q.a),e=smoothstep(r-.18,r+.06,k)*(1.+dot(q.rgb,vec3(.25)));s+=q.rgb*e;w+=e;if(q.a<0.)m=max(m,abs(q.a)*e*.8);}gl_FragColor=vec4(s/w,m);}`,{t:T(),px:v2(),R:{value:14}});
-    this.out=pass(`varying vec2 u;uniform sampler2D t,tB,tA,tR,tF;uniform vec2 px;uniform sampler2D tD;uniform mat4 I;uniform vec2 mb;uniform float cut,dof,dF,dK,bloom,ao,rays,expo,vig,sat,only,con,sharp,seed,fade,ca;uniform vec3 lift,gain,aoc;
+    this.out=pass(`varying vec2 u;uniform sampler2D t,tB,tA,tR,tF;uniform vec2 px;uniform sampler2D tD;uniform mat4 I;uniform vec2 mb;uniform float cut,dof,dF,dK,bloom,ao,rays,expo,vig,sat,con,sharp,seed,fade,ca;uniform vec3 lift,gain,aoc;
       vec3 aces(vec3 c){c/=.6;const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(b*c,0.,1.);}
       vec3 g(vec2 q){return texture2D(t,q).rgb;}
       void main(){vec2 c0=u-.5;vec3 c=g(u);float al=1.;if(cut>.5){al=clamp(texture2D(t,u).a,0.,1.);if(al<.004){gl_FragColor=vec4(0.);return;}c/=al;}
@@ -119,16 +119,16 @@ export class Post{
         if(dof>0.&&mv<=1e-7){vec4 f=texture2D(tF,u),p=I*vec4(0.,0.,min(texture2D(tD,u).r,min(min(texture2D(tD,u+px*vec2(1.,0.)).r,texture2D(tD,u-px*vec2(1.,0.)).r),min(texture2D(tD,u+px*vec2(0.,1.)).r,texture2D(tD,u-px*vec2(0.,1.)).r)))*2.-1.,1.);float k=max(0.,dK*(1.-dF/max(-p.z/p.w,.01)));c=mix(c,f.rgb,max(smoothstep(.05,.26,k),smoothstep(.05,.30,f.a)));}
         c+=texture2D(tB,u).rgb*bloom;c+=texture2D(tR,u).rgb*rays;
         c*=expo*(1.-vig*smoothstep(.25,.95,length(c0)*1.25));c=aces(c);
-        {float ro=smoothstep(.58,.76,1.-max(c.g,c.b)/max(c.r,.02))*smoothstep(.015,.06,c.r);c=mix(c,mix(vec3(dot(c,vec3(.2126,.7152,.0722)))*vec3(1.01,1.,.975),c,ro),only);}float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=mix(c,c*c*(3.-2.*c),con);c=c*gain+lift*(1.-c);
+        float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=mix(c,c*c*(3.-2.*c),con);c=c*gain+lift*(1.-c);
         c=clamp(c*fade,0.,1.);c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
         float n=fract(sin(dot(gl_FragCoord.xy+seed,vec2(12.9898,78.233)))*43758.5453)+fract(sin(dot(gl_FragCoord.xy-seed,vec2(39.346,11.135)))*24634.633)-1.;gl_FragColor=vec4((c+n/255.)*al,al);}`,
-      {cut:{value:0},mb:v2(),t:T(),tB:T(),tA:T(),tR:T(),tF:T(),dof:{value:0},dF:{value:5},dK:{value:.5},tD:T(),I:{value:new THREE.Matrix4()},px:v2(),bloom:{value:0},ao:{value:0},rays:{value:0},expo:{value:1},vig:{value:0},sat:{value:1},only:{value:0},con:{value:0},sharp:{value:0},seed:{value:0},fade:{value:1},ca:{value:0},lift:{value:new THREE.Color(0,0,0)},gain:{value:new THREE.Color(1,1,1)},aoc:{value:new THREE.Color(0,0,0)}});
+      {cut:{value:0},mb:v2(),t:T(),tB:T(),tA:T(),tR:T(),tF:T(),dof:{value:0},dF:{value:5},dK:{value:.5},tD:T(),I:{value:new THREE.Matrix4()},px:v2(),bloom:{value:0},ao:{value:0},rays:{value:0},expo:{value:1},vig:{value:0},sat:{value:1},con:{value:0},sharp:{value:0},seed:{value:0},fade:{value:1},ca:{value:0},lift:{value:new THREE.Color(0,0,0)},gain:{value:new THREE.Color(1,1,1)},aoc:{value:new THREE.Color(0,0,0)}});
     /* the same finish without the parts the light steps never use */
-    this.outL=pass(`varying vec2 u;uniform sampler2D t;uniform vec2 mb;uniform float cut,expo,vig,sat,only,con,fade;uniform vec3 lift,gain;
+    this.outL=pass(`varying vec2 u;uniform sampler2D t;uniform vec2 mb;uniform float cut,expo,vig,sat,con,fade;uniform vec3 lift,gain;
       void main(){vec2 c0=u-.5;vec4 s=texture2D(t,u);float al=1.;vec3 c=s.rgb;if(cut>.5){al=clamp(s.a,0.,1.);if(al<.004){gl_FragColor=vec4(0.);return;}c/=al;}
         if(dot(mb,mb)>1e-7){float h=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));c=vec3(0.);for(float i=0.;i<7.;i++)c+=min(texture2D(t,u+mb*((i+h)/7.-.5)).rgb,vec3(6.));c/=7.;}
         c*=expo*(1.-vig*smoothstep(.25,.95,length(c0)*1.25))/.6;const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);c=clamp(b*c,0.,1.);
-        {float ro=smoothstep(.58,.76,1.-max(c.g,c.b)/max(c.r,.02))*smoothstep(.015,.06,c.r);c=mix(c,mix(vec3(dot(c,vec3(.2126,.7152,.0722)))*vec3(1.01,1.,.975),c,ro),only);}c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,sat);c=mix(c,c*c*(3.-2.*c),con);c=clamp((c*gain+lift*(1.-c))*fade,0.,1.);
+        c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,sat);c=mix(c,c*c*(3.-2.*c),con);c=clamp((c*gain+lift*(1.-c))*fade,0.,1.);
         vec3 r=sqrt(c),q=sqrt(r);c=max(vec3(0.),.585122381*r+.783140355*q-.368262736*sqrt(q));float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;gl_FragColor=vec4((c+n/255.)*al,al);}`,this.out.uniforms);
     const b=new Uint8Array([0,0,0,255]);this.black=new THREE.DataTexture(b,1,1);this.black.needsUpdate=true;this.sv=new THREE.Vector3()}
   run(m,rt){this.quad.material=m;this.r.setRenderTarget(rt);this.r.render(this.sc,this.cam)}
@@ -153,7 +153,7 @@ export class Post{
     const df=T>=2&&o.dof&&s.f?1:0;if(df){const c=this.coc.uniforms;c.t.value=s.main.texture;c.tD.value=s.main.depthTexture;c.I.value.copy(cam.projectionMatrixInverse);c.F.value=o.dof[0];c.K.value=o.dof[1];this.run(this.coc,s.f[0]);const b=this.bokeh.uniforms;b.t.value=s.f[0].texture;b.px.value.set(1/s.f[0].width,1/s.f[0].height);b.R.value=(o.dof[2]||.02)*s.f[0].height;this.run(this.bokeh,s.f[1])}
     U.tF.value=df?s.f[1].texture:this.black;U.dof.value=df;if(df){U.tD.value=s.main.depthTexture;U.I.value.copy(cam.projectionMatrixInverse);U.dF.value=o.dof[0];U.dK.value=o.dof[1]}
     U.t.value=s.main.texture;U.tB.value=bl>0?s.b[0].texture:this.black;U.tA.value=ao?s.a[0].texture:this.black;U.tR.value=ray?s.r.texture:this.black;U.px.value.set(1/w,1/h);
-    U.bloom.value=bl;U.ao.value=ao?(o.ao??.9):0;U.rays.value=ray;U.expo.value=o.expo??1;U.vig.value=o.vig??0;U.sat.value=o.sat??1;U.only.value=o.only??0;U.con.value=o.con??0;U.sharp.value=quality.pocket?0:o.sharp??(quality.scale<.95?.18:.06);U.seed.value=(performance.now()*.06)%97;U.fade.value=o.fade??1;U.ca.value=T>=2?(o.ca||0):0;
+    U.bloom.value=bl;U.ao.value=ao?(o.ao??.9):0;U.rays.value=ray;U.expo.value=o.expo??1;U.vig.value=o.vig??0;U.sat.value=o.sat??1;U.con.value=o.con??0;U.sharp.value=quality.pocket?0:o.sharp??(quality.scale<.95?.18:.06);U.seed.value=(performance.now()*.06)%97;U.fade.value=o.fade??1;U.ca.value=T>=2?(o.ca||0):0;
     U.lift.value.set(o.lift??0x000000);U.gain.value.set(o.gain??0xffffff);U.aoc.value.set(o.aoc??0x000000);
     this.quad.material=quality.pocket&&!T?this.outL:this.out;r.setRenderTarget(null);const [vx,vy,vw,vh]=vp||[0,0,w,h];r.setViewport(vx,vy,vw,vh);r.autoClear=false;r.render(this.sc,this.cam);r.autoClear=ac}
 }
@@ -241,8 +241,21 @@ function loop(now){raf=0;const all=views.filter(v=>v.on&&v.box.offsetParent!==nu
   if(order%40===0)P.sweep();
   gov.tick(now)}
 
-/* ---- a quieter look: everything is one plain grey model, and only what came from the visitor keeps its colour ---- */
-export const LOOK=new URLSearchParams(location.search).get('look')||'';
-export const calm=(root,you=new Set())=>LOOK&&root.traverse(m=>{const a=m.material;if(!a||!a.isMeshStandardMaterial||a.userData.calm||you.has(a)||a.transparent)return;a.userData.calm=true;
-  const was=a.onBeforeCompile,key=a.customProgramCacheKey;a.onBeforeCompile=function(s,r){was.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`{float l=pow(max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),0.),.6);diffuseColor.rgb=vec3(mix(.10,.62,l));roughnessFactor=1.;metalnessFactor=0.;${LOOK==='low'?'normal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));':''}}
-#include <lights_physical_fragment>`)};a.customProgramCacheKey=function(){return key.call(this)+'calm'+LOOK}});
+/* ---- the world is a grey model with visible facets. Only what is alive looks real: people, vultures and flesh. ---- */
+const luma=c=>.2126*c.r+.7152*c.g+.0722*c.b,wash=c=>{if(c){const l=luma(c);c.setRGB(l,l,l)}};
+/** The grey of a colour, as a hex number */
+export const grey=c=>{const k=new THREE.Color(c);wash(k);return k.getHex()};
+/** This material belongs to something alive, and keeps its colour. */
+export const alive=m=>{m.userData.alive=true;return m};
+/** The same, for everything in an object */
+export const real=o=>{o.traverse(m=>m.material&&alive(m.material));return o};
+/** Turns a finished scene into the model: plain light, plain surfaces, one normal per face. */
+export function plain(scene){if(scene.background&&scene.background.isColor)wash(scene.background);scene.fog&&wash(scene.fog.color);
+  scene.traverse(o=>{if(o.isLight)wash(o.color);const m=o.material;if(!m||m.userData.plain||m.userData.alive)return;m.userData.plain=true;
+    if(m.isShaderMaterial){m.fragmentShader=m.fragmentShader.replace(/}\s*$/,'gl_FragColor.rgb=vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722)));}');return}
+    if(!m.isMeshStandardMaterial||m.transparent){if(!m.map||m.isSpriteMaterial)wash(m.color);wash(m.emissive);return}
+    if(m.map)return;if(m.clearcoat)m.clearcoat=0;wash(m.emissive);
+    /* trees and grass carry their own shades; everything else is one colour */
+    const was=m.onBeforeCompile,key=m.customProgramCacheKey,own=m.vertexColors||key.call(m)==='siteblade';
+    m.onBeforeCompile=function(s,r){was.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`{float l=pow(max(dot(${own?'diffuseColor.rgb':'diffuse'},vec3(.2126,.7152,.0722)),0.),.6);diffuseColor.rgb=vec3(mix(.030,.42,l));roughnessFactor=1.;metalnessFactor=0.;normal=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));}
+#include <lights_physical_fragment>`)};m.customProgramCacheKey=function(){return key.call(this)+'plain'+(own?1:0)}})}
