@@ -25,7 +25,14 @@ export function handOf(pts){const seg=[];let T=0;for(let i=1;i<pts.length;i++){c
   /* trembling: how much longer the line is than the same line smoothed */
   let raw=0,sm=0;const q=pts.map((p,i)=>{let x=0,y=0,n=0;for(let k=-3;k<=3;k++){const o=pts[i+k];if(o&&o[3]===p[3]){x+=o[0];y+=o[1];n++}}return[x/n,y/n]});for(let i=1;i<pts.length;i++)if(pts[i][3]===pts[i-1][3]){raw+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);sm+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1])}
   const j=Math.round(clamp((raw/Math.max(sm,1)-1)*3.2)*100);return new Set(r).size<3?null:{r:r.map(x=>x.toString(36)).join(''),j,d:Math.round(clamp(T,150,600000))}}
-const speeds=f=>[...f.r].map(c=>parseInt(c,36)/35);
+const speeds=f=>f.bot?new Array(BARS).fill(f.v):[...f.r].map(c=>parseInt(c,36)/35);
+
+/* ---- bots ----
+   Until 72 people have given, bots keep the empty places and take turns: every half minute one lets go and the next one signs.
+   They are worked out from the clock, so everyone sees the same ones and nothing about them is stored. A bot signs at one speed and never trembles, so its bars are all alike. */
+const TURN=30000,hash=k=>{const x=Math.sin(k*12.9898+4.137)*43758.5453;return x-Math.floor(x)};
+export const botAt=(i,now=Date.now())=>{const k0=Math.floor(now/TURN),k=k0-(((k0-i*5)%SEATS)+SEATS)%SEATS;return{bot:true,k,name:'Bot '+(1000+k%9000),t:k*TURN,v:.10+.80*hash(k),j:0}};
+const same=(a,b)=>a&&b&&(a.bot?a.k===b.k&&!!b.bot:!b.bot&&a.n===b.n),GIVEN=.80;
 /** One row of the picture that every feather reads: bars, and speed. */
 function barRow(f,out,o){const v=speeds(f),at=t=>{const x=clamp(t)*(BARS-1),i=Math.floor(x);return lerp(v[i],v[Math.min(BARS-1,i+1)],x-i)};let ph=0;for(let x=0;x<W;x++){const s=at(x/(W-1));ph+=10.5/W/(.34+1.25*s);const b=.5+.5*Math.sin(ph*Math.PI*2);out[o+x*4]=255*Math.pow(b,.75);out[o+x*4+1]=255*s}}
 
@@ -59,13 +66,13 @@ function surface(k){
         {/* light coming through from the far side */float tr=clamp(dot(-normal,uSun),0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*(tr*.80+.14)*mix(vec3(1.),vec3(1.12,1.0,.86),tr);reflectedLight.directDiffuse+=diffuseColor.rgb*(vB.x*.45+vB.z*.18);}`)};
   m.customProgramCacheKey=()=>'given';return{m,U,bars,state}}
 
-const _m=M(),_a=V(),_b=V(),_q=new THREE.Quaternion(),_s=V();
+const _m=M(),_a=V(),_b=V(),_q=new THREE.Quaternion(),_r=new THREE.Quaternion(),_s=V();
 /** Puts the given feathers on a Vulture made with {given:true}. */
 export class Plumage{
   constructor(v){this.v=v;const k=v.kit;this.k=k;this.s=surface(k);this.rec=[];const F=k.F;
     for(let o=0;o<F.length;o+=VU.REC)if(F[o]<=4){const i=SEAT.get(F[o+19]);this.rec[i]=o}
     this.geo=k.given||(k.given=[]);this.mesh=v.mk(this.build(v.lod),this.s.m);this.mesh.castShadow=this.mesh.receiveShadow=false;this.mesh.renderOrder=2;
-    this.at=new Array(SEATS).fill(null);this.fresh=new Float32Array(ROWS);for(let i=0;i<ROWS;i++)this.st(i,1,0,0,1,0,0,0,i<SEATS?1:0);
+    this.at=new Array(SEATS).fill(null);this.wait=[];this.cur=null;this.fresh=new Float32Array(ROWS);for(let i=0;i<ROWS;i++)this.st(i,1,0,0,1,0,0,0,i<SEATS?1:0);
     const lod=v.setLod.bind(v);v.setLod=l=>{lod(l);this.mesh.geometry=this.build(l)};
     const ap=v.apply.bind(v);v.apply=(p,t,w)=>{ap(p,t,w);const U=v.mats.U,D=this.s.U;D.uFlex.value=U.uFlex.value;D.uWind.value=U.uWind.value;D.uFold.value=U.uFold.value;D.uTime.value=U.uTime.value;return v}}
   build(l){const F=this.k.F,g=Math.min(l,1);return this.geo[g]||(this.geo[g]=VU.buildFeathers(F,g,o=>F[o]<=4,o=>SEAT.get(F[o+19])))}
@@ -73,8 +80,24 @@ export class Plumage{
   get(i,k){return this.s.state.image.data[i*8+k]}
   bars(i,f){barRow(f,this.s.bars.image.data,i*W*4);this.s.bars.needsUpdate=true;this.st(i,null,null,null,null,null,f.j/100)}
   /** The whole bird at once. mine: this visitor's own number. */
-  wear(feathers,total,mine){for(let i=0;i<SEATS;i++){this.at[i]=null;this.st(i,1,0,0,1,0,0,0,1)}feathers.forEach(f=>this.put(f,total,mine))}
-  put(f,total,mine){const i=seatOf(f.n);this.at[i]=f;this.bars(i,f);this.st(i,1,1,clamp(1-(total-f.n)/7),1,null,null,f.n===mine?1:0,1);return i}
+  wear(feathers,total,mine,quiet){const now=Date.now(),want=new Array(SEATS).fill(null);feathers.forEach(f=>want[seatOf(f.n)]=f);this.total=total;this.mine=mine;if(quiet){this.wait=[];this.stop()}
+    for(let i=0;i<SEATS;i++){const f=want[i]||botAt(i,now),busy=this.cur&&this.cur.i===i||this.wait.some(w=>w.i===i);
+      if(busy){for(const w of[this.cur,...this.wait])if(w&&w.i===i&&!w.grown)w.next=f;continue}
+      if(!quiet&&this.live&&this.at[i]&&!same(this.at[i],f)&&this.wait.length<3)this.wait.push({i,next:f,t:0});else this.put(f,total,mine,i)}}
+  put(f,total,mine,i=seatOf(f.n)){this.at[i]=f;this.bars(i,f);if(f.bot)this.st(i,1,GIVEN,0,1,null,0,0,1);else this.st(i,1,1,clamp(1-(total-f.n)/7),1,null,null,f.n===mine?1:0,1);return i}
+  /** Lets bots take turns, and shows a feather that has just arrived. Call it every frame. scene: where a falling feather may be drawn. */
+  turn(dt,scene){this.live=true;const k=Math.floor(Date.now()/TURN);
+    if(this.tick!==k){const i=k*29%SEATS,a=this.at[i];if(this.tick!==undefined&&a&&a.bot&&!this.wait.some(w=>w.i===i))this.wait.push({i,next:botAt(i),t:0});this.tick=k}
+    if(!this.cur){const w=this.cur=this.wait.shift()||null;if(!w)return;const old=this.at[w.i];
+      if(scene&&old){this.bars(OLD,old);this.st(OLD,1,old.bot?GIVEN:1,0,1,.2,null,0,1);w.fall=this.loose(w.i,OLD);w.from=this.matrix(w.i);w.scene=scene;scene.add(w.fall);this.st(w.i,1,0,0,1)}}
+    const w=this.cur,i=w.i;w.t+=dt;
+    if(!w.fall&&!w.grown)this.st(i,1,(this.at[i]&&this.at[i].bot?GIVEN:1)*(1-smooth(0,1.1,w.t)));
+    if(w.t>1.5&&!w.grown){w.grown=true;this.put(w.next,this.total,this.mine,i)}
+    if(w.grown){const g=smooth(1.5,4.2,w.t);this.st(i,.12+.88*g,null,null,smooth(.15,1,g))}
+    if(w.fall){const u=clamp(w.t/5),e=u*u*(1.6-.6*u),d=i%2?1:-1,sw=Math.sin(w.t*2.3)*(1-Math.exp(-w.t*1.4));w.from.decompose(_a,_q,_s);_a.x+=sw*.11;_a.y-=e*2.3;_a.z-=e*.55;
+      _q.premultiply(_r.setFromAxisAngle(_b.set(0,1,0),w.t*.30*d)).multiply(_r.setFromAxisAngle(_b.set(1,0,0),sw*.75));w.fall.matrix.compose(_a,_q,_s);w.fall.matrixWorldNeedsUpdate=true;this.st(OLD,null,null,null,null,null,null,null,1-smooth(.78,1,u))}
+    if(w.t>5)this.stop()}
+  stop(){const w=this.cur;if(!w)return;if(!w.grown)this.put(w.next,this.total,this.mine,w.i);else this.st(w.i,1,null,null,1);if(w.fall){w.scene.remove(w.fall);w.fall.geometry.dispose()}this.cur=null}
   /** Where a seat's feather is in the world: x along the shaft, y up through the vane. */
   matrix(i,out=M()){const o=this.rec[i],F=this.k.F,b=F[o+19],now=this.v.now;_m.fromArray(now,b*16).multiply(VU.INV[b]);out.compose(_a.set(F[o+1],F[o+2],F[o+3]),_q.set(F[o+4],F[o+5],F[o+6],F[o+7]),_s.set(1,1,1));return out.premultiply(_m).premultiply(this.v.matrixWorld)}
   size(i){return this.k.F[this.rec[i]+8]}

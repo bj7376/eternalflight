@@ -501,7 +501,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .pcgame .cue{position:relative;z-index:2;height:64px;margin:-84px 0 20px;color:var(--ink);font-size:var(--t5);font-weight:300;letter-spacing:-.02em}
 .pcgame .cue i{height:52px}
 /* the vulture that crosses from the page into the game */
-.pcgame .hero{position:relative}.pcgame .perch-cap{position:absolute;transform:translateY(-100%);max-width:34ch;z-index:2;min-height:0}
+.pcgame .hero{position:relative}.pcgame .perch-cap{position:absolute;transform:translateY(-100%);z-index:22;min-height:0}.pcgame .perch-cap p{font-size:var(--t4,15px);line-height:1.5;color:var(--ink);letter-spacing:-.01em;margin:0 0 12px}.pcgame .perch-cap p.in{animation:say .6s cubic-bezier(.2,.7,.2,1) both}.pcgame .perch-cap .btn{padding:7px 11px;font-size:var(--t1);opacity:0;visibility:hidden;transition:opacity .5s}.pcgame .perch-cap .btn.on{opacity:1;visibility:visible}.onbird,.onbird .hero{cursor:pointer}
 .pcgame .air{display:block;position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .air>div{position:absolute;left:0;top:0;will-change:transform}
 .pcgame .crt{display:block;height:360vh;margin:0 calc(50% - 50vw)}
@@ -590,11 +590,34 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
       <div class="hero-actions"><button class="btn" data-open><span>Book a visit</span></button><button class="textlink" data-details>See how it works</button></div>
     </div>
     <div class="stage3d hero3d" id="hero3d" role="img" aria-label="Animation: a small sample is taken from an arm, its cells are grown in a vessel, packed as food, and eaten by a vulture."><p class="h3-cap" aria-hidden="true"></p></div>
-    <p class="perch-cap" id="perchcap"></p>
+    <div class="perch-cap" id="perchcap"><p></p><button type="button" class="btn"></button></div>
   </section>
-  <p class="onpc">Open this page on a computer to play the game: ask people for food as a vulture.</p>
-  <button class="cue" id="cue"><i></i><span class="c-page">Scroll down</span><span class="c-game">Scroll down and play as this vulture</span></button>
+  <button class="cue" id="cue"><i></i><span class="c-page">Scroll down</span><span class="c-game">Scroll down and see why it has to be you</span></button>
 
+  <section class="pitch">
+    <h2>Why you?</h2>
+    <figure class="why" data-s="0">
+      <canvas id="whyc" role="img" aria-label="Dots taken from you are screened, multiplied into 214 meals, labelled with your donor number, and end up in the wing muscles of a flying vulture."></canvas>
+      <ul class="wl wl0"><li><span>Painkillers</span> <b>none found</b></li><li><span>Antibiotics</span> <b>none found</b></li><li><span>Lead</span> <b>none found</b></li></ul>
+      <p class="wl wl1">One grain of muscle<b>about 160 kg of food</b>a couple of hundred meals</p>
+      <dl class="wl wl2"><dt>Donor</dt><dd translate="no">EF-2034-00413</dd><dt>Meal</dt><dd>87 of 214</dd><dt>Station</dt><dd>Cheorwon, South Korea</dd><dt>Served</dt><dd>14 January 2034</dd><dt>Still to come</dt><dd>127 meals</dd></dl>
+      <p class="wl wl3"><span><i></i>What grew from your cells</span><span><i></i>The rest of the vulture</span></p>
+    </figure>
+    <div class="ptext">
+      <h2 class="h2b">You already have exactly what they need.</h2>
+      <ol class="reasons">
+        <li><span>1</span><div><h3>Clean food they can trust</h3><p>Every batch is <strong>screened for painkillers, antibiotics and lead</strong> before it leaves the lab. Nobody can promise that about a dead animal left out in a field.</p></div></li>
+        <li><span>2</span><div><h3>Help now, while you are alive</h3><p>Most of us will be buried or cremated, and nothing will come of our bodies. You can do something different today. A piece of your muscle <strong>the size of a grain of rice</strong> is enough to grow food for <strong>many meals</strong>.</p></div></li>
+        </ol>
+      <h2 class="h2b">Only you can make it personal.</h2>
+      <ol class="reasons">
+        <li><span>3</span><div><h3>A meal with your name on it</h3><p>At a feeding site, nobody knows where the meat came from. Yours is different. We tell you <strong>which station served it, on which day, and how many meals your line has left</strong>.</p></div></li>
+        <li><span>4</span><div><h3>A part of you that flies</h3><p>When a vulture eats, the protein from its food becomes part of its own body. Some of what grew from your cells will end up in <strong>the muscles that move its wings</strong> as it flies over mountains and across borders.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <p class="onpc">Open this page on a computer to play the game: ask people for food as a vulture.</p>
   <section class="crt" id="crt" aria-label="Flight game: play as a vulture over a made-up town">
     <div class="crt-stick">
       <div class="crt-txt"><h2>Play the game. Ask people for food as a vulture.</h2><p>You can’t speak, so <strong>you talk by flying</strong>. Do a trick over someone’s head and <strong>see if they answer</strong>.</p><button type="button" class="btn" data-play><span>Fly in</span></button></div>
@@ -617,29 +640,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
         </div>
       </div>
       <div class="crt-foot"><span class="f-note">A made-up town with time sped up. Nothing here is real.</span><button type="button" class="textlink crt-q">Graphics: auto</button><button type="button" class="textlink crt-skip">Scroll on to learn more</button></div>
-    </div>
-  </section>
-
-  <section class="pitch">
-    <h2>Why you?</h2>
-    <figure class="why" data-s="0">
-      <canvas id="whyc" role="img" aria-label="Dots taken from you are screened, multiplied into 214 meals, labelled with your donor number, and end up in the wing muscles of a flying vulture."></canvas>
-      <ul class="wl wl0"><li><span>Painkillers</span> <b>none found</b></li><li><span>Antibiotics</span> <b>none found</b></li><li><span>Lead</span> <b>none found</b></li></ul>
-      <p class="wl wl1">One grain of muscle<b>about 160 kg of food</b>a couple of hundred meals</p>
-      <dl class="wl wl2"><dt>Donor</dt><dd translate="no">EF-2034-00413</dd><dt>Meal</dt><dd>87 of 214</dd><dt>Station</dt><dd>Cheorwon, South Korea</dd><dt>Served</dt><dd>14 January 2034</dd><dt>Still to come</dt><dd>127 meals</dd></dl>
-      <p class="wl wl3"><span><i></i>What grew from your cells</span><span><i></i>The rest of the vulture</span></p>
-    </figure>
-    <div class="ptext">
-      <h2 class="h2b">You already have exactly what they need.</h2>
-      <ol class="reasons">
-        <li><span>1</span><div><h3>Clean food they can trust</h3><p>Every batch is <strong>screened for painkillers, antibiotics and lead</strong> before it leaves the lab. Nobody can promise that about a dead animal left out in a field.</p></div></li>
-        <li><span>2</span><div><h3>Help now, while you are alive</h3><p>Most of us will be buried or cremated, and nothing will come of our bodies. You can do something different today. A piece of your muscle <strong>the size of a grain of rice</strong> is enough to grow food for <strong>many meals</strong>.</p></div></li>
-        </ol>
-      <h2 class="h2b">Only you can make it personal.</h2>
-      <ol class="reasons">
-        <li><span>3</span><div><h3>A meal with your name on it</h3><p>At a feeding site, nobody knows where the meat came from. Yours is different. We tell you <strong>which station served it, on which day, and how many meals your line has left</strong>.</p></div></li>
-        <li><span>4</span><div><h3>A part of you that flies</h3><p>When a vulture eats, the protein from its food becomes part of its own body. Some of what grew from your cells will end up in <strong>the muscles that move its wings</strong> as it flies over mountains and across borders.</p></div></li>
-      </ol>
     </div>
   </section>
 
@@ -753,7 +753,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
     <div class="track">
       <div>
         <h2>Where is your feather now?</h2>
-        <p class="mute" style="margin-bottom:24px"><span id="crowd">One vulture lives on this site.</span> Each long feather comes from one person. Type in your donor number to find yours, or pick any feather to see who gave it.</p>
+        <p class="mute" style="margin-bottom:24px"><span id="crowd">One vulture lives on this site.</span> Pick any feather to see who it is, or type in your donor number to find yours.</p>
       </div>
       <div>
         <form id="trackf"><label for="tid" class="vh">Donor number</label><input id="tid" placeholder="EF-2034-00001" autocomplete="off"><button class="btn"><span>Find</span></button></form>
@@ -773,7 +773,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
   <section class="s" id="faq">
     <div class="shead"><div><h2>Things people ask us.</h2><div class="faqbar"><label for="fq" class="vh">Search questions</label><input id="fq" type="search" placeholder="Search the questions"><span id="fn" aria-live="polite"></span></div></div></div>
     <div id="faqs">
-<details><summary>Is any of this real?</summary><p>One part is. There is no clinic, no lab and no needle, and nobody’s tissue feeds a bird. But one vulture is kept on this site, and every long feather you see on it came from a real visitor. It has room for 72. After that, each new feather makes the oldest one fall.</p></details>
+<details><summary>Is any of this real?</summary><p>One part is. There is no clinic, no lab and no needle, and nobody’s tissue feeds a bird. But one vulture is kept on this site, and every feather with a donor number came from a real visitor. There are 72 places. Bots keep the empty ones and take turns, and each time a person gives, one bot falls. A bot’s hand never slows down or shakes, so its bars are all the same width. Once 72 people have given, there are no bots left, and each new feather makes the oldest one fall.</p></details>
 <details><summary>What do you keep about me?</summary><p>If you sign: how fast and how steadily your hand moved, the time, the station you chose and a donor number. We don’t keep your signature, your name or your answers, so we can’t tell whose feather is whose. Your network address is only used to stop floods of signatures, and we don’t write it down. Your browser remembers your number so that you give only once.</p></details>
 <details><summary>Why vultures?</summary><p>Vultures are built to eat what others leave behind, and for thousands of years they lived on what people left them: a herder's dead cattle and, in the Tibetan highlands and among the Parsis of India, the bodies of the dead themselves. That bond broke in the last century. Drugs given to livestock poisoned the birds, and carcasses were cleared from the fields. Feeding sites now keep many populations alive, but the meat they put out comes from no one in particular. We wanted vultures to be fed by someone again.</p></details>
 <details><summary>Why not just donate meat or money?</summary><p>You can, and we hope you do. Feeding sites keep these birds alive, and they always need both. But meat from a butcher comes from an animal you never knew, and money turns into meat you never see. Your own tissue is different. You can trace it from your arm to a particular field on a particular day.</p></details>
@@ -844,7 +844,7 @@ const efOne=window.efOne=(()=>{const cbs=[],KEY='ef-feather',tryout=new URLSearc
   o.load();setInterval(()=>{if(!document.hidden&&!tryout&&document.documentElement.style.overflow!=='hidden')o.load()},60000);return o})();
 const tag=n=>'EF-2034-'+String(n).padStart(5,'0');
 /* how full the bird is, in a sentence */
-const crowd=d=>d.total<1?'Nobody’s feathers are on this bird yet.':d.total===1?'One person is on this bird.':d.total<72?`${d.total} people are on this bird. ${72-d.total} places are open.`:'This bird is made of the last 72 people who gave.';
+const crowd=d=>`This vulture has 72 long feathers, one for each person who gives. ${d.total<1?'Nobody has given yet, so bots are filling in.':d.total<72?`${d.total===1?'One person has':d.total+' people have'} given so far, and bots are filling in for the rest.`:'These are the last 72 people who gave.'}`;
 
 /* ---------- view switching ---------- */
 function showView(v,anchor){if(document.startViewTransition&&!document.body.classList.contains(v==='landing'?'landing':'none')){document.startViewTransition(()=>swap(v,anchor));return}swap(v,anchor)}
@@ -856,8 +856,9 @@ function swap(v,anchor){
 }
 $$('[data-details]').forEach(b=>b.addEventListener('click',()=>{showView('details');history.replaceState(null,'','#how')}));
 $('[data-home]').addEventListener('click',()=>showView('landing'));
-{const c=$('#perchcap'),pc=document.documentElement.classList.contains('pcgame');efOne.on(o=>{if(c.dataset.hold)return;if(pc)return void(c.innerHTML=`<span>${crowd(o.data)}</span>`);if(c.firstChild)return;c.innerHTML='<span>One vulture lives on this site. Its long feathers come from people who gave.</span><button class="textlink">See the bird</button>';c.lastChild.onclick=()=>showView('details','#track')})}
-$('#cue').onclick=()=>{if($('#crt').offsetHeight&&window.efPlay)window.efPlay();else $('.pitch').scrollIntoView({behavior:'smooth'})};$('[data-play]').onclick=()=>window.efPlay&&window.efPlay();$('.crt-skip').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});
+/* on a phone there is no bird on the first screen, so the caption leads to it */
+if(!document.documentElement.classList.contains('pcgame')){const p=$('#perchcap p'),b=$('#perchcap button');p.textContent='One vulture lives on this site. Book a visit, and you become one of its feathers.';b.className='textlink';b.textContent='See the bird';b.onclick=()=>showView('details','#track')}
+$('#cue').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});$('[data-play]').onclick=()=>window.efPlay&&window.efPlay();$('.crt-skip').onclick=()=>$('.next').scrollIntoView({behavior:'smooth'});
 $$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});history.replaceState(null,'',a.getAttribute('href'))}));
 
 /* ---------- scroll spy + progress ---------- */
@@ -907,10 +908,10 @@ const modal=$('#modal'),main=$('#bk-main');
 let B=null,lastFocus,lastStep=0,timers=[];
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const Q=[
-  {k:'Painkillers',q:'Have you taken an anti-inflammatory painkiller in the last 14 days?',why:'Some of them, diclofenac and ketoprofen among them, can kill a vulture that eats them.',wait:14,hold:'Please don’t donate yet.',note:'A vulture that eats meat carrying these drugs can die of kidney failure within days. We need 14 clear days.'},
-  {k:'Antibiotics',q:'Have you taken antibiotics in the last 30 days?',why:'Nothing left over from your medicine should reach a bird.',wait:30,hold:'We’ll wait 30 days.',note:'That gives your body time to clear the drug before we take anything from it.'},
-  {k:'Lead',q:'Do you shoot with lead ammunition, or work with lead?',why:'Vultures are badly harmed by even small amounts of lead.',wait:7,hold:'A blood test comes first.',note:'We’ll add a lead test to your visit and hold your sample until the result is in.'},
-  {k:'Age',q:'Are you 18 or older?',why:'Only adults can consent to donating.',yes:true}];
+  {k:'Painkillers',q:'Have you taken an anti-inflammatory painkiller in the last 14 days?',why:'Some of them, diclofenac and ketoprofen among them, can kill a vulture that eats them.',wait:14,hold:'That’s fine. Keep going.',note:'These drugs can kill a vulture, so we’ll move your visit back 14 days. You can still try the rest now.'},
+  {k:'Antibiotics',q:'Have you taken antibiotics in the last 30 days?',why:'Nothing left over from your medicine should reach a bird.',wait:30,hold:'That’s fine. Keep going.',note:'We’ll move your visit back 30 days, so the drug has time to leave your body. You can still try the rest now.'},
+  {k:'Lead',q:'Do you shoot with lead ammunition, or work with lead?',why:'Vultures are badly harmed by even small amounts of lead.',wait:7,hold:'That’s fine. Keep going.',note:'We’ll add a blood test to your visit. You can still try the rest now.'},
+  {k:'Age',q:'Are you 18 or older?',why:'Only adults can consent to donating.',yes:true,wait:0,hold:'Keep going anyway.',note:'A real clinic would stop here. This is a story, so try it to the end.'}];
 function file(id,text,bad){const d=$('#'+id);d.textContent=text;d.classList.toggle('bad',!!bad);d.classList.remove('new');void d.offsetWidth;d.classList.add('new')}
 function screen(step,html){dropMap();timers.forEach(clearTimeout);timers=[];main.classList.toggle('back',step<lastStep);lastStep=step;main.innerHTML=`<div>${html}</div>`;main.scrollTop=0;
   $$('#bk-steps li').forEach((l,i)=>{l.className=i===step?'on':i<step?'done':''})}
@@ -925,10 +926,9 @@ function ask(i){B.q=i;const q=Q[i];
 function answer(i,yes){const q=Q[i],ok=q.yes?yes:!yes;
   file('f-q'+i,q.yes?(yes?'18 or over':'Under 18'):(yes?'Yes, wait':'None'),!ok);
   if(ok)return i<Q.length-1?ask(i+1):stations();
-  if(q.yes){screen(0,`<h2>Come back when you’re 18.</h2><p>You’re welcome to look at where the birds are in the meantime.</p><div class="bk-go"><button class="btn" data-x><span>See the stations</span></button></div>`);
-    main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#stations')};return focusFirst()}
+  /* no answer ends the booking */
   B.wait=Math.max(B.wait,q.wait);
-  screen(0,`<h2>${q.hold}</h2><p>${q.note}</p><div class="bk-go"><button class="btn" data-x><span>Carry on and book for later</span></button><button class="textlink" data-r>I answered by mistake</button></div>`);
+  screen(0,`<h2>${q.hold}</h2><p>${q.note}</p><div class="bk-go"><button class="btn" data-x><span>Try the rest</span></button><button class="textlink" data-r>Change my answer</button></div>`);
   main.querySelector('[data-x]').onclick=()=>i<Q.length-1?ask(i+1):stations();
   main.querySelector('[data-r]').onclick=()=>{B.wait=0;Q.slice(0,i).forEach((p,k)=>{if($('#f-q'+k).classList.contains('bad'))B.wait=Math.max(B.wait,p.wait)});ask(i)};focusFirst()}
 
@@ -981,7 +981,7 @@ function gift(pts,hand){
   const kept=b=>{b.feather&&(B.no=tag(b.feather.n));$('#bk-no').textContent=$('#f-no').textContent=B.no};
   bk.classList.add('quiet');go.innerHTML='';
   const act=window.efGift&&window.efGift.begin($('#gift'),{pts,say,done(f,seat,where){if(!live())return;
-    say(`<b translate="no">${tag(f.n)}</b> is on the ${where}. It stays until 72 more people have given.`);
+    say(`<b translate="no">${tag(f.n)}</b> is on the ${where}. ${f.n===1?'You are the first person on this bird.':'It stays until 72 more people have given.'}`);
     go.innerHTML='<button class="btn" data-t><span>Take my ticket</span></button><button class="textlink" data-c>Close</button>';go.querySelector('[data-t]').onclick=()=>{hush();done()};go.querySelector('[data-c]').onclick=closeModal;go.querySelector('[data-t]').focus({preventScroll:true})}});
   B.act=act;const body={s:STATIONS.indexOf(B.st),...hand};
   const send=()=>efOne.give(body).then(r=>{if(!live())return;kept(r);if(act)act.answer(r);else{hush();done()}}).catch(e=>{console.warn(e);if(!live())return;later(()=>{say(e.status===429?'Too many people signed from your network just now, so nothing was kept.':'We couldn’t reach the bird, so nothing was kept.');
@@ -1053,26 +1053,35 @@ function figure(){const r=efBird.seeded(5),P=[],cap=(a,b,rx,rz,n)=>{for(let i=0;
   cap([0,8.3],[0,7.8],.24,.24,40);cap([0,7.7],[0,6.2],.98,.55,330);cap([0,6.2],[0,4.7],.76,.46,260);
   for(const d of[-1,1]){cap([d*1.1,7.5],[d*1.5,5.8],.27,.27,130);cap([d*1.5,5.8],[d*1.72,4],.19,.19,100);cap([d*.42,4.7],[d*.55,2.5],.37,.37,170);cap([d*.55,2.5],[d*.62,.3],.25,.25,130)}
   return P}
+/* invented findings, each pinned to a point on the drawn figure. Every booking draws a different set, in a different order. */
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pickOne=a=>a[rand(0,a.length-1)],aDay=()=>rand(1,28)+' '+pickOne(['Mar','May','Jun','Jul','Sep','Oct','Nov','Dec']),aTime=(a,b)=>`${String(rand(a,b)).padStart(2,'0')}:${String(rand(0,59)).padStart(2,'0')}`;
+const POOL={
+  head:[()=>['Map history',`Convenience store at ${aTime(1,3)}, four nights a week.`],()=>['Instagram, '+aDay(),`You liked a stranger’s sunset at ${aTime(2,4)}.`],()=>['Search history','“Do vultures remember faces.” Searched twice.'],()=>['Music app',`One sad song, ${rand(28,64)} times since Sunday.`],()=>['Instagram',`${rand(90,240)} selfies. You face left in most of them.`],()=>['Notes app','“Call mum.” Written in March. Still there.'],()=>['Instagram, '+aDay(),'You typed a comment and deleted it.']],
+  chest:[()=>['Delivery app',`Fried chicken, most Fridays, around ${aTime(22,23)}.`],()=>['Instagram, '+aDay(),'“I love birds”, under a photo of a duck.'],()=>['Watch','Your heart sped up when you opened this page.'],()=>['Instagram','You look at one person’s page every Sunday.'],()=>['Messages',`“On my way”, sent from home. ${rand(5,14)} times.`],()=>['Instagram',`No posts for ${rand(24,70)} days. We noticed.`],()=>['Calendar','Nothing planned on Sunday. We can use Sunday.']],
+  belly:[()=>['Instagram',`${rand(14,38)} photos of grilled pork since October.`],()=>['Instagram','The same noodle shop, nine times this autumn.'],()=>['Card statement',`Iced coffee, ${rand(19,44)} cups last month.`],()=>['Grocery app','Beef, twice a week. The birds will like that.'],()=>['Instagram, '+aDay(),'A friend tagged you at a barbecue.'],()=>['Delivery app','Extra garlic, every time. Vultures don’t mind.']],
+  arm:[()=>['Fitness app','Your left arm does less. We’ll sample that one.'],()=>['Instagram, '+aDay(),'You hold your phone in your right hand. We’ll use the left.'],()=>['Instagram','No tattoo on your left arm yet. There is room.'],()=>['Instagram, '+aDay(),'Short sleeves. The left arm looks fine.'],()=>['Photo library','Your bag is always on the right. We’ll use the left.']],
+  match:[()=>['Instagram, '+aDay(),'“Headache again.” This matches your answer.'],()=>['Pharmacy app','You bought more last week. This matches your answer.'],()=>['Instagram, '+aDay(),'Soup and tissues in bed. This matches your answer.']],
+  lie:[()=>['Instagram, '+aDay(),'A blister pack on your desk. You said no painkillers.'],()=>['Pharmacy app','One box of tablets on Tuesday. You said no painkillers.'],()=>['Smart speaker','“Where are my tablets?” You said no painkillers.'],()=>['Instagram story','Two white pills and a glass of water. You said no painkillers.']]};
+const seenLast={};
+function findings(drug){
+  const draw=(k,at,pos,flag)=>{let i;do i=rand(0,POOL[k].length-1);while(i===seenLast[k]);seenLast[k]=i;const[src,text]=POOL[k][i]();return{src,text,at,pos,flag}};
+  const f=[draw('belly',[-.25,5.4,.45],'l r2'),draw('chest',[-.4,6.9,.5],'l r1'),draw('head',[0,9.1,.4],'l r0'),drug?draw('match',[.2,8.6,.5],'r r0'):draw('lie',[1.72,4.1,.1],'r r2',true),draw('arm',[1.36,6.6,.25],'r r1')];
+  /* there is always something from Instagram */
+  if(!f.some(x=>x.src.startsWith('Instagram')))return findings(drug);
+  for(let i=f.length-1;i>0;i--){const j=rand(0,i);[f[i],f[j]]=[f[j],f[i]]}return f}
 function assess(){
   const bad=k=>$('#f-q'+k).classList.contains('bad'),drug=bad(1)?30:bad(0)?14:0;
   B.score=(B.wait?82:91)+Math.floor(Math.random()*7);
   const rows=[['Drug residue',drug?`Clears in ${drug} days`:'None expected'],['Lead',bad(2)?'Test needed':'Low risk'],
     ['Cell growth',`About ${190+Math.floor(Math.random()*40)} meals`],['Station match',B.st.n],['Taste','Vultures don’t say']];
-  /* invented findings, each pinned to a point on the drawn figure */
-  const finds=[
-    {src:'Instagram',text:'23 photos of grilled pork since October.',at:[-.25,5.4,.45],pos:'l r2'},
-    {src:'Delivery app',text:'Fried chicken, most Fridays, around 23:40.',at:[-.4,6.9,.5],pos:'l r1'},
-    {src:'Map history',text:'Convenience store at 01:12, four nights a week.',at:[0,9.1,.4],pos:'l r0'},
-    drug?{src:'Instagram, 12 Dec',text:'“Headache again.” This matches your answer.',at:[.2,8.6,.5],pos:'r r0'}
-        :{src:'Instagram, 12 Dec',text:'A blister pack on your desk. You said no painkillers.',at:[1.72,4.1,.1],pos:'r r2',flag:true},
-    {src:'Fitness app',text:'Your left arm does less. We’ll sample that one.',at:[1.36,6.6,.25],pos:'r r1'}];
+  const finds=findings(drug);
   screen(3,`<div class="bk-ai"><h2>AI is assessing your suitability…</h2>
     <p class="bk-sim"><b>Simulation</b>No camera, body scan or account lookup is running. We cannot see your Instagram or anything else. Every finding and score here is made up.</p>
     <div class="bk-stage"><canvas id="scan" aria-hidden="true"></canvas>${finds.map(f=>`<p class="bk-an ${f.pos}${f.flag?' flag':''}"><b>${f.src}</b><span></span></p>`).join('')}</div>
     <dl class="bk-metrics">${rows.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>
     <div class="bk-score"><span id="ai-n">0</span><small>% donor match</small><div class="bk-bar"><i id="ai-bar"></i></div></div></div>`);
   const cv=$('#scan'),g=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),pts=figure(),cells=$$('.bk-metrics div'),notes=$$('.bk-an'),run=B,
-    narrow=matchMedia('(max-width:760px)').matches,born=[];
+    narrow=matchMedia('(max-width:760px)').matches,born=[],when=finds.map((f,i)=>.05+i*.158+Math.random()*(narrow?.02:.07));
   const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
   const t0=performance.now(),DUR=11000;
   (function frame(now){
@@ -1085,7 +1094,7 @@ function assess(){
     if(k<1){const y=fh-(line-.05)*u,w=u*2.6,fade=g.createLinearGradient(W/2-w,0,W/2+w,0);fade.addColorStop(0,'rgba(52,211,153,0)');fade.addColorStop(.5,'rgba(52,211,153,.8)');fade.addColorStop(1,'rgba(52,211,153,0)');g.fillStyle=fade;g.fillRect(W/2-w,y,w*2,1)}
     const[ax,ay]=at(1.36,6.6,.25);g.fillStyle='#e0453c';g.beginPath();g.arc(ax,ay,2.6+Math.sin(now/180)*.6,0,6.283);g.fill();
     finds.forEach((f,i)=>{
-      if(k<.08+i*.155)return;const el=notes[i];if(!born[i]){born[i]=now;if(narrow)notes.forEach(n=>n.classList.remove('on'));el.classList.add('on')}
+      if(k<when[i])return;const el=notes[i];if(!born[i]){born[i]=now;if(narrow)notes.forEach(n=>n.classList.remove('on'));el.classList.add('on')}
       const age=now-born[i],n=Math.floor(age/16),span=el.lastElementChild;span.innerHTML=`${f.text.slice(0,n)}<i>${f.text.slice(n)}</i>`;
       if(narrow&&i!==born.length-1)return;
       /* a hairline from the note to the body */
@@ -1248,7 +1257,8 @@ $('#stuq').oninput=studios;studios();
 /* ---------- track ---------- */
 /* the dashes type themselves */
 $('#tid').oninput=e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;let v=e.target.value.toUpperCase().replace(/[^EF0-9]/g,'');if(/^\d/.test(v))v='EF'+v;const m=v.match(/^(E?F?)(\d{0,4})(\d{0,5})/);if(!m)return;e.target.value=m[1]+(m[1]==='EF'?'-':'')+m[2]+(m[2].length===4?'-':'')+m[3]};
-efOne.on(o=>{const t=crowd(o.data);$('#crowd').textContent=t;if(o.mine&&!$('#tid').value&&!$('#res').innerHTML)$('#res').innerHTML=`<button class="textlink" id="seemine">Show my feather, ${tag(o.mine.n)}</button>`;const b=$('#seemine');if(b)b.onclick=()=>{$('#tid').value=tag(o.mine.n);$('#trackf').requestSubmit()}});
+window.efFind=n=>{$('#tid').value=tag(n);$('#trackf').requestSubmit()};
+efOne.on(o=>{if(!$('#res').innerHTML&&!o.mine){$('#res').innerHTML='<p class="small mute" style="margin-bottom:12px">No number yet? Book a visit and sign at the end. One of these feathers will be you.</p><button class="textlink" id="beone">Become a feather</button>';$('#beone').onclick=()=>openModal()}if(o.mine&&$('#beone'))$('#res').innerHTML='';if(!o.data)return;const t=crowd(o.data);$('#crowd').textContent=t;if(o.mine&&!$('#tid').value&&!$('#res').innerHTML)$('#res').innerHTML=`<button class="textlink" id="seemine">Show my feather, ${tag(o.mine.n)}</button>`;const b=$('#seemine');if(b)b.onclick=()=>{$('#tid').value=tag(o.mine.n);$('#trackf').requestSubmit()}});
 const since=(a,b=Date.now())=>{const m=Math.max(1,(b-a)/6e4),f=(n,u)=>`${Math.round(n)} ${u}${Math.round(n)===1?'':'s'}`;return m<60?f(m,'minute'):m<1440?f(m/60,'hour'):f(m/1440,'day')};
 $('#trackf').onsubmit=async e=>{e.preventDefault();const res=$('#res'),bird=window.efFlock;
   const v=($('#tid').value||'').trim().toUpperCase(),m=v.match(/^EF-2034-(\d{5})$/);

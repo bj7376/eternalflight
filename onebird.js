@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 import * as VU from './vulture.js';
 import {view as show,views,drawView,shared,makeEnv,fresh,quality,clamp,lerp,smooth,damp} from './gfx.js';
-import {Plumage,seatOf,place,NEW,OLD,SEATS} from './plumage.js';
+import {Plumage,seatOf,place} from './plumage.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),TAU=Math.PI*2,R=shared();let env=null;
 export const studio=()=>fresh(env||(env=makeEnv(R,{top:0x343941,mid:0x121316,low:0x0b0908,lights:[[[-2,2.6,1.6],0xffffff,8,.86],[[3,1,-2.6],0xcddcff,10,.89],[[.2,-1,.5],0x5a4232,.5,.2]]})));
-const ago=t=>{const m=Math.max(0,(Date.now()-t)/6e4),f=(n,u)=>`${n} ${u}${n===1?'':'s'} ago`;return m<1.5?'just now':m<60?f(Math.round(m),'minute'):m<1440?f(Math.round(m/60),'hour'):f(Math.round(m/1440),'day')};
+export const ago=t=>{const m=Math.max(0,(Date.now()-t)/6e4),f=(n,u)=>`${n} ${u}${n===1?'':'s'} ago`;return m<1.5?'just now':m<60?f(Math.round(m),'minute'):m<1440?f(Math.round(m/60),'hour'):f(Math.round(m/1440),'day')};
 export const label=n=>'EF-2034-'+String(n).padStart(5,'0');
 /** What to say about a feather. */
-export const tell=(f,seat)=>f?`<b translate="no">${label(f.n)}</b><span>Gave ${ago(f.t)}${window.efStations?`, for ${window.efStations[f.s].n}`:''}</span><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`:`<b>This place is open.</b><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`;
+export const tell=(f,seat)=>f&&f.bot?`<b translate="no">${f.name}</b><span>Filling in until a person comes</span><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`:f?`<b translate="no">${label(f.n)}</b><span>Gave ${ago(f.t)}${window.efStations?`, for ${window.efStations[f.s].n}`:''}</span><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`:`<b>This place is open.</b><span>${place(seat)[0].toUpperCase()+place(seat).slice(1)}</span>`;
 
 /** Builds the view. Returns a handle: p (the plumage), v (the bird), cam, scene, focus(n), run(fn): fn(t,dt) each frame before drawing. */
 export function oneBird(box,o={}){
@@ -17,7 +17,7 @@ export function oneBird(box,o={}){
   const tag=document.createElement('p');tag.className='fb-tag';box.appendChild(tag);
   const h={scene,cam,turn,box,tag,v:null,p:null,key,rim,low,seat:-1,hold:-1,light:1,lights:[key,rim,low].map(l=>l.intensity),steps:[],busy:false,dist:4.7,lift:0,onready:null},pose=VU.pose();let px=null,py=0,lx=0,ly=0,ph=0,beat=0;
   VU.loadVulture().then(k=>{const v=new VU.Vulture(k,{lod:quality.pocket>1?2:quality.tier>=2?0:1,shadow:false,a2c:true,env:1.1,given:true});turn.add(v);h.v=v;h.p=new Plumage(v);dress();h.onready&&h.onready()});
-  function dress(){const F=window.efOne;if(!h.p||h.busy||!F||!F.data)return;h.p.wear(F.data.feathers,F.data.total,F.mine&&F.mine.n)}
+  function dress(){const F=window.efOne;if(!h.p||h.busy||!F||!F.data&&!F.failed)return;const d=F.data||{feathers:[],total:0};h.p.wear(d.feathers,d.total,F.mine&&F.mine.n)}
   h.dress=dress;window.efOne&&window.efOne.on(dress);
   const put=e=>{const r=box.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top};
   box.addEventListener('pointermove',put);box.addEventListener('pointerdown',put);box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')px=null});
@@ -36,9 +36,10 @@ export function oneBird(box,o={}){
     VU.flying({bank,turn:bank,dive:0,flap:beat*.5,phase:ph,t},pose);turn.rotation.set(0,Math.sin(t*.13)*.10,-bank*.8);turn.position.set(0,Math.sin(t*.9)*.015,0);h.v.apply(pose,t,.007);h.v.updateMatrixWorld(true);
     h.p.sun(SUN,cam);
     if(h.busy){tag.classList.remove('on');h.p.point(-1,dt);return}
+    h.p.turn(dt,scene);
     let i=h.hold,near=!o.modal;if(px!==null){cam.updateMatrixWorld();const q=h.p.pick(px,py,cam,w,hh,18);if(q>=0){i=q;near=true}}
     h.seat=i;h.p.point(i,dt);
-    if(i>=0&&near&&window.efOne&&window.efOne.data){h.p.matrix(i,m);at.set(h.p.size(i)*.8,0,0).applyMatrix4(m).project(cam);const x=(at.x*.5+.5)*w,y=(.5-at.y*.5)*hh,s=i+'/'+(h.p.at[i]?h.p.at[i].n:0);if(tag.dataset.k!==s){tag.dataset.k=s;tag.innerHTML=tell(h.p.at[i],i)}
+    if(i>=0&&near&&h.p.at[i]){h.p.matrix(i,m);at.set(h.p.size(i)*.8,0,0).applyMatrix4(m).project(cam);const x=(at.x*.5+.5)*w,y=(.5-at.y*.5)*hh,s=i+'/'+(h.p.at[i].n||h.p.at[i].name);if(tag.dataset.k!==s){tag.dataset.k=s;tag.innerHTML=tell(h.p.at[i],i)}
       const tw=tag.offsetWidth,th=tag.offsetHeight;tag.style.transform=w<560?`translate(10px,${hh-th-10}px)`:`translate(${Math.round(clamp(x+(x>w/2?14:-tw-14),8,w-tw-8))}px,${Math.round(clamp(y-th/2,8,hh-th-8))}px)`;tag.classList.add('on')}else tag.classList.remove('on')}});
   return h}
 window.efOneBird=oneBird;
