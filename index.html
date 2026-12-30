@@ -56,8 +56,8 @@ p{max-width:62ch;text-wrap:pretty}
 details .textlink,.voucher .textlink{font-size:inherit}
 
 /* ---------- gesture 3: a step in (rows) ---------- */
-.slist button,summary{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:20px;text-align:left;cursor:pointer;transition:padding .28s var(--out),color var(--fast)}
-@media(hover:hover){.slist button:hover,summary:hover{padding-left:10px;color:var(--ink)}}
+summary{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:20px;text-align:left;cursor:pointer;transition:padding .28s var(--out),color var(--fast)}
+@media(hover:hover){summary:hover{padding-left:10px;color:var(--ink)}}
 
 /* ---------- fields ---------- */
 input,select{font-size:var(--t3);padding:12px 13px;border:1px solid var(--line);background:transparent;width:100%;transition:border-color var(--fast),background var(--fast);-webkit-appearance:none;appearance:none}
@@ -112,26 +112,14 @@ section.s:first-child{border-top:0;padding-top:72px}
 .hero-actions{display:flex;gap:18px;align-items:center;margin-top:34px;flex-wrap:wrap}
 .stage3d{position:relative;background:#050505;border:1px solid var(--line);overflow:hidden}
 .hero3d{aspect-ratio:3/2}
-.feed3d{aspect-ratio:2/1;margin-top:30px}
 .h3-cap{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.8) 48%);font-size:var(--t2);color:var(--soft);z-index:2;pointer-events:none;max-width:none!important;margin:0}
 .h3-cap span{display:block;font-size:var(--t1);color:var(--mute)}
 .h3-cap b{display:block;font-weight:300;font-size:var(--t6);letter-spacing:-.04em;line-height:1.3;color:var(--ink)}
 .h3-cap.in{animation:fade .6s var(--out)}
 /* the timeline under a scene: read it, or press a step to jump there */
-.feedbar{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:0 20px;align-items:start}
-.fbtrack{grid-column:1/-1;height:2px;background:var(--line);position:relative;cursor:pointer}
-.fbtrack::before{content:"";position:absolute;inset:-9px 0}
-.fbtrack i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left}
-.feedbar ol{list-style:none;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:10px}
-#clinicbar ol{grid-template-columns:repeat(6,1fr)}
-.feedbar li button{display:block;width:100%;text-align:left;font-size:var(--t1);line-height:1.5;color:var(--dim);border-left:1px solid var(--line);padding:1px 0 1px 8px;transition:color .3s,border-color .3s}
-.feedbar li button:hover{color:var(--soft);border-color:var(--hard)}
-.feedbar li.on button{color:var(--ink);border-color:var(--ink)}
-.feedbar>.textlink{margin-top:9px;font-size:var(--t1)}
 .light .bar,.light .bk-push,.light .modal,.light .g-panel,.light .g-start,.light .g-note,.light .g-end{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.light .bar{background:#000}.light .bk-push{background:#0b0b0b}.light .modal{background:rgba(0,0,0,.93)}.light .g-end{background:rgba(0,0,0,.86)}
 .v3d.live{pointer-events:none}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:48px}}
-@media(max-width:700px){.feed3d{aspect-ratio:4/3}.feedbar ol{grid-template-columns:repeat(4,1fr)}#clinicbar ol{grid-template-columns:repeat(3,1fr)}}
 .cue{display:flex;align-items:center;gap:14px;margin:30px 0 70px;color:var(--mute);font-size:var(--t2);transition:color var(--fast)}
 .cue i{display:block;width:1px;height:40px;background:var(--line);position:relative;overflow:hidden}
 .cue i::after{content:"";position:absolute;left:0;top:-40px;width:1px;height:40px;background:var(--ink);animation:drip 1.8s var(--io) infinite}
@@ -164,10 +152,6 @@ section.s:first-child{border-top:0;padding-top:72px}
 @media(max-width:860px){.pitch{display:block}.why{top:52px;height:42vh;min-height:280px;z-index:5;margin-bottom:28px}.reasons li{min-height:44vh}.next{grid-template-columns:1fr}}
 
 /* ---------- how it works ---------- */
-.steps{margin-top:80px;border-top:1px solid var(--hard)}
-.steps .grid3>div{padding-top:20px}
-.steps .label{display:block;margin-bottom:8px}
-.steps p{color:var(--mute);font-size:var(--t3)}
 .give{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start;margin-top:90px;padding-top:30px;border-top:1px solid var(--hard);margin-bottom:40px}
 @media(max-width:860px){.give{grid-template-columns:1fr;gap:20px}}
 .cfg{display:grid;grid-template-columns:7fr 5fr;margin-top:70px;border:1px solid var(--line)}
@@ -215,48 +199,70 @@ section.s:first-child{border-top:0;padding-top:72px}
 .stu-list li.stu-none{grid-column:1/-1;color:var(--mute);font-size:var(--t3)}
 @media(max-width:860px){.stu-list{grid-template-columns:1fr}}
 
-/* ---------- process ---------- */
-.rail{display:flex;border-top:1px solid var(--hard);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.rail button{flex:1;min-width:118px;border-right:1px solid var(--line);color:var(--dim);text-align:left;padding:14px 12px;font-size:var(--t1);position:relative;transition:color var(--fast),background var(--fast)}
-.rail button:last-child{border-right:0}
-.rail button b{display:block;font-weight:300;font-size:var(--t5);letter-spacing:-.04em;color:var(--ink);margin-top:4px;opacity:.5;transition:opacity var(--fast)}
-.rail button.on b,.rail button:hover b{opacity:1}.rail button.on{color:var(--soft)}.rail button:hover{background:rgba(240,240,236,.04)}
-.rail button:focus-visible{outline-offset:-4px}
-.rail button i{position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left}
-.stage{display:grid;grid-template-columns:6fr 5fr;gap:48px;padding-top:36px;min-height:380px}
-.stage ul{list-style:none;margin-top:18px;border-top:1px solid var(--line)}
-.stage li{padding:9px 0;border-bottom:1px solid var(--line);font-size:var(--t3);display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.stage li span:first-child{color:var(--mute)}
-.note{margin-top:18px;font-size:var(--t3);border-left:1px solid var(--ink);padding-left:12px}
-.autoplay{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.gfxslot{aspect-ratio:4/3}
-.gfx{position:relative;width:100%;height:100%;border:1px solid var(--line);background:#0a0303;overflow:hidden}
-.gfx-cap{position:absolute;left:18px;bottom:14px;right:18px;font-size:var(--t2);line-height:1.55;color:var(--soft);pointer-events:none;max-width:60ch;text-shadow:0 1px 6px #000}
-.delivery{margin-top:90px;padding-top:30px;border-top:1px solid var(--hard)}
-@media(max-width:900px){.stage{grid-template-columns:1fr}}
-
-/* ---------- stations ---------- */
-.stations{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start}
-.slist{list-style:none;border-top:1px solid var(--hard)}
-.slist button{border-bottom:1px solid var(--line);padding:13px 0;color:var(--mute);position:relative}
-.slist button::before{content:"";position:absolute;left:0;top:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--red);transform:scale(0);transition:transform .3s var(--out)}
-.slist button.on{color:var(--ink);padding-left:20px}.slist button.on::before{transform:none}
-.slist small{font-size:var(--t1);color:var(--dim)}
-.globe{position:relative;aspect-ratio:16/10;border:1px solid var(--line);background:#030303;overflow:hidden;touch-action:pan-y}
-.globe-zoom{position:absolute;right:14px;top:14px;z-index:3;display:grid;border:1px solid var(--line);background:rgba(5,5,6,.78)}
+/* ---------- the journey: one sticky stage, time moves with the scroll ---------- */
+#details{--tt:59px}
+/* 15.8 screens of scrolling and the stage itself: the sum of the third column in trip.js, plus one */
+.trip{position:relative;height:calc(16.8*(100vh - var(--tt)));height:calc(16.8*(100svh - var(--tt)))}
+.trip-mark{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+.trip-stage{position:sticky;top:var(--tt);height:calc(100vh - var(--tt));height:calc(100svh - var(--tt));min-height:440px;overflow:hidden;background:#000}
+.tl{position:absolute;inset:0;overflow:hidden;visibility:hidden;background:#000}.tl.on{visibility:visible}
+.trip-ring{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.trip-ring circle{fill:none;stroke:var(--hot);stroke-width:1.5}
+.trip-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:170px 0 20px;background:linear-gradient(transparent,rgba(0,0,0,.46) 34%,rgba(0,0,0,.86) 78%);pointer-events:none}
+.trip-foot button{pointer-events:auto}
+.trip-foot>.wrap{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:30px 48px;align-items:end}
+.trip-say{list-style:none;display:grid;align-items:end}
+.trip-say>li{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .28s,transform .28s,visibility .28s}
+.trip-say>li.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s .08s,transform .6s .08s var(--out),visibility .5s}
+.trip-say h2{font-size:clamp(26px,3vw,44px);max-width:21ch;margin-bottom:12px}
+.trip-say p{color:var(--soft);max-width:58ch;line-height:1.65}
+.trip-say li>.textlink{margin-top:14px}
+.trip-wait{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:16px}.trip-wait dt{font-size:var(--t3)}.trip-wait dd{font-size:var(--t2);color:var(--mute)}
+.trip-read{display:grid;gap:4px;font-size:var(--t2);line-height:1.5;color:var(--soft)}
+.tr-no,.tr-at{color:var(--mute)}.tr-amt{font-weight:300;font-size:clamp(46px,5.2vw,76px);letter-spacing:-.07em;line-height:1.02;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);margin-left:-.03em}.tr-of{font-size:var(--t5);letter-spacing:-.02em;color:var(--ink)}
+.trip-line{grid-column:1/-1;position:relative;display:flex;margin-right:72px}
+.tl-rail{position:absolute;left:0;right:0;top:0;height:1px;background:var(--hard)}.tl-rail i{position:absolute;left:0;top:-4px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--hot);z-index:1}
+.trip-line button[data-to]{flex:var(--n) 1 0;min-width:0;text-align:left;white-space:nowrap;font-size:var(--t1);color:var(--mute);padding:12px 0 4px;position:relative;transition:color var(--fast)}
+.trip-line button[data-to]::before{content:"";position:absolute;left:0;top:0;width:1px;height:7px;background:var(--hard)}
+.trip-line button[data-to]:hover,.trip-line button.on{color:var(--ink)}
+#tripplay{position:absolute;right:-72px;top:-11px;font-size:var(--t1)}
+/* the stations */
+.globe{touch-action:pan-y;background:#030303}
+.globe-zoom{position:absolute;left:max(32px,calc((100vw - 1240px)/2 + 32px));top:26px;z-index:3;display:grid;border:1px solid var(--line);background:var(--panel)}
 .globe-zoom button{width:36px;height:36px;font-size:18px;line-height:1;color:var(--ink);transition:background var(--fast),color var(--fast),opacity var(--fast)}
 .globe-zoom button+button{border-top:1px solid var(--line)}
 .globe-zoom button:hover{background:var(--ink);color:#000}.globe-zoom button:disabled{opacity:.3;pointer-events:none}
 .globe-tag{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font-size:var(--t1);line-height:1;color:var(--ink);white-space:nowrap;opacity:0;text-indent:14px;margin-top:-6px;text-shadow:0 0 4px #000,0 0 4px #000,0 0 8px #000}
-.globe-tag.left{margin-left:-14px;text-indent:0}.globe-tag.left::before{content:"Seosan";position:absolute;right:100%;top:0}.globe-tag.left{font-size:0}.globe-tag.left::before{font-size:var(--t1)}
+.globe-tag.left{margin-left:-14px;text-indent:0;font-size:0}.globe-tag.left::before{content:"Seosan";position:absolute;right:100%;top:0;font-size:var(--t1)}
 .globe-tag.on{color:var(--hot)}
-.globe-hint{position:absolute;left:0;bottom:0;right:0;padding:44px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.8) 48%);font-size:var(--t1);color:var(--mute);pointer-events:none;z-index:2}
-.sdetail{border:1px solid var(--line);border-top:0;padding:26px;min-height:300px}
-.sdetail dl{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
-.sdetail dt{font-size:var(--t1);color:var(--mute)}
-.meter{height:2px;background:var(--line);margin-top:12px}
+.slist{list-style:none;display:flex;flex-wrap:wrap;margin-top:16px}
+.slist button{padding:8px 13px;margin:0 -1px -1px 0;border:1px solid var(--hard);background:rgba(0,0,0,.4);font-size:var(--t2);color:var(--soft);transition:background var(--fast),color var(--fast)}
+.slist button:hover{color:var(--ink)}.slist button.on{background:var(--ink);color:#000}
+.trip-side{position:absolute;z-index:4;right:max(32px,calc((100vw - 1240px)/2 + 32px));top:26px;width:316px;padding:18px 20px 16px;background:var(--panel);border:1px solid var(--line);font-size:var(--t2);line-height:1.6;color:var(--soft);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .35s,transform .45s var(--out),visibility .35s}
+.trip-side.on{opacity:1;visibility:visible;transform:none}
+.trip-side h3{font-size:var(--t6);font-weight:300;letter-spacing:-.04em;margin:2px 0 6px}.sd-more{color:var(--mute);margin-top:6px}
+.trip-side dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:14px 0;border-top:1px solid var(--line);padding-top:12px}.trip-side dt{font-size:var(--t1);color:var(--mute)}.trip-side dd{line-height:1.45}
+.sd-n{display:flex;justify-content:space-between}.trip-side .textlink{margin-top:14px}
+.meter{height:2px;background:var(--line);margin-top:10px}
 .meter i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform 1s var(--out)}
-@media(max-width:900px){.stations{grid-template-columns:1fr}}
+@media(max-height:700px) and (min-width:861px){.trip-foot{padding-bottom:14px}.trip-foot>.wrap{gap:20px 48px}.sd-more{display:none}.trip-side{top:16px}}
+@media(max-width:1100px){.trip-line button[data-to]{color:transparent}.trip-line button.on{color:var(--ink)}.trip-foot>.wrap{grid-template-columns:minmax(0,1fr) 210px;gap:26px 32px}}
+@media(max-width:860px){
+  .tl{bottom:auto;height:54%}.trip-ring{height:54%}
+  .trip-foot{top:46%;padding:0 0 14px;background:linear-gradient(transparent,#000 17%)}
+  .trip-foot>.wrap{height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:16px;align-items:start}
+  .trip-read{order:-1;display:block;font-size:var(--t1)}.tr-no{display:none}.tr-amt{font-size:38px;margin-right:8px}.tr-of{font-size:var(--t4)}.tr-at{display:block;margin-top:4px}
+  .trip-say{align-items:start}.trip-say h2{font-size:23px;margin-bottom:8px;max-width:24ch}.trip-say p{font-size:var(--t3);line-height:1.6}
+  .trip-wait{display:grid;gap:3px;margin-top:10px}.trip-wait div{display:flex;justify-content:space-between;gap:16px}.trip-wait dt,.trip-wait dd{font-size:var(--t2)}
+  .trip-side{display:none}.globe-zoom{left:18px;top:14px}.slist{margin-top:12px}.slist button{padding:7px 10px}
+  .trip-line{margin-right:56px}.trip-line button[data-to]{color:transparent}.trip-line button.on{color:var(--ink)}#tripplay{right:-56px}
+}
+@media(max-width:700px){#details{--tt:94px}}
+@media(max-width:860px) and (min-height:740px){.tl,.trip-ring{height:60%}.trip-foot{top:51%}}
+/* where it ends: the one bird, full width */
+.end{position:relative;height:calc(100vh - 59px);min-height:660px;overflow:hidden;background:#000}
+.flock{position:absolute;inset:0;touch-action:pan-y}
+.end>.wrap{position:absolute;left:0;right:0;bottom:0;pointer-events:none}.end .track{padding:0 0 38px;align-items:end}.end form,.end .result,.end p{pointer-events:auto}
+@media(max-width:860px){.end{height:auto;min-height:0;padding-bottom:40px}.flock{position:relative;inset:auto;aspect-ratio:1/1}.end>.wrap{position:static}.end .track{padding:0}}
 
 /* ---------- track ---------- */
 .track{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start}
@@ -270,10 +276,14 @@ section.s:first-child{border-top:0;padding-top:72px}
 .prog2{height:2px;background:var(--line);margin:20px 0 8px}
 .prog2 i{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform 1.6s var(--out)}
 @media(max-width:860px){.track{grid-template-columns:1fr}}
-.screen-cards{margin-top:80px;border-top:1px solid var(--hard)}
-.screen-cards .grid3>div{padding-top:18px}
-.tag{display:inline-block;font-size:var(--t1);border:1px solid var(--hard);padding:2px 8px;margin-bottom:10px}
+/* ---------- the sheet: what the donor keeps ---------- */
+.sheet{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.66);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}.sheet.on{opacity:1;visibility:visible}
+.sheet-in{position:absolute;right:0;top:0;bottom:0;width:min(1040px,100vw);overflow-y:auto;overscroll-behavior:contain;background:#000;border-left:1px solid var(--line);padding:30px 40px 70px;transform:translateX(40px);transition:transform .45s var(--out);outline:0;scrollbar-width:thin}.sheet.on .sheet-in{transform:none}
+.sheet .x{position:sticky;top:0;z-index:5;display:block;margin:0 -14px -34px auto}
+.sheet .give{margin:0;padding:0;border:0}.sheet .cfg{margin-top:36px}
+@media(max-width:700px){.sheet-in{padding:18px 18px 60px;border:0}}
 
+#faqs.short details:nth-of-type(n+7){display:none}#faqall{margin-top:22px}
 /* ---------- questions ---------- */
 .faqbar{max-width:420px;display:flex;align-items:center;gap:14px}
 .faqbar span{font-size:var(--t1);color:var(--mute);white-space:nowrap}
@@ -458,30 +468,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
   .cue{margin:18px 0 40px}
   .pitch{margin-top:60px}
   .next{margin-top:60px;padding:28px 0 64px}
-  .steps{margin-top:48px}
-  .steps .grid3{gap:24px}
   .give{margin-top:56px;gap:20px}
   .cfg{margin-top:40px}
   .cfg-stage{min-height:340px}
   .cfg-panel{padding:18px;gap:16px}
-  .delivery{margin-top:56px}
-  .stage{gap:20px;padding-top:24px;min-height:0}
-  .stage>div:last-child{order:-1}
-  .stations{gap:20px}
-  .slist small{display:none}
-  .sdetail{padding:18px;min-height:0}
-  .sdetail dl{gap:12px 16px}
-  .globe{aspect-ratio:1/1}
   .track{gap:28px}
   .result{min-height:0}
-  .screen-cards{margin-top:48px}
-  .screen-cards .grid3{gap:20px}
   summary{font-size:15px}
   footer{padding:28px 0 40px}
 }
 
 /* ---------- desktop: the game on an old screen ---------- */
-.flock{aspect-ratio:2/1;margin-top:34px;touch-action:pan-y}@media(max-width:860px){.flock{aspect-ratio:6/5}}
 .fb-tag{position:absolute;left:0;top:0;z-index:3;margin:0;padding:10px 13px;background:var(--panel);border:1px solid var(--line);font-size:var(--t1);line-height:1.6;color:var(--soft);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
 .fb-tag.on{opacity:1}.fb-tag b,.fb-tag span{display:block}.fb-tag b{font-weight:500;font-size:var(--t2);color:var(--ink)}
 .perch-cap{font-size:var(--t2);line-height:1.6;color:var(--mute);margin:0}.perch-cap b,.perch-cap span{display:block}.perch-cap b{font-weight:500;color:var(--ink)}
@@ -573,7 +570,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 <div class="bar"><div class="wrap">
   <button class="logo" data-home aria-label="Eternal Flight home"><canvas id="logoc" aria-hidden="true"></canvas><span>Eternal Flight</span></button>
   <nav class="links" id="links" aria-label="Sections">
-    <a href="#how">How it works</a><a href="#process">Process</a><a href="#stations">Stations</a><a href="#track">Your feather</a><a href="#faq">Questions</a>
+    <a href="#how">The visit</a><a href="#process">The lab</a><a href="#stations">Stations</a><a href="#track">Your feather</a><a href="#faq">Questions</a>
     <i class="ink" id="ink"></i>
   </nav>
   <button class="textlink toDetails" data-details>See the details</button>
@@ -645,25 +642,91 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 
   <section class="next">
     <span class="label">Want to know more?</span>
-    <div><h2>See how a donation works, follow it from start to finish, and read what other donors have asked us.</h2><div class="hero-actions"><button class="btn" data-details><span>See the details</span></button><button class="textlink" data-open>Book a visit</button></div></div>
+    <div><h2>Follow one piece of you for seventy days, from your arm to a bird in the air.</h2><div class="hero-actions"><button class="btn" data-details><span>See the details</span></button><button class="textlink" data-open>Book a visit</button></div></div>
   </section>
 </div></main>
 
 <!-- =================== DETAILS =================== -->
-<main class="view" id="details"><div class="wrap">
+<main class="view" id="details">
 
-  <section class="s" id="how">
-    <div class="shead"><div><h2>It starts with a short visit.</h2><p class="mute">You give your sample at a partner clinic. It takes about twenty minutes, most of it paperwork, and you walk home the same day.</p></div></div>
-    <div class="stage3d feed3d" id="clinic3d" role="img" aria-label="Animation: inside a partner clinic, a donor checks in, signs a consent form, has a sample taken from the upper arm, and leaves as a courier carries the chilled box away."><p class="h3-cap" aria-hidden="true"></p></div>
-    <div class="feedbar" id="clinicbar"><div class="fbtrack"><i></i></div><ol><li data-a="0" data-b="4.2"><button type="button">Arrive</button></li><li data-a="4.2" data-b="8.8"><button type="button">Consent</button></li><li data-a="8.8" data-b="14.3"><button type="button">Numbing</button></li><li data-a="14.3" data-b="18.9"><button type="button">Sampling</button></li><li data-a="18.9" data-b="23.4"><button type="button">Chilled box</button></li><li data-a="23.4" data-b="30"><button type="button">Go home</button></li></ol><button type="button" class="textlink" data-pause>Pause</button></div>
-    <div class="steps">
-      <div class="grid3">
-        <div><span class="label">Step 1</span><h3>Book</h3><p>Answer the screening questions, sign the consent form and choose a clinic and a feeding station.</p></div>
-        <div><span class="label">Step 2</span><h3>Sample</h3><p>A clinician numbs a spot on your upper arm and takes a piece of muscle about the size of a grain of rice with a fine needle.</p></div>
-        <div><span class="label">Step 3</span><h3>Go home</h3><p>A courier takes your sample to our lab the same day. You keep a small dot, your donor number and a tattoo voucher.</p></div>
-      </div>
+  <!-- the journey: trip.js moves time with the scroll -->
+  <section class="trip" id="how" aria-label="Seventy days, from your arm to a vulture">
+    <i class="trip-mark" id="process"></i><i class="trip-mark" id="stations"></i>
+    <div class="trip-stage">
+      <div class="tl on" data-l="clinic" id="clinic3d" role="img" aria-label="Animation: inside a partner clinic, a donor checks in, signs a consent form, has a sample taken from the upper arm, and leaves as a courier carries the chilled box away."></div>
+      <div class="tl" data-l="lab" id="lab3d" role="img" aria-label="Animation: the sample travels in a chilled capsule, its cells are separated, multiply, move into a tank, join into muscle fibres, and are packed as meals."></div>
+      <div class="tl globe" data-l="globe" id="globe"><div class="globe-zoom"><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="-1" aria-label="Zoom out">−</button></div></div>
+      <div class="tl" data-l="feed" id="feed3d" role="img" aria-label="Animation: a refrigerated truck slides to a stop beside a field, a worker throws four packs onto the grass, the truck leaves, and cinereous vultures land, eat and fly off."></div>
+      <svg class="trip-ring" aria-hidden="true"><circle/></svg>
+      <aside class="trip-side sdetail" id="sdetail"></aside>
+      <div class="trip-foot"><div class="wrap">
+        <ol class="trip-say">
+          <li class="on"><h2>Follow one piece of you for seventy days.</h2><p>Scroll to move time forward.</p></li>
+          <li><h2>First, the paperwork.</h2><p>A visit to a partner clinic takes about twenty minutes. Most of it is questions and a consent form.</p></li>
+          <li><h2>We take a piece the size of a grain of rice.</h2><p>A clinician numbs a spot on your upper arm and uses a fine needle. You feel some pressure, and then it’s over.</p></li>
+          <li><h2>You go home. It doesn’t.</h2><p>A courier leaves with the chilled box. You keep a small dot, and a tattoo voucher if you want something people can see.</p><button type="button" class="textlink" data-keep>See the dot you keep</button></li>
+          <li><h2>It travels cold.</h2><p>Your sample reaches our lab in less than a day. A preservation fluid keeps the cells alive on the way.</p></li>
+          <li><h2>We look for the cells that can still divide.</h2><p>They are called satellite cells. We separate them out, test them for bacteria, mycoplasma and viruses, and label them with your number.</p></li>
+          <li><h2>Then there is more of you.</h2><p>The cells double about thirty times in a nutrient liquid with no animal serum. Human cells can only divide so often, so one person can only ever become so much.</p></li>
+          <li><h2>You get a tank of your own.</h2><p>Your cells are never mixed with anyone else’s. The label follows them through every transfer.</p></li>
+          <li><h2>The cells become muscle.</h2><p>They join into fibres on an edible frame made from plants, and slowly thicken into solid tissue.</p></li>
+          <li><h2>We check it for whatever you took.</h2><p>A painkiller given to cattle wiped out most of South Asia’s vultures. Every batch of you has to be clean.</p><dl class="trip-wait"><div><dt>Painkillers</dt><dd>Wait 14 days before you give</dd></div><div><dt>Antibiotics</dt><dd>Wait 30 days before you give</dd></div><div><dt>Lead</dt><dd>Tell us first</dd></div></dl></li>
+          <li class="say-st"><h2>It goes where you choose.</h2><p>Eternal Flight began in 2031 at one feeding site in Cheorwon, South Korea. It now runs six, along the routes these vultures fly.</p><ul class="slist" id="slist"></ul></li>
+          <li><h2>It arrives on feeding day.</h2><p>The truck keeps the packs between 0 and 4 °C all the way to the field.</p></li>
+          <li><h2>Someone throws you onto the grass.</h2><p>The packs land several metres apart, so that young birds can eat even when older ones guard a spot.</p></li>
+          <li><h2>Then everyone leaves.</h2><p>Vultures are wary of people. They only come down once the field is empty and quiet.</p></li>
+          <li><h2>They come down.</h2><p>Each pack is one meal. After these four, there are 210 more of you.</p></li>
+          <li><h2>And you go up.</h2><p>What they ate becomes muscle and feather.</p></li>
+        </ol>
+        <div class="trip-read" aria-hidden="true"><span class="tr-no" translate="no"></span><b class="tr-amt">All</b><span class="tr-of">of you</span><span class="tr-at">Day 1</span></div>
+        <div class="trip-line"><div class="tl-rail"><i></i></div><button type="button" data-to="0" style="--n:3.9">The visit</button><button type="button" data-to="4" style="--n:5.7">The lab</button><button type="button" data-to="10" style="--n:1.3">The station</button><button type="button" data-to="11" style="--n:4.9">The field</button><button type="button" class="textlink" id="tripplay">Play</button></div>
+      </div></div>
     </div>
+  </section>
 
+  <section class="end" id="track">
+    <div class="flock" id="flock" role="img" aria-label="A vulture seen from below. Its long feathers are see-through, and each one came from a different person."></div>
+    <div class="wrap"><div class="track">
+      <div>
+        <h2>This is where you end up.</h2>
+        <p class="mute"><span id="crowd">One vulture lives on this site.</span> Pick any feather to see who it is, or type in your donor number to find yours.</p>
+      </div>
+      <div>
+        <form id="trackf"><label for="tid" class="vh">Donor number</label><input id="tid" placeholder="EF-2034-00001" autocomplete="off"><button class="btn"><span>Find</span></button></form>
+        <div class="result" id="res" aria-live="polite"></div>
+      </div>
+    </div></div>
+  </section>
+
+<div class="wrap">
+  <section class="s" id="faq">
+    <div class="shead"><div><h2>Things people ask us.</h2><div class="faqbar"><label for="fq" class="vh">Search questions</label><input id="fq" type="search" placeholder="Search the questions"><span id="fn" aria-live="polite"></span></div></div></div>
+    <div id="faqs" class="short">
+<details><summary>Is any of this real?</summary><p>One part is. There is no clinic, no lab and no needle, and nobody’s tissue feeds a bird. But one vulture is kept on this site, and every feather with a donor number came from a real visitor. There are 72 places. Bots keep the empty ones and take turns, and each time a person gives, one bot falls. A bot’s hand never slows down or shakes, so its bars are all the same width. Once 72 people have given, there are no bots left, and each new feather makes the oldest one fall.</p></details>
+<details><summary>What do you keep about me?</summary><p>If you sign: how fast and how steadily your hand moved, the time, the station you chose and a donor number. We don’t keep your signature, your name or your answers, so we can’t tell whose feather is whose. Your network address is only used to stop floods of signatures, and we don’t write it down. Your browser remembers your number so that you give only once.</p></details>
+<details><summary>Why vultures?</summary><p>Vultures are built to eat what others leave behind, and for thousands of years they lived on what people left them: a herder's dead cattle and, in the Tibetan highlands and among the Parsis of India, the bodies of the dead themselves. That bond broke in the last century. Drugs given to livestock poisoned the birds, and carcasses were cleared from the fields. Feeding sites now keep many populations alive, but the meat they put out comes from no one in particular. We wanted vultures to be fed by someone again.</p></details>
+<details><summary>Why not just donate meat or money?</summary><p>You can, and we hope you do. Feeding sites keep these birds alive, and they always need both. But meat from a butcher comes from an animal you never knew, and money turns into meat you never see. Your own tissue is different. You can trace it from your arm to a particular field on a particular day.</p></details>
+<details><summary>Does it hurt?</summary><p>Less than most people expect. A clinician numbs the spot first, so what you feel during sampling is mostly pressure. It can be sore for a day or two afterwards, much like after a vaccination.</p></details>
+<details><summary>How much of me do you actually take?</summary><p>About 20 milligrams of skeletal muscle, roughly the size of a grain of rice. Your body replaces it within a few weeks and you will not notice any difference in strength or movement.</p></details>
+<details><summary>Will it leave a mark?</summary><p>A dot about the size of a pinhead. It is red for a week or so and then fades. You can keep it as it is, or, once it has healed, take your voucher to a partner tattoo studio and have a design put over it.</p></details>
+<details><summary>Where can I use my tattoo voucher?</summary><p>At any partner studio, once your dot has healed. Show the barcode on your donor card. The image on your phone is enough. <a class="textlink" href="#studios">Find a partner studio</a></p></details>
+<details><summary>Is it still me after it's grown?</summary><p>That depends on what you think makes something yours. In strict physical terms, almost none of it is. Your sample is multiplied into about 160 kilograms, so in any single batch less than one thousandth of a percent was ever inside your body. But every one of those cells grew from yours and carries your DNA. We keep your donor number on every pack because we think that connection matters, even if it's hard to measure.</p></details>
+<details><summary>Will the vulture know my name?</summary><p>No. A vulture recognises food, other vultures and the shape of the place where it is usually fed. It will never know that a person was involved. Your name lives only in your notices. The relationship is real, but it only runs in one direction, and we think it's important to be honest about that.</p></details>
+<details><summary>Is it safe for the birds?</summary><p>That's the whole reason for the screening and the testing. Every batch is checked for anti-inflammatory drugs, antibiotics and heavy metals before it leaves the lab, and nothing is released if any residue is found. Cultivated tissue is also free of the bone fragments and lead shot that sometimes end up in donated carcasses. We adjust fat and calcium levels so the food matches what a wild vulture would get from a normal meal.</p></details>
+<details><summary>Can I choose which bird eats it?</summary><p>You choose the station. We can't assign an individual bird. Vultures feed in groups with their own order of who eats first, and older birds often push the young ones aside. We think it's better not to interfere with that.</p></details>
+<details><summary>Why is it called Eternal Flight if the cells run out?</summary><p>It's true that your cell line has a natural limit. After about two hundred meals, there is nothing more to grow. But flight was never only about the cells. The protein from your tissue becomes part of a living bird. That bird raises young, and they raise young of their own. In that sense, a part of every donation keeps flying for as long as vultures do. And while the birds come and go, the dot on your arm stays exactly where it is. We think that is as close to eternal as any of us gets.</p></details>
+  <details><summary>Can I give more than once?</summary><p>No. Each person can donate only once. One sample is enough to grow around 160 kg of food, which is served over a couple of hundred meals, so a second donation isn't needed. It also means every line in our lab belongs to exactly one person, and every dot stands for exactly one gift.</p></details>
+<details><summary>What happens if I die before my line runs out?</summary><p>Your cells keep growing and your batches keep being served until the line reaches its natural limit. Your notices can be sent to someone you name in advance.</p></details>
+<details><summary>Can I change my mind?</summary><p>You can cancel at any point before your visit. Once your sample reaches the lab and the line has started, we can still stop it, but we can't give anything back. Everything grown up to that point will be destroyed rather than served.</p></details>
+    <p><button type="button" class="textlink" id="faqall">Show all the questions</button></p>
+    <p class="nores" id="nores">No questions match that search. Try a shorter word, or write to us when you book a visit.</p>
+    </div>
+  </section>
+</div></main>
+
+<!-- what stays with the donor: the dot, the voucher and the studios -->
+<div class="sheet" id="keep" role="dialog" aria-modal="true" aria-label="The dot you keep"><div class="sheet-in" tabindex="-1">
+    <button type="button" class="x" data-keepx aria-label="Close">×</button>
     <div class="give">
       <h2>Give once.<br>Keep the dot.</h2>
       <div>
@@ -727,72 +790,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
       <ul id="stul" class="stu-list" aria-live="polite"></ul>
     </div>
 
-  </section>
-
-  <section class="s" id="process">
-    <div class="shead"><div><h2>It takes about seventy days for your tissue to reach a vulture.</h2><p class="mute">Your cells are grown on their own and are never mixed with anyone else's. The stages below play in order. Choose one to stop and read it.</p></div></div>
-    <div class="rail" id="rail"></div>
-    <div class="stage" id="stage"></div>
-    <div class="autoplay"><span class="label" id="playstate">Playing through the stages</span><button class="textlink" id="playbtn">Pause</button></div>
-    <div class="delivery">
-      <h2>Every pack arrives cold, on feeding day.</h2>
-      <p class="mute">The vacuum-sealed packs grown from your cells leave the lab in a refrigerated truck that holds them between 0 and 4 °C all the way to the feeding station. On a feeding day, a station worker carries the packs onto the field and throws them down several metres apart, so that young birds can eat even when older ones guard a spot. The truck then drives off. Vultures are wary of people, so they only come down once the field is empty and quiet.</p>
-      <div class="stage3d feed3d" id="feed3d" role="img" aria-label="Animation: a refrigerated truck slides to a stop beside a field, a worker carries the packs out in a crate and throws them onto the grass, the truck leaves, and cinereous vultures land to eat."><p class="h3-cap" aria-hidden="true"></p></div>
-      <div class="feedbar" id="feedbar"><div class="fbtrack"><i id="fbfill"></i></div><ol>
-        <li data-a="0" data-b="4.3"><button type="button">Truck arrives</button></li><li data-a="4.3" data-b="7.5"><button type="button">Doors open</button></li><li data-a="7.5" data-b="11.1"><button type="button">Packs carried out</button></li><li data-a="11.1" data-b="18.6"><button type="button">Thrown to the grass</button></li><li data-a="18.6" data-b="21.8"><button type="button">Truck leaves</button></li><li data-a="21.8" data-b="24"><button type="button">Vultures land</button></li><li data-a="24" data-b="29.6"><button type="button">Feeding</button></li><li data-a="29.6" data-b="32"><button type="button">Lift off</button></li></ol><button type="button" class="textlink" data-pause>Pause</button></div>
-    </div>
-  </section>
-
-  <section class="s" id="stations">
-    <div class="shead"><div><h2>Six stations, and counting.</h2><p class="mute">Eternal Flight began in 2031 at a single feeding site in Cheorwon, South Korea. It now runs six stations along the routes these vultures fly, with more on the way. When you book a visit, you choose where your tissue will go. Each station works with a local conservation team that runs the feeding site.</p></div></div>
-    <div class="stations"><ul class="slist" id="slist"></ul><div><div id="globe" class="globe"><div class="globe-zoom"><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="-1" aria-label="Zoom out">−</button></div><span class="globe-hint">Drag to turn the globe, and use + and − to zoom. Dashed lines show where each station's birds travel between seasons. The circle marks birds that stay in one area all year.</span></div><div class="sdetail" id="sdetail"></div></div></div>
-  </section>
-
-
-  <section class="s" id="track">
-    <div class="track">
-      <div>
-        <h2>Where is your feather now?</h2>
-        <p class="mute" style="margin-bottom:24px"><span id="crowd">One vulture lives on this site.</span> Pick any feather to see who it is, or type in your donor number to find yours.</p>
-      </div>
-      <div>
-        <form id="trackf"><label for="tid" class="vh">Donor number</label><input id="tid" placeholder="EF-2034-00001" autocomplete="off"><button class="btn"><span>Find</span></button></form>
-        <div class="result" id="res" aria-live="polite"></div>
-      </div>
-    </div>
-    <div class="stage3d flock" id="flock" role="img" aria-label="A vulture seen from below. Its long feathers are see-through, and each one came from a different person."></div>
-    <div class="screen-cards">
-      <div class="grid3">
-        <div><span class="tag">Wait 14 days before donating</span><h3>Painkillers</h3><p class="mute small">Anti-inflammatory drugs like diclofenac or ibuprofen can stay in tissue. These are the same drugs that wiped out vultures in South Asia.</p></div>
-        <div><span class="tag">Wait 30 days before donating</span><h3>Antibiotics</h3><p class="mute small">If you have recently taken antibiotics, they can affect how your cells grow and can upset the birds' digestion.</p></div>
-        <div><span class="tag">Tell us before donating</span><h3>Lead</h3><p class="mute small">If you shoot, reload ammunition or work with lead, tell us. Lead poisoning kills scavenging birds every year.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="s" id="faq">
-    <div class="shead"><div><h2>Things people ask us.</h2><div class="faqbar"><label for="fq" class="vh">Search questions</label><input id="fq" type="search" placeholder="Search the questions"><span id="fn" aria-live="polite"></span></div></div></div>
-    <div id="faqs">
-<details><summary>Is any of this real?</summary><p>One part is. There is no clinic, no lab and no needle, and nobody’s tissue feeds a bird. But one vulture is kept on this site, and every feather with a donor number came from a real visitor. There are 72 places. Bots keep the empty ones and take turns, and each time a person gives, one bot falls. A bot’s hand never slows down or shakes, so its bars are all the same width. Once 72 people have given, there are no bots left, and each new feather makes the oldest one fall.</p></details>
-<details><summary>What do you keep about me?</summary><p>If you sign: how fast and how steadily your hand moved, the time, the station you chose and a donor number. We don’t keep your signature, your name or your answers, so we can’t tell whose feather is whose. Your network address is only used to stop floods of signatures, and we don’t write it down. Your browser remembers your number so that you give only once.</p></details>
-<details><summary>Why vultures?</summary><p>Vultures are built to eat what others leave behind, and for thousands of years they lived on what people left them: a herder's dead cattle and, in the Tibetan highlands and among the Parsis of India, the bodies of the dead themselves. That bond broke in the last century. Drugs given to livestock poisoned the birds, and carcasses were cleared from the fields. Feeding sites now keep many populations alive, but the meat they put out comes from no one in particular. We wanted vultures to be fed by someone again.</p></details>
-<details><summary>Why not just donate meat or money?</summary><p>You can, and we hope you do. Feeding sites keep these birds alive, and they always need both. But meat from a butcher comes from an animal you never knew, and money turns into meat you never see. Your own tissue is different. You can trace it from your arm to a particular field on a particular day.</p></details>
-<details><summary>Does it hurt?</summary><p>Less than most people expect. A clinician numbs the spot first, so what you feel during sampling is mostly pressure. It can be sore for a day or two afterwards, much like after a vaccination.</p></details>
-<details><summary>How much of me do you actually take?</summary><p>About 20 milligrams of skeletal muscle, roughly the size of a grain of rice. Your body replaces it within a few weeks and you will not notice any difference in strength or movement.</p></details>
-<details><summary>Will it leave a mark?</summary><p>A dot about the size of a pinhead. It is red for a week or so and then fades. You can keep it as it is, or, once it has healed, take your voucher to a partner tattoo studio and have a design put over it.</p></details>
-<details><summary>Where can I use my tattoo voucher?</summary><p>At any partner studio, once your dot has healed. Show the barcode on your donor card. The image on your phone is enough. <a class="textlink" href="#studios">Find a partner studio</a></p></details>
-<details><summary>Is it still me after it's grown?</summary><p>That depends on what you think makes something yours. In strict physical terms, almost none of it is. Your sample is multiplied into about 160 kilograms, so in any single batch less than one thousandth of a percent was ever inside your body. But every one of those cells grew from yours and carries your DNA. We keep your donor number on every pack because we think that connection matters, even if it's hard to measure.</p></details>
-<details><summary>Will the vulture know my name?</summary><p>No. A vulture recognises food, other vultures and the shape of the place where it is usually fed. It will never know that a person was involved. Your name lives only in your notices. The relationship is real, but it only runs in one direction, and we think it's important to be honest about that.</p></details>
-<details><summary>Is it safe for the birds?</summary><p>That's the whole reason for the screening and the testing. Every batch is checked for anti-inflammatory drugs, antibiotics and heavy metals before it leaves the lab, and nothing is released if any residue is found. Cultivated tissue is also free of the bone fragments and lead shot that sometimes end up in donated carcasses. We adjust fat and calcium levels so the food matches what a wild vulture would get from a normal meal.</p></details>
-<details><summary>Can I choose which bird eats it?</summary><p>You choose the station. We can't assign an individual bird. Vultures feed in groups with their own order of who eats first, and older birds often push the young ones aside. We think it's better not to interfere with that.</p></details>
-<details><summary>Why is it called Eternal Flight if the cells run out?</summary><p>It's true that your cell line has a natural limit. After about two hundred meals, there is nothing more to grow. But flight was never only about the cells. The protein from your tissue becomes part of a living bird. That bird raises young, and they raise young of their own. In that sense, a part of every donation keeps flying for as long as vultures do. And while the birds come and go, the dot on your arm stays exactly where it is. We think that is as close to eternal as any of us gets.</p></details>
-  <details><summary>Can I give more than once?</summary><p>No. Each person can donate only once. One sample is enough to grow around 160 kg of food, which is served over a couple of hundred meals, so a second donation isn't needed. It also means every line in our lab belongs to exactly one person, and every dot stands for exactly one gift.</p></details>
-<details><summary>What happens if I die before my line runs out?</summary><p>Your cells keep growing and your batches keep being served until the line reaches its natural limit. Your notices can be sent to someone you name in advance.</p></details>
-<details><summary>Can I change my mind?</summary><p>You can cancel at any point before your visit. Once your sample reaches the lab and the line has started, we can still stop it, but we can't give anything back. Everything grown up to that point will be destroyed rather than served.</p></details>
-    <p class="nores" id="nores">No questions match that search. Try a shorter word, or write to us when you book a visit.</p>
-    </div>
-  </section>
-</div></main>
+</div></div>
 
 <footer><div class="wrap">
   <div>Eternal Flight, 2034</div>
@@ -859,49 +857,36 @@ $('[data-home]').addEventListener('click',()=>showView('landing'));
 /* on a phone there is no bird on the first screen, so the caption leads to it */
 if(!document.documentElement.classList.contains('pcgame')){const p=$('#perchcap p'),b=$('#perchcap button');p.textContent='One vulture lives on this site. Book a visit, and you become one of its feathers.';b.className='textlink';b.textContent='See the bird';b.onclick=()=>showView('details','#track')}
 $('#cue').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});$('[data-play]').onclick=()=>window.efPlay&&window.efPlay();$('.crt-skip').onclick=()=>$('.next').scrollIntoView({behavior:'smooth'});
-$$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});history.replaceState(null,'',a.getAttribute('href'))}));
+$$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$(a.getAttribute('href'));t.scrollIntoView({behavior:Math.abs(t.getBoundingClientRect().top)>innerHeight*2?'instant':'smooth'});history.replaceState(null,'',a.getAttribute('href'))}));
 
 /* ---------- scroll spy + progress ---------- */
 const ink=$('#ink'),secs=['how','process','stations','track','faq'];
 function spy(){if(document.body.classList.contains('landing'))return;
-  const y=window.scrollY+140;let cur=secs[0];secs.forEach(id=>{if($('#'+id).offsetTop<=y)cur=id});
+  let cur=secs[0];secs.forEach(id=>{if($('#'+id).getBoundingClientRect().top<=140)cur=id});
   $$('#links a').forEach(a=>{const on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);if(on){ink.style.left=a.offsetLeft+10+'px';ink.style.width=a.offsetWidth-20+'px'}});
   const d=$('#details'),max=d.offsetHeight-innerHeight;$('#progress').style.transform=`scaleX(${Math.max(0,Math.min(1,window.scrollY/max))})`}
 addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);document.fonts&&document.fonts.ready.then(spy);
 
-/* ---------- process (auto-advance) ---------- */
-const S=[
- {d:'Day 0 to 2',t:'Biopsy',p:'Your sample leaves the clinic in a sealed, chilled vial and reaches our lab by courier. A preservation fluid keeps the cells alive on the way.',l:[['Size of the sample','about 20 mg of muscle'],['Time on the road','less than a day']],gfx:1},
- {d:'Day 2 to 5',t:'Isolation',p:'We separate out the muscle stem cells, called satellite cells, and check them for contamination.',l:[['What we test for','bacteria, mycoplasma and viruses'],['Your own cell line','started and labelled with your donor number']],gfx:1},
- {d:'Day 5 to 40',t:'Expansion',p:'The cells multiply in a nutrient liquid. Human cells can only divide a limited number of times, so each donor can only ever produce so much.',l:[['How many times the cells divide','about thirty'],['What they grow in','a nutrient liquid with no animal serum']],n:'One donor\'s cells usually grow into about 160 kg of tissue. This is served over roughly two hundred separate meals.',gfx:1},
- {d:'Day 40 to 55',t:'Scale-up',p:'Your cells move into their own large tank. A label follows the tank through every transfer, so your cells are never mixed with anyone else\'s.',l:[['Where the cells grow','a tank used only for your cells'],['How we keep track','a label that moves with them every time']],gfx:1},
- {d:'Day 55 to 65',t:'Differentiation',p:'The cells join together into muscle fibres on an edible frame and slowly thicken into solid tissue.',l:[['What the cells grow on','an edible frame made from plants'],['What comes out','solid muscle tissue']],gfx:1},
- {d:'Day 65 to 70',t:'Formulation',p:'We adjust the tissue to suit a vulture\'s diet and test it for drug residues before it can leave the lab.',l:[['What we add','fat and calcium, which wild vultures normally get from bones'],['Painkiller test','no trace may be found'],['Packaging','sealed airtight and labelled with your donor number and batch']],gfx:1}];
-const rail=$('#rail'),stage=$('#stage');let si=0,playing=true,prog=0,t0=0;const DUR=6500;
-rail.innerHTML=S.map((s,i)=>`<button data-i="${i}">${s.d}<b>${s.t}</b><i></i></button>`).join('');
-const rb=$$('#rail button');
-function showStage(i){si=i;rb.forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('done',k<i);b.querySelector('i').style.transform=`scaleX(${k<i?1:0})`});const s=S[i];
-  stage.innerHTML=`<div class="fade"><span class="label">Stage ${i+1} of ${S.length}, ${s.d.toLowerCase()}</span><h2 style="margin-top:12px">${s.t}</h2><p class="mute">${s.p}</p><ul>${s.l.map(x=>`<li><span>${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul>${s.n?`<p class="note">${s.n}</p>`:''}</div>
-  <div class="fade"><div class="gfxslot"></div></div>`;t0=performance.now();
-  if(s.gfx){const sl=stage.querySelector('.gfxslot');if(window.cultureMount)window.cultureMount(sl,i);else window.__pendingCulture=[sl,i]}}
-function tick(t){if(playing&&$('#details').classList.contains('on')){const k=(t-t0)/DUR;prog=Math.min(k,1);rb[si].querySelector('i').style.transform=`scaleX(${prog})`;if(k>=1)showStage((si+1)%S.length)}requestAnimationFrame(tick)}
-function setPlay(p){playing=p;$('#playbtn').textContent=p?'Pause':'Play';$('#playstate').textContent=p?'Playing through the stages':'Paused';if(p)t0=performance.now()-(prog>=1?0:prog)*DUR}
-rb.forEach(b=>b.onclick=()=>{showStage(+b.dataset.i);setPlay(false)});$('#playbtn').onclick=()=>setPlay(!playing);
-showStage(0);requestAnimationFrame(tick);
-
 /* ---------- stations ---------- */
-$('#slist').innerHTML=STATIONS.map((s,i)=>`<li><button data-i="${i}"><span>${s.n}, ${s.c}</span><small>${s.sp}</small></button></li>`).join('');
+$('#slist').innerHTML=STATIONS.map((s,i)=>`<li><button type="button" data-i="${i}">${s.n}</button></li>`).join('');
 const sb=$$('#slist button');
 window.showStationInfo=showStationInfo;function showStationInfo(i){window.efStation=i;if(window.globeFocus)window.globeFocus(i);sb.forEach((b,k)=>b.classList.toggle('on',k===i));const s=STATIONS[i];
-  $('#sdetail').innerHTML=`<div class="fade"><span class="label">${s.c}</span><h2 style="margin-top:10px">${s.n}</h2><p class="mute">${s.note}</p><p class="small" style="margin-top:10px">${s.route||''}</p>
-  <dl><div><dt>Birds fed here</dt><dd>${s.sp[0].toUpperCase()+s.sp.slice(1)}</dd></div><div><dt>When birds are present</dt><dd>${s.season}</dd></div><div><dt>Local population</dt><dd>${s.birds}</dd></div><div><dt>Part of Eternal Flight since</dt><dd>${s.since}</dd></div></dl>
-  <div style="margin-top:24px;display:flex;justify-content:space-between" class="small"><span class="mute">People who gave for this station</span><span id="sm-n"></span></div><div class="meter"><i id="sm"></i></div>
-  <p style="margin-top:24px"><button class="textlink" data-pick="${i}">Choose this station when I book a visit</button></p></div>`;
+  $('#sdetail').innerHTML=`<div class="fade"><span class="label">${s.c}, since ${s.since}</span><h3>${s.n}</h3><p>${s.note}</p><p class="sd-more">${s.route||''}</p>
+  <dl><div><dt>Birds fed here</dt><dd>${s.sp[0].toUpperCase()+s.sp.slice(1)}</dd></div><div><dt>When they are here</dt><dd>${s.season}</dd></div></dl>
+  <div class="sd-n"><span>People who gave for this station</span><span id="sm-n"></span></div><div class="meter"><i id="sm"></i></div>
+  <button type="button" class="textlink" data-pick="${i}">Send mine here</button></div>`;
   requestAnimationFrame(()=>setTimeout(shares,30));
   $('[data-pick]').onclick=()=>openModal({station:i})}
 /* these are real people: everyone who signed and chose this station */
 function shares(){const d=efOne.data,i=window.efStation,by=d&&d.by;if(!$('#sm-n'))return;$('#sm-n').textContent=by?by[i].toLocaleString('en-US'):'…';$('#sm').style.transform=`scaleX(${by?by[i]/Math.max(1,...by):0})`}efOne.on(shares);
 sb.forEach(b=>b.onclick=()=>showStationInfo(+b.dataset.i));showStationInfo(3);
+
+/* ---------- the sheet: what the donor keeps ---------- */
+const keep=$('#keep');let keepFrom=null;
+function openKeep(at){keepFrom=document.activeElement;keep.classList.add('on');document.documentElement.style.overflow='hidden';const b=keep.firstElementChild;b.scrollTop=0;b.focus({preventScroll:true});if(at)setTimeout(()=>$(at).scrollIntoView({block:'start'}),60)}
+function closeKeep(){if(!keep.classList.contains('on'))return;keep.classList.remove('on');document.documentElement.style.overflow='';keepFrom&&keepFrom.focus({preventScroll:true})}
+$('[data-keep]').onclick=()=>openKeep();$('[data-keepx]').onclick=closeKeep;keep.addEventListener('pointerdown',e=>{if(e.target===keep)closeKeep()});addEventListener('keydown',e=>{if(e.key==='Escape')closeKeep()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#studios"]');if(a){e.preventDefault();if(keep.classList.contains('on'))$('#studios').scrollIntoView({behavior:'smooth'});else openKeep('#studios')}});
 
 /* ---------- booking: four taps of screening, a station, consent, a thumb, a time ---------- */
 const modal=$('#modal'),main=$('#bk-main');
@@ -1216,7 +1201,7 @@ function done(){
   later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>See you ${B.slot} at ${B.clinic.n}. No painkillers until then, please. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
 
 window.openModal=openModal;
-function openModal(o={}){lastFocus=document.activeElement;window.efLand&&window.efLand();
+function openModal(o={}){closeKeep();lastFocus=document.activeElement;window.efLand&&window.efLand();
   B={sig:null,here:guess(),clinic:null,clinics:null,no:'New donor',wait:0,pre:o.station,name:'',slot:'',signed:false};
   $('#bk-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-no').textContent=B.no;
   $('#f-sig').getContext('2d').clearRect(0,0,240,96);$('#bk-push').classList.remove('on');
@@ -1271,7 +1256,8 @@ $('#trackf').onsubmit=async e=>{e.preventDefault();const res=$('#res'),bird=wind
 
 /* ---------- faq search ---------- */
 const faqs=$$('#faqs details').map(d=>({d,q:d.querySelector('summary'),t:d.querySelector('summary').textContent,all:d.textContent.toLowerCase()}));
-$('#fq').oninput=()=>{const q=$('#fq').value.trim().toLowerCase();let n=0;faqs.forEach(f=>{const hit=!q||f.all.includes(q);f.d.hidden=!hit;if(hit)n++;f.d.open=!!q&&hit&&q.length>2;
+$('#faqall').onclick=()=>{$('#faqs').classList.remove('short');$('#faqall').hidden=true;$$('#faqs details')[6].querySelector('summary').focus({preventScroll:true})};
+$('#fq').oninput=()=>{const q=$('#fq').value.trim().toLowerCase();let n=0;if(q){$('#faqs').classList.remove('short');$('#faqall').hidden=true}faqs.forEach(f=>{const hit=!q||f.all.includes(q);f.d.hidden=!hit;if(hit)n++;f.d.open=!!q&&hit&&q.length>2;
   const i=q?f.t.toLowerCase().indexOf(q):-1;f.q.textContent=f.t;if(i>=0){const m=document.createElement('mark'),w=document.createElement('span');m.textContent=f.t.slice(i,i+q.length);w.append(f.t.slice(0,i),m,f.t.slice(i+q.length));f.q.replaceChildren(w)}});
   $('#fn').textContent=q?`${n} of ${faqs.length}`:'';$('#nores').style.display=n?'none':'block'};
 /* sliders show how far along they are */
@@ -1428,7 +1414,7 @@ items[0].classList.add('on');
 
 <script type="module" src="./site3d.js"></script>
 <script type="module">import {oneBird} from './onebird.js';import {place} from './plumage.js';import './gift.js';window.efPlace=place;
-const el=document.getElementById('flock');new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){io.disconnect();window.efFlock=oneBird(el)}},{rootMargin:'500px 0px'}).observe(el);</script>
+const el=document.getElementById('flock'),tk=document.querySelector('#track .track');new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){io.disconnect();window.efFlock=oneBird(el,{words:()=>innerWidth>860?tk.offsetHeight+34:0})}},{rootMargin:'500px 0px'}).observe(el);</script>
 
 
 </body>

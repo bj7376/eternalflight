@@ -123,7 +123,7 @@ function draw(){const S=STAGES[st.t];U.uAt.value.set(st.u*TAU,-.2+3*st.v);U.uSiz
 /* ------------------------------------------------ view */
 const cam=new THREE.PerspectiveCamera(28,1,.1,40),HOME={p:V(-1.55,1.62,6.25),t:V(.0,1.06,0)};cam.position.copy(HOME.p);
 const post={ao:1,aoR:.34,bloom:.16,threshold:1.2,expo:1.0,vig:.30,con:.12,dof:[5,.55,.016]};let near=1,ctl=null,goal=null,idle=0,dir=1;
-const vw=view(box,{scene,cam,still:1,post,size(w,h){near=w/h>1?.92:1;dust.material.uniforms.h.value=h*quality.dpr()},frame(t,dt){WIND.value=t;
+const vw=view(box,{scene,cam,still:1,post,modal:true,size(w,h){near=w/h>1?.92:1;dust.material.uniforms.h.value=h*quality.dpr()},frame(t,dt){WIND.value=t;
   if(ctl){if(goal){const k=1-Math.pow(.0025,dt||.016);cam.position.lerp(goal.p,k);ctl.target.lerp(goal.t,k);if(cam.position.distanceTo(goal.p)<.012)goal=null}
     ctl.autoRotate=!goal&&performance.now()>idle;if(ctl.autoRotate){const a=ctl.getAzimuthalAngle();if(a>.62)dir=1;if(a<-.66)dir=-1;ctl.autoRotateSpeed=dir*.55}ctl.update()}
   post.dof[0]=Math.max(1,cam.position.distanceTo(ctl?ctl.target:HOME.t)-.50)}});

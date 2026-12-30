@@ -191,7 +191,7 @@ let paused=false;export const pauseViews=p=>{paused=p;if(!p&&!raf&&views.some(v=
 /* on phones the drawing surface itself sits in the scene you are looking at, so nothing has to be copied; the others keep their last picture */
 let host=null,scrolled=-1e9,look=0,main=null,drawn=0;addEventListener('scroll',()=>{scrolled=performance.now()},{passive:true});
 function sit(v,now){if(host===v)return;const old=host;host=null;if(old&&old.w&&old.n)drawView(old,now);R.domElement.className='v3d live';v.c.after(R.domElement);host=v}
-export function drawView(v,now,copy){const direct=host===v;if(R.getContext().isContextLost())return;const T=v.hi?quality.tier:0,k=v.hi||!quality.tier?quality.dpr():Math.min(1,quality.dpr()),w=Math.max(2,Math.round(v.w*k)),h=Math.max(2,Math.round(v.h*k));if(!v.w)return;
+export function drawView(v,now,copy){const direct=host===v;if(R.getContext().isContextLost())return;const T=v.hi?quality.tier:0,k=Math.min(v.hi||!quality.tier?quality.dpr():Math.min(1,quality.dpr()),v.o.cap?Math.sqrt(v.o.cap()/Math.max(1,v.w*v.h)):9),w=Math.max(2,Math.round(v.w*k)),h=Math.max(2,Math.round(v.h*k));if(!v.w)return;
   const need=R.domElement;if(direct?need.width!==w||need.height!==h:need.width<w||need.height<h)direct?R.setSize(w,h,false):R.setSize(Math.max(need.width,w),Math.max(need.height,h),false);
   const t=now/1000,dt=v.t===null?0:clamp(t-v.t,0,.1);v.t=t;v.o.frame(CALM?(v.o.still??3):t,dt);
   if(v.o.mirror&&v.hi){v.o.scene.updateMatrixWorld();v.o.mirror.update(R,v.o.scene,v.o.cam,w,h)}
@@ -201,15 +201,15 @@ export function drawView(v,now,copy){const direct=host===v;if(R.getContext().isC
   if(v.fade>0){v.g.globalAlpha=v.fade;v.g.drawImage(v.old,0,0,w,h);v.g.globalAlpha=1;v.fade-=dt/.6;if(v.fade<=0)v.old=null}
   if(!v.hi&&++v.n===4&&quality.tier)raise(v)}
 /* building a surface can stop a phone for a moment, so they are built one at a time, with a breath in between, and never while the page moves */
-const PAR=()=>!!R.getContext().getExtension('KHR_parallel_shader_compile'),nap=ms=>new Promise(r=>setTimeout(r,ms)),still=async()=>{while(lean()&&performance.now()-scrolled<180)await nap(90)};
+const PAR=()=>!!R.getContext().getExtension('KHR_parallel_shader_compile'),nap=ms=>new Promise(r=>setTimeout(r,ms)),still=async v=>{/* the journey is always being scrolled, so its scenes cannot wait for a pause */if(v&&v.o.lead)return;while(lean()&&performance.now()-scrolled<180)await nap(90)};
 function one(o,cam,scene,rt,full){if(R.getContext().isContextLost())return;bare(o.material);FULL.on=full;R.setRenderTarget(rt);try{R.compile({traverse:f=>f(o),traverseVisible(){}},cam,scene);const p=R.properties.get(o.material).currentProgram;p&&p.getUniforms()}catch(e){}R.setRenderTarget(null);FULL.on=false}
 async function oneByOne(meshes,cam,scene,rt){const seen=new Set();for(const o of meshes){if(seen.has(o.material))continue;seen.add(o.material);await still();one(o,cam,scene,rt,true);await nap(24)}}
 /* the simple surfaces, before a scene is first drawn: the scene nearest to the middle of the screen goes first */
 const pend=[];let heating=false;
 async function warm(v){v.ready=false;if(!pend.includes(v))pend.push(v);if(heating)return;heating=true;await nap(30);const s=P.set('warm',4,4,0);s.used=1e12;
-  while(pend.length){const far=q=>{const r=q.box.getBoundingClientRect();return r.height?Math.abs((r.top+r.bottom-innerHeight)/2):1e9};pend.sort((a,b)=>far(a)-far(b));const q=pend[0];
+  while(pend.length){const far=q=>{const r=q.box.getBoundingClientRect();return r.height?Math.abs((r.top+r.bottom-innerHeight)/2)+(q.o.off&&q.o.off(q)?1e5:0):1e9};pend.sort((a,b)=>far(a)-far(b));const q=pend[0];
     if(!q.todo){const seen=new Set();q.todo=[];q.o.scene.traverse(o=>{const m=o.material;if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&m&&!Array.isArray(m)&&!seen.has(m)){seen.add(m);q.todo.push(o)}})}
-    const o=q.todo.shift();if(!o){pend.shift();q.todo=null;q.ready=true;continue}await still();one(o,q.o.cam,q.o.scene,s.main,false);await nap(q.on?8:30)}
+    const o=q.todo.shift();if(!o){pend.shift();q.todo=null;q.ready=true;continue}await still(q);one(o,q.o.cam,q.o.scene,s.main,false);await nap(q.on?8:30)}
   P.drop('warm');heating=false}
 /** Back to the simple surfaces, for a phone that could not keep up. */
 function lower(v){if(v.old){v.old=null;v.fade=0}v.o.scene.traverse(o=>{const m=o.material;if(m&&m.userData&&m.userData.full){m.userData.lite=true;m.userData.full=false;m.needsUpdate=true}});v.hi=false;v.n=5;warm(v)}
@@ -227,16 +227,16 @@ export async function raise(v){if(R.getContext().isContextLost())return;if(v&&!v
   busy=false;if(line.length)setTimeout(raise,120)}
 quality.on(()=>{if(!quality.tier)views.forEach(v=>v.hi&&lower(v));if(quality.tier)views.forEach(v=>{if(!v.hi&&v.n>=4)raise(v)})});
 /* While the booking window is open only the scene inside it is drawn. hold: built and ready, but not shown yet. */
-function loop(now){raf=0;const all=views.filter(v=>v.on&&v.box.offsetParent!==null&&v.w);if(!all.length||paused)return;raf=requestAnimationFrame(loop);if(document.hidden)return;const shut=document.documentElement.style.overflow==='hidden',on=all.filter(v=>(shut?v.o.modal:!v.o.modal)&&!(v.o.hold&&v.o.hold()&&v.n>6));if(!on.length)return;
+function loop(now){raf=0;const all=views.filter(v=>v.on&&v.box.offsetParent!==null&&v.w);if(!all.length||paused)return;raf=requestAnimationFrame(loop);if(document.hidden)return;const shut=document.documentElement.style.overflow==='hidden',on=all.filter(v=>(shut?v.o.modal:!v.o.modal)&&!(v.o.hold&&v.o.hold()&&v.n>6)&&!(v.o.off&&v.o.off(v)));if(!on.length)return;
   order++;
   if(lean()){/* one scene at a time: whichever is most in view. The bird that flies over the page is drawn as well. */
-    const moving=now-scrolled<150,gap=quality.by(0,26,26);if(now-look>220||!main||!main.on){look=now;let best=0;main=null;for(const v of on){if(!v.ready||v.o.over)continue;const r=v.box.getBoundingClientRect(),a=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(a>best){best=a;main=v}}}
+    const moving=now-scrolled<150,gap=quality.by(0,26,26);if(now-look>220||!main||!main.on||main.o.off&&main.o.off(main)){look=now;let best=0;main=null;for(const v of on){if(!v.ready||v.o.over)continue;const r=v.box.getBoundingClientRect(),a=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*(v.o.lead?v.o.lead():1);if(a>best){best=a;main=v}}}
     if(now-drawn<gap)return;const top=on.find(v=>v.o.over&&v.ready&&(v.o.over()||!v.n||now-(v.at||0)>quality.by(0,90,160)));let some=false;
     if(top){top.at=now;drawView(top,now);some=top.o.over()}
-    if(main&&!some&&!(moving&&main.n>2&&(quality.pocket===2||now-main.at<quality.by(0,90,0)))){main.at=now;if(touch)sit(main,now);drawView(main,now);some=true}
+    if(main&&!some&&!(moving&&!main.o.lead&&main.n>2&&(quality.pocket===2||now-main.at<quality.by(0,90,0)))){main.at=now;if(touch)sit(main,now);drawView(main,now);some=true}
     if(some){drawn=now;gov.tick(now)}else gov.skip(now);if(order%40===0)P.sweep();return}
   /* with two scenes in view, the smaller one is drawn every other time */
-  if(on.length>1&&(now-look>220||!main||!main.on)){look=now;let best=0;main=null;for(const v of on){if(v.o.over)continue;const r=v.box.getBoundingClientRect(),a=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);if(a>best){best=a;main=v}}}
+  if(on.length>1&&(now-look>220||!main||!main.on||main.o.off&&main.o.off(main))){look=now;let best=0;main=null;for(const v of on){if(v.o.over)continue;const r=v.box.getBoundingClientRect(),a=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*(v.o.lead?v.o.lead():1);if(a>best){best=a;main=v}}}
   on.forEach((v,i)=>{if(CALM&&v.done)return;if(on.length>1&&quality.tier<3&&v!==main&&v.n>3&&(order+i)%2&&!(v.o.over&&v.o.over()))return;drawView(v,now);v.done=true});
   if(order%40===0)P.sweep();
   gov.tick(now)}
