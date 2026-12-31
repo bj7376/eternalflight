@@ -1,4 +1,4 @@
-/* The details page as one journey. Scrolling moves time forward: a piece of the visitor leaves the clinic, grows, travels and is eaten.
+/* The seventy days as one journey. Scrolling moves time forward: a piece of the visitor leaves the clinic, grows, travels and is eaten.
    This file keeps the time. It knows nothing about 3D: the scenes in site3d.js ask it what time it is and whether they are on show. */
 const $=s=>document.querySelector(s),root=$('#how'),box=$('.trip-stage'),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)},damp=(k,dt)=>1-Math.exp(-k*dt);
 /* one line per caption: scene, the part of that scene's film it covers and how far it may run on while you wait (or the state of the lab), height in screens, seconds when it plays by itself */
@@ -67,6 +67,8 @@ function frame(now){raf=trip.on?requestAnimationFrame(frame):0;const dt=Math.min
   const k=(CUM[i]+f*S[i][2])/ALL;dot.style.left=(k*100).toFixed(2)+'%';legs.forEach((b,j)=>b.classList.toggle('on',i>=+b.dataset.to&&(j===legs.length-1||i<+legs[j+1].dataset.to)));
   /* scenes are built just before they are needed, or while nobody is scrolling */
   const near=Object.keys(trip.jobs).find(id=>i>=first[id]-2&&i<=first[id]+6)||(now-moved>450&&now-idle>900&&now-t0>1800&&!playing&&Object.keys(trip.jobs)[0]);if(near){idle=now;const g=trip.jobs[near];delete trip.jobs[near];g()}}
+/* the first scene is built while the reader is at the end of the landing page, so that it is there when they ask for it */
+new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){io.disconnect();trip.need('clinic')}},{rootMargin:'60% 0px'}).observe($('.next'));
 let t0=0;new IntersectionObserver(e=>{trip.on=e.at(-1).isIntersecting;if(trip.on&&!raf){measure();last=t0=performance.now();p=null;raf=requestAnimationFrame(frame)}if(!trip.on)stop()},{rootMargin:'200px 0px'}).observe(root);
 new ResizeObserver(()=>{if(!box.offsetHeight||box.offsetHeight===unit)return;const q=trip.on?where():0,inside=trip.on&&top()<0&&-top()<ALL*unit;measure();if(inside)jump(q)}).observe(box);
 

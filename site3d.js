@@ -74,7 +74,7 @@ const mist=(scene,n,box,c,o)=>{o*=quality.by(1.1,1.6,2.4,1);const L=Array.from({
 /* It sits on the picture at the top of the page. Scrolling makes it take off, turn away and head for the screen;
    past a certain point it goes in on its own and the game begins. Scrolling back brings it out again. */
 (()=>{const crt=document.getElementById('crt'),air=document.getElementById('air');if(!crt||!air||!document.documentElement.classList.contains('pcgame'))return;
-const box=air.firstElementChild,stick=crt.querySelector('.crt-stick'),tv=crt.querySelector('.tv'),screen=crt.querySelector('.g-screen'),gv=crt.querySelector('.g-view'),txt=crt.querySelector('.crt-txt'),frame=document.getElementById('hero3d'),wrap=document.querySelector('#landing .wrap'),BAR=59;
+const box=air.firstElementChild,stick=crt.querySelector('.crt-stick'),tv=crt.querySelector('.tv'),screen=crt.querySelector('.g-screen'),gv=crt.querySelector('.g-view'),txt=crt.querySelector('.crt-txt'),frame=document.getElementById('hero3d'),wrap=crt.parentElement,BAR=59,home=()=>document.body.classList.contains('landing');/* it sits on the landing page, and flies into the game at the end of the details */
 /* ---- the bird, alone on a clear background ---- */
 const scene=new THREE.Scene();scene.environment=ENV.studio;const cam=new THREE.PerspectiveCamera(18,1,.5,60),SPAN=3.4,DIST=SPAN/2/Math.tan(9*Math.PI/180),turnG=new THREE.Group();scene.add(turnG);
 const key=keyLight(scene,0xfff0dc,3.2,[-3,5,5]),rim=keyLight(scene,0xcfdcff,2.4,[4,3,-5]);
@@ -83,27 +83,24 @@ let v=null;bird(turnG,{lod:()=>quality.tier>=2?0:quality.pocket>1?2:1,shadow:fal
 let coat=null,opened=0,shown=-1,peek=0;const cap=document.getElementById('perchcap'),SUN=V(-.25,.55,-1).normalize(),dress=()=>{const F=window.efOne;if(coat&&F&&(F.data||F.failed)){const d=F.data||{feathers:[],total:0};coat.wear(d.feathers,d.total,F.mine&&F.mine.n)}};window.efOne&&window.efOne.on(dress);
 /* ---- where everything is ---- */
 let W=1,H=1,top=1,s0=.5,tx0=0,ppmMax=200,size0=700;
-function measure(){W=document.documentElement.clientWidth;H=innerHeight;top=crt.getBoundingClientRect().top+scrollY-BAR;
-  const w=wrap.getBoundingClientRect(),cs=getComputedStyle(wrap),r=w.right-parseFloat(cs.paddingRight),l=w.left+parseFloat(cs.paddingLeft);
-  s0=clamp((r-l)*.56/tv.offsetWidth,.3,.62);tx0=r-tv.offsetWidth*s0/2-W/2;txt.style.left=l+'px';txt.style.width=(r-l)*.37+'px';
+function measure(){W=document.documentElement.clientWidth;H=innerHeight;
+  if(!home()){top=crt.getBoundingClientRect().top+scrollY-BAR;  const w=wrap.getBoundingClientRect(),cs=getComputedStyle(wrap),r=w.right-parseFloat(cs.paddingRight),l=w.left+parseFloat(cs.paddingLeft);
+  s0=clamp((r-l)*.56/tv.offsetWidth,.3,.62);tx0=r-tv.offsetWidth*s0/2-W/2;txt.style.left=l+'px';txt.style.width=(r-l)*.37+'px'}
   ppmMax=Math.min(W*.46/2.9,H*.33);size0=Math.round(ppmMax*SPAN);box.style.width=box.style.height=size0+'px';box.style.margin=-size0/2+'px 0 0 '+-size0/2+'px';
-  const f=frame.getBoundingClientRect(),h=cap.offsetParent&&cap.offsetParent.getBoundingClientRect();if(h){cap.style.left=f.left-h.left+'px';cap.style.top=f.top-h.top-14+'px';const p=perch();cap.style.width=clamp(p.x-1.14*p.ppm-f.left,190,300)+'px'}}
+  if(!home())return;const f=frame.getBoundingClientRect(),h=cap.offsetParent&&cap.offsetParent.getBoundingClientRect();if(h){cap.style.left=f.left-h.left+'px';cap.style.top=f.top-h.top-14+'px';const p=perch();cap.style.width=clamp(p.x-1.14*p.ppm-f.left,190,300)+'px'}}
 /* ---- state ---- */
 let sy=scrollY,open=false,wantIn=false,inside=false,d=0,back=0,game=null,G=null,lookX=0,lookY=0,mx=null,my=0,ph=0,last=0;
-const whyc=document.getElementById('whyc');
 const S={e:0,q:-1,air:0,yaw:0,bank:0,k:0};
 const load=()=>game||(game=import('./game.js').then(m=>m.start({screen,isActive:()=>open&&!!crt.offsetParent,canFly:()=>inside,onBook:()=>window.openModal&&window.openModal({station:3})})).then(h=>{G=h;G.ghost(!inside);return h})
   .catch(e=>{console.error(e);crt.querySelector('.g-hint').textContent='The game could not load. Check your connection and reload.'}));
-/* fetch it quietly once the first pictures are sharp, or as soon as someone scrolls */
-const idle0=()=>{/* an old computer has enough to do: it waits for a scroll */if(quality.pocket)return;if(views.some(q=>q.on&&!q.hi)&&quality.tier)setTimeout(idle0,1200);else (window.requestIdleCallback||setTimeout)(load)};setTimeout(idle0,5000);
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
 function enter(){inside=true;crt.classList.add('in');air.style.display='none';quality.hold=false;G.ghost(false);G.enter()}
 function exit(){inside=false;crt.classList.remove('in');air.style.display='';G&&(G.leave(),G.ghost(true))}
 const perch=()=>{const r=frame.getBoundingClientRect(),h=Math.min(r.top+scrollY-BAR-14,r.width*.36),ppm=h/.80;return{x:Math.min(r.right-r.width*.20,W-1.24*ppm),y:r.top-.352*ppm,ppm}};
-function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!crt.offsetParent||document.hidden||document.documentElement.style.overflow==='hidden')return;
+function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(document.hidden||document.documentElement.style.overflow==='hidden')return;const here=home();
   const was=sy;sy=Math.abs(scrollY-sy)<.3?scrollY:damp(sy,scrollY,11,dt);const vel=dt?(sy-was)/dt:0;
-  if(scrollY>20)load();
-  const q=S.q=(sy-top)/H,sA=H*.80,sB=Math.max(sA,top-H*.90),e=S.e=sy<sA?.5*clamp(sy/sA):sy<sB?.5:.5+.5*clamp((sy-sB)/Math.max(1,top-sB)),end=(crt.offsetHeight-stick.offsetHeight)/H;
+  if(!here&&scrollY-top>-H*3.4)load();
+  const q=S.q=here?-9:(sy-top)/H,sA=H*.80,sB=top-H*.90,e=S.e=here?.5*clamp(sy/sA):.5+.5*clamp((sy-sB)/Math.max(1,top-sB)),end=(crt.offsetHeight-stick.offsetHeight)/H;
   const vis=q>-.62&&(scrollY-top)/H<end-.08;if(vis!==open){open=vis;crt.classList.toggle('open',vis);crt.classList.toggle('shut',!vis)}
   /* the screen comes closer */
   if(q>-1.2&&q<end+1){const g=smooth(.10,.78,q);tv.style.transform=g>=1?'none':`translate3d(${(tx0*(1-g)).toFixed(1)}px,${((1-g)*8).toFixed(1)}px,0) perspective(1900px) rotateY(${(-15*(1-g)).toFixed(2)}deg) scale(${lerp(s0,1,g).toFixed(4)})`;
@@ -115,12 +112,11 @@ function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/
   else if(!wantIn&&d>0){if(inside)exit();d=Math.max(0,d-dt/.7)}
   screen.classList.toggle('hit',d>.80&&!inside);crt.classList.toggle('wait',wantIn&&!inside&&!(G&&G.ok()));
   if(inside)return;
-  /* the dots are used up as the real bird leaves the picture */{const o=(1-smooth(.51,.60,smooth(.02,.98,e))).toFixed(2);if(whyc.style.opacity!==o)whyc.style.opacity=o}
-  if(q>end||sy>sA&&sy<sB){air.style.display='none';return}air.style.display='';quality.hold=open&&!!G;
+  if(here?sy>sA:q>end||sy<sB){air.style.display='none';return}air.style.display='';quality.hold=open&&!!G;
   /* the bird on the page */
-  S.air=smooth(.02,.20,e);const k=S.k=smooth(.02,.98,e),p0=perch(),t=tv.getBoundingClientRect(),cx=t.left+t.width/2,cy=t.top+t.height/2,away=smooth(0,.5,k),near=smooth(.5,1,k),m=1-near,f=whyc.getBoundingClientRect(),ox=k<.5?W*.60:f.left+f.width*.5,oy=k<.5?-H*.42:f.top+f.height*.42;
-  /* it leaves over our heads while we read. The bird made of dots in the last picture becomes the real one, which flies down into the game */
-  let x=k<.5?lerp(p0.x,ox,away):m*m*ox+2*m*near*W*.40+near*near*cx,y=k<.5?lerp(p0.y,oy,Math.pow(away,1.3)):m*m*oy+2*m*near*H*.62+near*near*(cy+t.height*.10),ppm=k<.5?lerp(p0.ppm,ppmMax,smooth(0,.5,k)):lerp(Math.min(ppmMax,f.width*.30),tv.offsetWidth*s0*.27,near);
+  S.air=smooth(.02,.20,e);const k=S.k=smooth(.02,.98,e),p0=perch(),t=tv.getBoundingClientRect(),cx=t.left+t.width/2,cy=t.top+t.height/2,away=smooth(0,.5,k),near=smooth(.5,1,k),m=1-near,ox=W*.60,oy=-H*.42;
+  /* it leaves over our heads while we read, and comes back down out of the sky when the game is near */
+  let x=k<.5?lerp(p0.x,ox,away):m*m*ox+2*m*near*W*.40+near*near*cx,y=k<.5?lerp(p0.y,oy,Math.pow(away,1.3)):m*m*oy+2*m*near*H*.62+near*near*(cy+t.height*.10),ppm=k<.5?lerp(p0.ppm,ppmMax,smooth(0,.5,k)):lerp(Math.min(ppmMax,W*.11),tv.offsetWidth*s0*.27,near);
   y+=Math.sin(now*.0021)*7*S.air;
   if(d>0&&G){const a=G.aim(),r=gv.getBoundingClientRect(),z=r.width/gv.clientWidth,f=Math.pow(d,2.4),pull=Math.sin(clamp(d/.42)*Math.PI)*.10;
     x=lerp(x,r.left+a.x*z,smooth(.12,.95,d));y=lerp(y,r.top+a.y*z,smooth(.12,.95,d))-Math.sin(d*Math.PI)*H*.05;ppm=Math.exp(lerp(Math.log(ppm),Math.log(a.ppm*z),f))*(1+pull)}
@@ -158,8 +154,10 @@ function talk(dt){const F=window.efOne,mine=F&&F.mine;let s='';
   nod+=dt;cap.style.opacity=1-smooth(.02,.14,S.air)}
 const invite=()=>{const F=window.efOne;if(F&&F.mine&&window.showView){window.showView('details','#track');window.efFind&&window.efFind(F.mine.n)}else window.openModal&&window.openModal()};
 act.onclick=invite;
-const onBird=e=>S.near&&S.air<.02&&crt.offsetParent&&!(e.target.closest&&e.target.closest('a,button,input,.modal'));
+const onBird=e=>S.near&&S.air<.02&&home()&&!(e.target.closest&&e.target.closest('a,button,input,.modal'));
 addEventListener('click',e=>{if(onBird(e))invite()});addEventListener('pointermove',e=>{document.documentElement.classList.toggle('onbird',!!onBird(e))},{passive:true});
+/* changing pages: start again from where the new page is */
+addEventListener('ef-view',()=>{if(inside)exit();d=0;wantIn=false;measure();requestAnimationFrame(()=>{sy=scrollY})});
 measure();new ResizeObserver(measure).observe(document.body);addEventListener('resize',measure);requestAnimationFrame(step);
 /* one press does the whole flight */
 let auto=0;const stop=()=>{auto=0};['wheel','touchstart','pointerdown'].forEach(n=>addEventListener(n,stop,{passive:true}));
