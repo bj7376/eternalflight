@@ -3,8 +3,12 @@
 import {sound} from './sound.js';
 /* seconds, words, and who says them: '' is the advert, 'l' and 'r' are people in the square */
 export const CAPTIONS=[[.7,2.2,'This is you.',''],[2.7,4.5,'This could be you.',''],
-  /* the printed middle */[7.35,8.4,'It’s easy!','p'],[8.5,10.8,'Vultures are hungry!','p'],[10.8,12,'You could give up your car!','p'],[12,13.2,'Or your steak!','p'],[13.2,14.4,'Or your nice, big house!','p'],[14.6,16.8,'But who wants to do that?','p'],[16.8,19.2,'Just give us one grain of you!','p'],[19.2,21.6,'We grow it into 214 dinners!','p'],[21.6,22.8,'The bird eats!','p'],[22.8,24,'You fly!','p'],[24,26.4,'And you’re home by dinner time!','p'],[26.4,28.75,'Everybody wins!','p'],
-  [29,30.9,'You can see your house from here.',''],[31.35,32.4,'“It’s you!”','l'],[32.45,33.55,'“You look great!”','r'],[34.6,36.6,'“You haven’t changed a bit!”','l'],[37.9,41.2,'Everyone will still know it’s you.','']],TITLE=42.3;
+  /* somebody stops the tape */[7.3,9.25,'Wait! Why would you do that?',''],
+  /* the printed middle */[10.4,12.95,'Because life is hard for a vulture.','p'],[13.4,15.35,'There is poison in the meat.','p'],[15.65,17.75,'There are wires in the sky.','p'],[18.15,21.4,'And nobody leaves a dead cow lying around any more.','p'],
+  [21.75,23,'You could help.','p'],[24.8,26.85,'You could throw out all the poison.','p'],[27.2,29.2,'You could bury every wire.','p'],[29.6,32.2,'Or you could keep a dead cow on your lawn.','p'],
+  [32.6,34.6,'But that sounds like a lot of work!','p'],[34.95,37,'So here is the easy way.','p'],[37.35,39.45,'Just give us one grain of you.','p'],[39.8,43,'We grow it into 214 dinners.','p'],[43.25,44.35,'The bird eats.','p'],[44.45,45.6,'You fly!','p'],[45.85,47.95,'And you are home by dinner time.','p'],[48.15,50.2,'Everybody wins!','p'],
+  [50.9,52.7,'And here is the best part.','p'],[52.9,55.4,'One day, you will be gone.','p'],[56.1,58.1,'But not all of you.','p'],
+  /* the tape is wound on, past 2034 */[60.2,62.1,'You can see your house from here.',''],[62.55,63.6,'“It’s you!”','l'],[63.65,64.75,'“You look great!”','r'],[65.8,67.8,'“You haven’t changed a bit!”','l'],[69.1,72.4,'Everyone will still know it’s you.','']],TITLE=73.5;
 export function opening(box,{done=()=>{}}={}){
   const v=box.querySelector('video'),cap=box.querySelector('.cap'),loud=box.querySelector('[data-loud]'),skip=box.querySelector('[data-skip]'),hero=box.closest('.hero');let ended=false,started=false,shown=null,raf=0,tall=null;
   const pick=()=>{const t=innerWidth/innerHeight<.8;if(t===tall)return false;const at=v.currentTime||0;tall=t;v.src=t?'./film/tall.mp4':'./film/wide.mp4';v.poster=t?'./film/tall.jpg':'./film/wide.jpg';if(ended){v.preload='metadata';v.addEventListener('loadedmetadata',()=>{v.currentTime=Math.max(0,v.duration-.05)},{once:true})}else if(at)v.addEventListener('loadedmetadata',()=>{v.currentTime=at;play()},{once:true});return true};
@@ -15,7 +19,7 @@ export function opening(box,{done=()=>{}}={}){
   const play=()=>v.play().then(()=>{started=true;if(!raf)raf=requestAnimationFrame(tick)});
   /* where a film may not start by itself, the last picture stands there, and a button */
   const still=()=>{hero.classList.add('still');end()};
-  function end(){if(!v.paused)v.pause();const go=()=>{try{v.currentTime=Math.max(0,(v.duration||50.2)-.05)}catch(e){}};v.readyState?go():v.addEventListener('loadedmetadata',go,{once:true});finish()}
+  function end(){if(!v.paused)v.pause();const go=()=>{try{v.currentTime=Math.max(0,(v.duration||81.4)-.05)}catch(e){}};v.readyState?go():v.addEventListener('loadedmetadata',go,{once:true});finish()}
   function again(withSound){ended=false;started=true;hero.classList.remove('ended','still');if(withSound)sound.set(true);mute();v.currentTime=0;play().catch(still)}
   sound.hear(mute);loud.onclick=()=>again(true);skip.onclick=()=>{end();const b=hero.querySelector('.pitch .b');b&&b.focus({preventScroll:true})};box.querySelector('[data-again]')&&(box.querySelector('[data-again]').onclick=()=>again(true));
   hero.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>again(true));

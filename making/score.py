@@ -136,11 +136,10 @@ if 'TAB' in os.environ:
 tot=tot*curve(END,[(0,.42),(2.4,.40),(4.4,.62),(4.7,.62),(4.79,1),(9.55,.92),(9.62,.80),(12.0,.80),(15.5,.92),(15.6,1.06),(END,1.06)])
 tot=tot*curve(END,[(0,1),(27.6,1),(28.5,0),(28.6,0)])+nar
 out=master(tot,.89,float(os.environ.get('DRIVE','.80')));sf.write(OUT+'/score.wav',out,SR,subtype='PCM_16')
-# the printed middle goes in at 7.2 s: the big music is stopped by hand, and comes back 21.6 s later
-if os.path.exists(OUT+'/print.wav'):
-    AT,LONG=7.2,21.6;pr=load(OUT+'/print.wav')[:int(LONG*SR)]*.62;head=out[:int(AT*SR)].copy();n=int(.62*SR);u=np.arange(n)/n;pos=(len(head)-n)+n*(u-.5*u**2.2)*.92;j=pos.astype(int);f=(pos-j)[:,None];head[-n:]=(out[j]*(1-f)+out[j+1]*f)*np.linspace(1,.55,n)[:,None]
-    k=int(1.25*SR);t=np.arange(k)/k;w=bp(noise(1.25),1800,None,1)*(t**3)[:,None]*.30+bp(noise(1.25),200,1200,1)*(t**2.6)[:,None]*.30;pr=pr.copy();pr[-k:]+=w[:k]
-    out=np.clip(np.concatenate([head,pr,out[int(AT*SR):]]),-.86,.86)
+# the middle goes in at 7.2 s (jingle.py): somebody stops the tape, and lets it go again 52.8 s later
+if os.path.exists(OUT+'/insert.wav'):
+    AT=7.2;pr=load(OUT+'/insert.wav').copy();n=int(.42*SR);u=np.arange(n)/n;base=int(AT*SR);pos=base+n*(u-.5*u**1.7)*.9;j=pos.astype(int);f=(pos-j)[:,None];pr[:n]+=(out[j]*(1-f)+out[j+1]*f)*((1-u)**.7)[:,None]
+    out=np.clip(np.concatenate([out[:base],pr,out[base:]]),-.86,.86)
 out=out*.90
 sf.write(OUT+'/film.wav',out,SR,subtype='PCM_16');print('film',round(len(out)/SR,2),'s')
 for k in stems: sf.write(f'{OUT}/stem_{k}.wav',np.clip(stems[k],-1,1),SR,subtype='PCM_16')

@@ -2,10 +2,10 @@
 import sys,subprocess as sp,os
 src,name=sys.argv[1],sys.argv[2];OUT='/home/claude/eternalflight/film/';AU='/tmp/snd/w/film.wav';os.makedirs(OUT,exist_ok=True)
 run=lambda *a:sp.run(['ffmpeg','-y','-loglevel','error',*a],check=True)
-open(src+'/list.txt','w').write(''.join(f"file '{s}.mp4'\n" for s in('shadow',*('x_'+p for p in('stop','hungry','car','steak','house','why','grain','grow','eat','fly','home','win')),'high','greet','pass','sun')))
+open(src+'/list.txt','w').write(''.join(f"file '{s}.mp4'\n" for s in('shadow','z_in',*('y_'+p for p in('hungry','poison','wires','clean','hard','dump','bury','lawn','why','easy','grain','grow','eat','fly','home','win','best','gone','notall')),'z_out','high','greet','pass','sun')))
 run('-f','concat','-safe','0','-i',src+'/list.txt','-c','copy',src+'/all.mp4')
 # the last picture stays for 4.6 s while the sound dies away
-br={'wide':('2400k','5200k'),'tall':('1500k','3200k')}[name]
+br={'wide':('2100k','5200k'),'tall':('1300k','3200k')}[name]
 flt='tpad=stop_mode=clone:stop_duration=4.6,format=yuv420p'
 common=['-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','slow','-profile:v','high','-b:v',br[0],'-maxrate',br[1],'-bufsize','8000k','-g','60']
 run('-i',src+'/all.mp4','-vf',flt,*common,'-pass','1','-passlogfile',src+'/x','-an','-f','null','/dev/null')
