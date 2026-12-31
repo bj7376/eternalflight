@@ -47,6 +47,7 @@ p{max-width:62ch;text-wrap:pretty}
 .btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-color:var(--ink);padding:12px 18px;font-size:var(--t2);text-decoration:none;white-space:nowrap}
 .btn::after{background:var(--bg)}
 .btn:active,.seg button:active,.stu-chips button:active,.bk-yn button:active,.bk-st button:active,.bk-chip:active{transform:translateY(1px)}
+.btn.big{padding:21px 30px;font-size:var(--t5)}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--hard)}.btn.ghost::after{background:var(--ink)}
 .btn:disabled{opacity:.35;pointer-events:none}
 @media(hover:hover){.btn:hover{color:var(--ink)}.btn:hover::after{transform:none}.btn.ghost:hover{color:var(--bg)}
@@ -267,17 +268,32 @@ section.s:first-child{border-top:0;padding-top:72px}
 @media(max-width:700px){#details{--tt:94px}}
 @media(max-width:860px) and (min-height:740px){.tl,.trip-ring{height:60%}.trip-foot{top:51%}}
 /* where it ends: the one bird, full width */
-.end{position:relative;height:calc(100vh - 59px);min-height:660px;overflow:hidden;background:#000}
+.end{position:relative;height:calc(100vh - 59px);min-height:540px;overflow:hidden;background:#000}
 .flock{position:absolute;inset:0;touch-action:pan-y}
-.end>.wrap{position:absolute;left:0;right:0;bottom:0;pointer-events:none}.end .track{padding:0 0 38px;align-items:end}.end form,.end .result,.end p{pointer-events:auto}
-@media(max-width:860px){.end{height:auto;min-height:0;padding-bottom:40px}.flock{position:relative;inset:auto;aspect-ratio:1/1}.end>.wrap{position:static}.end .track{padding:0}}
+.end>.wrap{position:absolute;left:0;right:0;bottom:0;pointer-events:none}.end .track{padding:0 0 38px;align-items:end}.end form,.end .result,.end p,.end button{pointer-events:auto}
+@media(max-width:860px){.end{height:auto;min-height:0;padding-bottom:40px}.flock{position:relative;inset:auto;aspect-ratio:5/4}.end>.wrap{position:static}.end .track{padding:0}}
 
 /* ---------- track ---------- */
-.track{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:start}
+.track{display:grid;grid-template-columns:7fr 5fr;gap:56px;align-items:start}
+#track h2{font-size:clamp(34px,3.5vw,54px);margin:0 0 16px}#crowd{max-width:52ch;margin:0}#beone{width:100%;justify-content:center}#lookup{margin-top:16px}#trackf{margin-top:14px}#beone[hidden],#trackf[hidden]{display:none}
+/* two doors, as wide as the window: a choice this size cannot be missed */
+.doors{border-top:1px solid var(--hard)}
+.door{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;color:var(--ink);background:var(--bg);border:0;border-bottom:1px solid var(--hard);position:relative;isolation:isolate;overflow:hidden;transition:color var(--fast)}
+.door.main{color:var(--bg);background:var(--ink)}
+.door::after{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--ink);transform:translateY(102%);transition:transform .32s var(--io)}.door.main::after{background:var(--bg)}
+.door>.wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 56px;padding-top:clamp(54px,11vh,120px);padding-bottom:clamp(34px,6vh,60px)}
+.door b{font-weight:300;font-size:clamp(38px,5.7vw,84px);line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.door .wrap>span{font-size:var(--t4);line-height:1.55;max-width:34ch;padding-bottom:.4em}
+/* one of them is lit at a time, and the light follows the pointer */
+.door b{transition:transform .4s var(--io)}
+@media(hover:hover){.pcdoor:hover{color:var(--bg)}.doors:has(.pcdoor:hover) .main{color:var(--ink)}.pcdoor:hover::after,.doors:has(.pcdoor:hover) .main::after{transform:none}.door:hover b{transform:translateX(18px)}}
+.door:focus-visible{outline:2px solid var(--red);outline-offset:-8px}
+.pcdoor{display:none}.pcgame .pcdoor{display:block}
+@media(max-width:860px){.door>.wrap{flex-direction:column;align-items:flex-start;padding-top:64px;padding-bottom:40px}}
 .track form{display:flex}
 .track input{flex:1;border-right:0;letter-spacing:.02em}
 .track form.no{animation:no .35s}@keyframes no{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
-.result{padding:18px 0 0;min-height:118px}
+.result{padding:18px 0 0;min-height:118px}.result:empty{display:none}
 .result .row{display:flex;justify-content:space-between;gap:20px;padding:10px 0;border-top:1px solid var(--line);font-size:var(--t3)}
 .result .row span:first-child{color:var(--mute)}
 .result .big{font-weight:300;font-size:clamp(22px,2.3vw,30px);letter-spacing:-.05em;line-height:1.25;margin:10px 0 2px;font-variant-numeric:tabular-nums}
@@ -499,7 +515,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 
 /* ---------- desktop: the game on an old screen ---------- */
 .fb-tag{position:absolute;left:0;top:0;z-index:3;margin:0;padding:10px 13px;background:var(--panel);border:1px solid var(--line);font-size:var(--t1);line-height:1.6;color:var(--soft);pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
-.fb-tag.on{opacity:1}.fb-tag b,.fb-tag span{display:block}.fb-tag b{font-weight:500;font-size:var(--t2);color:var(--ink)}
+.fb-line{position:absolute;left:0;top:0;z-index:2;width:1px;height:1px;background:var(--soft);transform-origin:0 50%;pointer-events:none;opacity:0;transition:opacity .25s}.fb-line.you{background:var(--hot)}.fb-line.on{opacity:1}.fb-tag.on{opacity:1}.fb-tag b,.fb-tag span{display:block}.fb-tag b{font-weight:500;font-size:var(--t2);color:var(--ink)}.fb-tag b.you{color:var(--hot);font-size:var(--t4)}
 .perch-cap{font-size:var(--t2);line-height:1.6;color:var(--mute);margin:0}.perch-cap b,.perch-cap span{display:block}.perch-cap b{font-weight:500;color:var(--ink)}
 .gift{position:absolute;inset:0;z-index:4;background:#000;opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 1.1s}
 .gift-words{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 28px max(34px,5vh);text-align:center;opacity:0;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:20px;min-height:196px;justify-content:flex-start}
@@ -508,7 +524,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .gift-x{position:absolute;right:26px;top:14px;z-index:6;opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 1.1s}.quiet .gift-x{opacity:.7;visibility:visible}
 .bk-main p.bk-keep{font-size:var(--t2);line-height:1.65;margin-top:16px;color:var(--mute)}.bk-keep b,.bk-done p b{font-weight:500;color:var(--ink)}
 .crt,.air,.cue .c-game{display:none}
-.onpc{color:var(--mute);font-size:var(--t2);margin:0 0 64px;max-width:44ch}
+.onpc{color:var(--mute);font-size:var(--t2);margin:28px 0 64px;max-width:44ch}
 .pcgame .onpc,.pcgame .cue .c-page{display:none}.pcgame .cue .c-game{display:inline}
 /* first screen: words on the left, the picture on the right with the vulture sitting on it, the way into the game below */
 .pcgame .hero{--perch:clamp(120px,20vh,230px);height:calc(100vh - 59px);min-height:560px;padding:0 0 92px;grid-template-columns:5fr 6fr;gap:64px}
@@ -589,7 +605,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 <div class="bar"><div class="wrap">
   <button class="logo" data-home aria-label="Eternal Flight home"><canvas id="logoc" aria-hidden="true"></canvas><span>Eternal Flight</span></button>
   <nav class="links" id="links" aria-label="Sections">
-    <a href="#how">How it works</a><a href="#track">Your feather</a><a href="#faq">Questions</a><a href="#crt" class="pconly">The game</a>
+    <a href="#how">How it works</a><a href="#track" id="nav-bird">The bird</a><a href="#faq">Questions</a><a href="#crt" class="pconly">The game</a>
     <i class="ink" id="ink"></i>
   </nav>
   <button class="textlink toDetails" data-details>See the details</button>
@@ -639,7 +655,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 
   <section class="next">
     <h2>All right. How do I give it?</h2>
-    <div><p>One visit to a clinic, seventy days in a lab, one meal in a field. Go with your piece and watch it happen.</p><div class="hero-actions"><button class="btn" data-details><span>See the details</span></button><button class="textlink" data-open>Give your flesh</button></div></div>
+    <div><p>One visit to a clinic, seventy days in a lab, one meal in a field. Go with your piece and watch it happen.</p><div class="hero-actions"><button class="btn big" data-details><span>See the details</span></button><button class="textlink" data-open>Give your flesh</button></div></div>
   </section>
 </div></main>
 
@@ -685,12 +701,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
     <div class="flock" id="flock" role="img" aria-label="A vulture seen from below. Its long feathers are see-through, and each one came from a different person."></div>
     <div class="wrap"><div class="track">
       <div>
-        <h2>This is where you end up.</h2>
-        <p class="mute"><span id="crowd">One vulture lives on this site.</span> Pick any feather to see who it is, or type in your donor number to find yours.</p>
+        <h2 id="track-h">You become a feather.</h2>
+        <p id="crowd">This vulture lives on this site. Hunger broke its 72 long feathers, and each person who gives grows one back.</p>
       </div>
       <div>
-        <form id="trackf"><label for="tid" class="vh">Donor number</label><input id="tid" placeholder="EF-2034-00001" autocomplete="off"><button class="btn"><span>Find</span></button></form>
+        <button type="button" class="btn big" id="beone"><span>Give your flesh</span></button>
         <div class="result" id="res" aria-live="polite"></div>
+        <button type="button" class="textlink" id="lookup" aria-expanded="false" aria-controls="trackf">I already gave. Find my feather</button>
+        <form id="trackf" hidden><label for="tid" class="vh">Donor number</label><input id="tid" placeholder="EF-2034-00001" autocomplete="off"><button class="btn"><span>Find</span></button></form>
       </div>
     </div></div>
   </section>
@@ -719,6 +737,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
     </div>
   </section>
 </div>
+
+<!-- everything has been said: two doors -->
+<section class="doors" aria-label="What next">
+  <button type="button" class="door main" id="door-give"><span class="wrap"><b>Give your flesh</b><span>Pick a clinic, answer four questions, sign once. Then your feather grows.</span></span></button>
+  <button type="button" class="door pcdoor" data-play><span class="wrap"><b>Be the bird first</b><span>Fly over a town and ask people for food. It is harder than it looks.</span></span></button>
+</section>
 
 <div class="wrap">
   <p class="onpc">On a computer, there is a game here: you are the bird, and you ask people for food.</p>
@@ -867,7 +891,7 @@ const efOne=window.efOne=(()=>{const cbs=[],KEY='ef-feather',tryout=new URLSearc
   o.load();setInterval(()=>{if(!document.hidden&&!tryout&&document.documentElement.style.overflow!=='hidden')o.load()},60000);return o})();
 const tag=n=>'EF-2034-'+String(n).padStart(5,'0');
 /* how full the bird is, in a sentence */
-const crowd=d=>d.total<72?`Hunger broke this vulture’s 72 long feathers. Each time a person gives, it eats and one grows back. ${d.total<1?'Nobody has given yet, so every one you see is a clear spare.':`${d.total===1?'One has':d.total+' have'} grown back so far. The clear ones are spares that keep it in the air.`}`:'Hunger broke this vulture’s 72 long feathers. The last 72 people who gave are the ones that grew back.';
+const crowd=(d,me)=>'This vulture lives on this site. Hunger broke its 72 long feathers, and each person who gives grows one back. '+(d.total<1?'Nobody has given yet, so the clear ones you see are only spares.':d.total<72?`${d.total===1?'One person is':d.total+' people are'} up there now${me&&d.total>1?', and one of them is you':''}. The clear ones are only spares.`:'Every one you see is a person. '+(me?'One of them is you.':'When you give, the oldest falls and yours grows in its place.'));
 
 /* ---------- getting around. The landing page says why, the details say how. Back goes back ---------- */
 const onLanding=()=>document.body.classList.contains('landing'),reach=t=>t.scrollIntoView({behavior:Math.abs(t.getBoundingClientRect().top)>innerHeight*2.2?'instant':'smooth'});let landY=0;
@@ -882,7 +906,7 @@ $$('[data-details]').forEach(b=>b.addEventListener('click',()=>showView('details
 $('[data-home]').addEventListener('click',()=>showView('landing'));
 /* on a phone there is no bird on the first screen, so the caption leads to it */
 if(!document.documentElement.classList.contains('pcgame')){const p=$('#perchcap p'),b=$('#perchcap button');p.textContent='The vulture that lives here lost its long feathers to hunger. Give your flesh, and one grows back. That one is you.';b.className='textlink';b.textContent='See the bird';b.onclick=()=>showView('details','#track')}
-$('#cue').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});$('[data-play]').onclick=()=>window.efPlay&&window.efPlay();$('.crt-skip').onclick=()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
+$('#cue').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});$$('[data-play]').forEach(b=>b.onclick=()=>window.efPlay&&window.efPlay());$('.crt-skip').onclick=()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
 $$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();reach($(a.getAttribute('href')));history.replaceState(null,'',a.getAttribute('href'))}));
 
 /* ---------- scroll spy + progress ---------- */
@@ -1249,7 +1273,7 @@ function openModal(o={}){closeKeep();lastFocus=document.activeElement;window.efL
 /* one person, one feather */
 function again(){const no=tag(efOne.mine.n);$('#bk-no').textContent=$('#f-no').textContent=no;
   screen(0,`<h2>You have already given.</h2><p>Each person gives once. Your feather is number ${no}.</p><div class="bk-go"><button class="btn" data-x><span>See my feather</span></button><button class="textlink" data-r>Go through the visit again</button></div>`);
-  main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#track');$('#tid').value=no;$('#trackf').requestSubmit()};main.querySelector('[data-r]').onclick=clinic;focusFirst()}
+  main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#track');efFind(efOne.mine.n)};main.querySelector('[data-r]').onclick=clinic;focusFirst()}
 function closeModal(){dropMap();hush();EV.on=false;document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
 $$('[data-open]').forEach(b=>{b.addEventListener('click',()=>openModal());/* the room is made ready while the hand is still on its way */b.addEventListener('pointerenter',()=>EV.need(),{once:true})});
 $('[data-close]').onclick=$('.gift-x').onclick=closeModal;{let down=null;modal.addEventListener('pointerdown',e=>down=e.target,true);modal.onclick=e=>{if(e.target===modal&&down===modal)closeModal()}}
@@ -1281,16 +1305,23 @@ $('#stuq').oninput=studios;studios();
 /* ---------- track ---------- */
 /* the dashes type themselves */
 $('#tid').oninput=e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;let v=e.target.value.toUpperCase().replace(/[^EF0-9]/g,'');if(/^\d/.test(v))v='EF'+v;const m=v.match(/^(E?F?)(\d{0,4})(\d{0,5})/);if(!m)return;e.target.value=m[1]+(m[1]==='EF'?'-':'')+m[2]+(m[2].length===4?'-':'')+m[3]};
-window.efFind=n=>{$('#tid').value=tag(n);$('#trackf').requestSubmit()};
-efOne.on(o=>{if(!$('#res').innerHTML&&!o.mine){$('#res').innerHTML='<p class="small mute" style="margin-bottom:12px">No number yet? Give your flesh and sign at the end. A spare falls, and your feather grows there.</p><button class="textlink" id="beone">Give your flesh</button>';$('#beone').onclick=()=>openModal()}if(o.mine&&$('#beone'))$('#res').innerHTML='';if(!o.data)return;const t=crowd(o.data);$('#crowd').textContent=t;if(o.mine&&!$('#tid').value&&!$('#res').innerHTML)$('#res').innerHTML=`<button class="textlink" id="seemine">Show my feather, ${tag(o.mine.n)}</button>`;const b=$('#seemine');if(b)b.onclick=()=>{$('#tid').value=tag(o.mine.n);$('#trackf').requestSubmit()}});
+window.efFind=n=>look(tag(n));
+/* somebody new is told what this is and asked to give. Somebody who gave is shown where they are */
+const toMine=()=>{showView('details','#track');efFind(efOne.mine.n)},giveOrSee=()=>efOne.mine?toMine():openModal();
+$('#beone').onclick=$('#door-give').onclick=giveOrSee;$$('#beone,#door-give').forEach(b=>b.addEventListener('pointerenter',()=>EV.need(),{once:true}));
+const lookOpen=()=>{$('#trackf').hidden=false;$('#lookup').hidden=true};$('#lookup').onclick=()=>{lookOpen();$('#tid').focus()};
+let shownMine=0;efOne.on(o=>{if(o.data)$('#crowd').textContent=crowd(o.data,o.mine&&o.data.total-o.mine.n<72);if(!o.mine)return;
+  const n=o.mine.n,left=o.data?n+72-o.data.total:1;$('#beone').hidden=true;$('#lookup').textContent='Find another number';$('#nav-bird').textContent='Your feather';$('#track-h').textContent=left>0?'You are up here.':'You flew with it.';
+  $('.pcdoor b').textContent='Be the bird';const d=$('#door-give');d.querySelector('b').textContent=left>0?'See your feather':'See where you flew';d.querySelector('b+span').textContent=left>0?`It stays until ${left===1?'one more person has':left+' more people have'} given.`:'72 people have given since. Thank you for flying.';
+  if(o.data&&shownMine!==n){shownMine=n;look(tag(n),true)}});
 const since=(a,b=Date.now())=>{const m=Math.max(1,(b-a)/6e4),f=(n,u)=>`${Math.round(n)} ${u}${Math.round(n)===1?'':'s'}`;return m<60?f(m,'minute'):m<1440?f(m/60,'hour'):f(m/1440,'day')};
-$('#trackf').onsubmit=async e=>{e.preventDefault();const res=$('#res'),bird=window.efFlock;
-  const v=($('#tid').value||'').trim().toUpperCase(),m=v.match(/^EF-2034-(\d{5})$/);
+$('#trackf').onsubmit=e=>{e.preventDefault();look(($('#tid').value||'').trim().toUpperCase())};
+async function look(v,quiet){const res=$('#res'),bird=window.efFlock,m=v.match(/^EF-2034-(\d{5})$/);
   if(!m){const f=$('#trackf');f.classList.remove('no');void f.offsetWidth;f.classList.add('no');res.innerHTML='<p class="small">That doesn’t look like a donor number. It should look like EF-2034-00001, with two dashes. You’ll find it on your donor card.</p>';return}
   const n=+m[1];let f=null;try{f=await efOne.find(n)}catch(err){res.innerHTML='<p class="small">We couldn’t reach the bird just now. Try again in a moment.</p>';return}
-  bird&&bird.focus(f&&!f.fell?n:0);if(f&&!f.fell)$('#flock').scrollIntoView({block:'nearest',behavior:'smooth'});
+  bird&&bird.focus(f&&!f.fell?n:0);if(f&&!f.fell&&!quiet)$('#flock').scrollIntoView({block:'nearest',behavior:'smooth'});
   if(!f){res.innerHTML=`<p class="small">Nobody has the number ${v} yet.</p>`;return}
-  const after=f.total-n,where=window.efPlace?window.efPlace((n-1)%72):'';
+  for(let i=0;i<40&&!window.efPlace;i++)await new Promise(k=>setTimeout(k,150));const after=f.total-n,where=window.efPlace?window.efPlace((n-1)%72):'the bird';
   res.innerHTML=`<div class="fade"><span class="label" translate="no">${v}</span>${f.fell?`<div class="big">It has fallen.</div><p class="small mute">It was on the ${where} for ${since(f.t,f.fell)}. The person who gave number ${tag(n+72)} is there now.</p>`:`<div class="big">${where[0].toUpperCase()+where.slice(1)}</div><p class="small mute">Given ${since(f.t)} ago, for ${STATIONS[f.s].n}. ${after?after===1?'One person has':after+' people have':'Nobody has'} given since. It falls after ${72-after} more.</p>`}</div>`};
 
 $('#faqall').onclick=()=>{$('#faqs').classList.remove('short');$('#faqall').hidden=true;$$('#faqs details')[6].querySelector('summary').focus({preventScroll:true})};
@@ -1453,7 +1484,7 @@ items[0].classList.add('on');
 <script type="module" src="./site3d.js"></script>
 <script type="module">import {board} from './board.js';if(!new URLSearchParams(location.search).has('film'))window.efBoard=board(document.getElementById('hero3d'));</script>
 <script type="module">import {oneBird} from './onebird.js';import {place} from './plumage.js';import './gift.js';window.efPlace=place;
-const el=document.getElementById('flock'),tk=document.querySelector('#track .track');new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){io.disconnect();window.efFlock=oneBird(el,{words:()=>innerWidth>860?tk.offsetHeight+34:0})}},{rootMargin:'500px 0px'}).observe(el);</script>
+const el=document.getElementById('flock'),tk=document.querySelector('#track .track');new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){io.disconnect();window.efFlock=oneBird(el,{tour:true,words:()=>innerWidth>860?tk.offsetHeight+34:0})}},{rootMargin:'500px 0px'}).observe(el);</script>
 
 
 </body>

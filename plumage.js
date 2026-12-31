@@ -92,7 +92,7 @@ export class Plumage{
     for(let i=0;i<SEATS;i++){const f=want[i]||spareAt(i,now),busy=this.cur&&this.cur.i===i||this.wait.some(w=>w.i===i);
       if(busy){for(const w of[this.cur,...this.wait])if(w&&w.i===i&&!w.grown)w.next=f;continue}
       if(!quiet&&this.live&&this.at[i]&&!same(this.at[i],f)&&this.wait.length<3)this.wait.push({i,next:f,t:0});else this.put(f,total,mine,i)}}
-  put(f,total,mine,i=seatOf(f.n)){this.at[i]=f;this.bars(i,f);if(f.spare)this.st(i,1,1,JOINED,1,null,0,0,1);else this.st(i,1,1,clamp(1-(total-f.n)/7),1,null,null,f.n===mine?1:0,1);return i}
+  put(f,total,mine,i=seatOf(f.n)){this.at[i]=f;this.bars(i,f);if(f.spare)this.st(i,1,1,JOINED,1,null,0,0,1);else this.st(i,1,1,f.n===mine?3:clamp(1-(total-f.n)/7),1,null,null,f.n===mine?1:0,1);return i}
   /** Changes the spares one by one, and shows a feather that has just arrived. Call it every frame. scene: where a falling feather may be drawn. */
   turn(dt,scene){this.live=true;const k=Math.floor(Date.now()/TURN);
     if(this.tick!==k){const i=k*29%SEATS,a=this.at[i];if(this.tick!==undefined&&a&&a.spare&&!this.wait.some(w=>w.i===i))this.wait.push({i,next:spareAt(i),t:0});this.tick=k}
