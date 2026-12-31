@@ -195,7 +195,7 @@ section.s:first-child{border-top:0;padding-top:72px}
 /* ---------- the journey: one sticky stage, time moves with the scroll ---------- */
 #details{--tt:59px}
 /* 15.8 screens of scrolling and the stage itself: the sum of the third column in trip.js, plus one */
-.trip{position:relative;height:calc(16.8*(100vh - var(--tt)));height:calc(16.8*(100svh - var(--tt)))}
+.trip{position:relative;height:calc(12.25*(100vh - var(--tt)));height:calc(12.25*(100svh - var(--tt)))}
 .trip-mark{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
 .trip-stage{position:sticky;top:var(--tt);height:calc(100vh - var(--tt));height:calc(100svh - var(--tt));min-height:440px;overflow:hidden;background:#000}
 .tl{position:absolute;inset:0;overflow:hidden;visibility:hidden;background:#000}.tl.on{visibility:visible}
@@ -209,7 +209,8 @@ section.s:first-child{border-top:0;padding-top:72px}
 .trip-say h2{font-size:clamp(26px,3vw,44px);max-width:21ch;margin-bottom:12px}
 .trip-say p{color:var(--soft);max-width:58ch;line-height:1.65}
 .trip-say li>.textlink{margin-top:14px}
-.trip-wait{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:16px}.trip-wait dt{font-size:var(--t3)}.trip-wait dd{font-size:var(--t2);color:var(--mute)}
+/* the panel about a station takes the place of the readout */
+.trip-read{transition:opacity .3s}.trip-side.on~.trip-foot .trip-read{opacity:0}.trip-side.on{z-index:6}
 .trip-read{display:grid;gap:4px;font-size:var(--t2);line-height:1.5;color:var(--soft)}
 .tr-no,.tr-at{color:var(--mute)}.tr-amt{font-weight:300;font-size:clamp(46px,5.2vw,76px);letter-spacing:-.07em;line-height:1.02;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);margin-left:-.03em}.tr-of{font-size:var(--t5);letter-spacing:-.02em;color:var(--ink)}
 .trip-line{grid-column:1/-1;position:relative;display:flex;margin-right:72px}
@@ -245,7 +246,7 @@ section.s:first-child{border-top:0;padding-top:72px}
   .trip-foot>.wrap{height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:16px;align-items:start}
   .trip-read{order:-1;display:block;font-size:var(--t1)}.tr-no{display:none}.tr-amt{font-size:38px;margin-right:8px}.tr-of{font-size:var(--t4)}.tr-at{display:block;margin-top:4px}
   .trip-say{align-items:start}.trip-say h2{font-size:23px;margin-bottom:8px;max-width:24ch}.trip-say p{font-size:var(--t3);line-height:1.6}
-  .trip-wait{display:grid;gap:3px;margin-top:10px}.trip-wait div{display:flex;justify-content:space-between;gap:16px}.trip-wait dt,.trip-wait dd{font-size:var(--t2)}
+  
   .trip-side{display:none}.globe-zoom{left:18px;top:14px}.slist{margin-top:12px}.slist button{padding:7px 10px}
   .trip-line{margin-right:56px}.trip-line button[data-to]{color:transparent}.trip-line button.on{color:var(--ink)}#tripplay{right:-56px}
 }
@@ -360,6 +361,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .bk-go{margin-top:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .bk-card{display:block;height:min(640px,calc(100vh - 130px));height:min(640px,calc(100svh - 130px));width:auto;margin:0 auto;animation:card .9s var(--out)}
 #cardslot.handed{transition:transform .75s cubic-bezier(.5,0,.3,1),opacity .35s .4s;transform:translate(34vw,8vh) scale(.24) rotate(24deg);opacity:0}
+.bk-skip{margin:14px 0 0!important}.bk-skip .textlink{opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}.bk-skip .textlink.on{opacity:1;visibility:visible}
+.bk-push .textlink{font-size:inherit}.bk-push.on{pointer-events:auto}
 .bk-more{display:flex;gap:12px 18px;flex-wrap:wrap;flex-basis:100%}
 /* the choice: two buttons as large as each other */
 .bk-go.bk-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}.bk-pick button{position:relative;isolation:isolate;overflow:hidden;font:inherit;text-align:left;cursor:pointer;color:var(--ink);background:rgba(0,0,0,.72);border:1px solid var(--hard);padding:20px 20px 22px;transition:color var(--fast)}
@@ -453,7 +456,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
   .modal[data-at=room] .bk-main{padding-top:25svh}.bk-main:has(#pad){padding-top:33svh}.bk-pad canvas{height:120px}.modal[data-at=place] .bk-main{padding-top:36svh}.modal[data-at=scan] .bk-main{padding-top:20px}
   .bk-main h2{font-size:23px;margin-bottom:10px}.bk-main p{font-size:14px;line-height:1.6}.bk-yn{margin-top:18px}.bk-yn button{padding:17px 0;font-size:18px}.bk-go{margin-top:18px}
   .bk-top{gap:12px;padding:0 14px}
-  .bk-top #bk-no{display:none}
+  .bk-top #bk-no,.bk-top #bk-prev{display:none!important}
   .bk-top ol{margin-left:0;gap:12px}
   .bk-st{grid-template-columns:1fr 1fr;gap:8px}.bk-st button{padding:10px 12px}
   .bk-days{gap:6px}
@@ -683,21 +686,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
           <li><h2>First, you show your ticket.</h2><p>You booked a clinic and a time. The visit takes about twenty minutes, and most of it is questions and a consent form.</p></li>
           <li><h2>We take a piece the size of a grain of rice.</h2><p>A clinician numbs a spot on your upper arm and uses a fine needle. You feel some pressure, and then it’s over.</p></li>
           <li><h2>You go home. It doesn’t.</h2><p>A courier leaves with the chilled box. You keep a small dot. If you had the drawing on your ticket tattooed, the dot sits inside its ring.</p><button type="button" class="textlink" data-keep>See the dot and the tattoo</button></li>
-          <li><h2>It travels cold.</h2><p>Your sample reaches our lab in less than a day. A preservation fluid keeps the cells alive on the way.</p></li>
-          <li><h2>We look for the cells that can still divide.</h2><p>They are called satellite cells. We separate them out, test them for bacteria, mycoplasma and viruses, and label them with your number.</p></li>
-          <li><h2>Then there is more of you.</h2><p>The cells double about thirty times in a nutrient liquid with no animal serum. Human cells can only divide so often, so one person can only ever become so much.</p></li>
-          <li><h2>You get a tank of your own.</h2><p>Your cells are never mixed with anyone else’s. The label follows them through every transfer.</p></li>
-          <li><h2>The cells become muscle.</h2><p>They join into fibres on an edible frame made from plants, and slowly thicken into solid tissue.</p></li>
-          <li><h2>We check it for whatever you took.</h2><p>A painkiller given to cattle wiped out most of South Asia’s vultures. Every batch of you has to be clean.</p><dl class="trip-wait"><div><dt>Painkillers</dt><dd>Wait 14 days before you give</dd></div><div><dt>Antibiotics</dt><dd>Wait 30 days before you give</dd></div><div><dt>Lead</dt><dd>Tell us first</dd></div></dl></li>
+          <li><h2>We look for the cells that can still divide.</h2><p>Your sample travels cold and reaches our lab in less than a day. We separate the cells, test them, and label them with your number.</p></li>
+          <li><h2>Then there is more of you.</h2><p>The cells double about thirty times and move into a tank of your own. They are never mixed with anyone else’s. Human cells can only divide so often, so one person can only ever become so much.</p></li>
+          <li><h2>You become meat, and we check it.</h2><p>The cells join into fibres on a frame made from plants. A painkiller given to cattle wiped out most of South Asia’s vultures, so every batch of you has to be clean.</p></li>
           <li class="say-st"><h2>It goes where you choose.</h2><p>Eternal Flight began in 2031 at one feeding site in Cheorwon, South Korea. It now runs six, along the routes these vultures fly.</p><ul class="slist" id="slist"></ul></li>
           <li><h2>It arrives on feeding day.</h2><p>The truck keeps the packs between 0 and 4 °C all the way to the field.</p></li>
           <li><h2>Someone throws you onto the grass.</h2><p>The packs land several metres apart, so that young birds can eat even when older ones guard a spot.</p></li>
-          <li><h2>Then everyone leaves.</h2><p>Vultures are wary of people. They only come down once the field is empty and quiet.</p></li>
-          <li><h2>They come down.</h2><p>Each pack is one meal. After these four, there are 210 more of you.</p></li>
+          <li><h2>Everyone leaves, and they come down.</h2><p>Vultures wait until the field is empty and quiet. Each pack is one meal. After these four, there are 210 more of you.</p></li>
           <li><h2>And you go up.</h2><p>What they ate becomes muscle and feather. From here on, you are one.</p></li>
         </ol>
         <div class="trip-read" aria-hidden="true"><span class="tr-no" translate="no"></span><b class="tr-amt">All</b><span class="tr-of">of you</span><span class="tr-at">Day 1</span></div>
-        <div class="trip-line"><div class="tl-rail"><i></i></div><button type="button" data-to="0" style="--n:3.9">The visit</button><button type="button" data-to="4" style="--n:5.7">The lab</button><button type="button" data-to="10" style="--n:1.3">The station</button><button type="button" data-to="11" style="--n:4.9">The field</button><button type="button" class="textlink" id="tripplay">Play</button></div>
+        <div class="trip-line"><div class="tl-rail"><i></i></div><button type="button" data-to="0" style="--n:3.35">The visit</button><button type="button" data-to="4" style="--n:3.10">The lab</button><button type="button" data-to="7" style="--n:1">The station</button><button type="button" data-to="8" style="--n:3.80">The field</button><button type="button" class="textlink" id="tripplay">Play</button></div>
       </div></div>
     </div>
   </section>
@@ -814,7 +813,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 <!-- =================== MODAL =================== -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Your visit to the clinic"><div class="bk">
   <div class="bk-scene" id="visit3d" aria-hidden="true"></div><div class="bk-scene" id="place3d" aria-hidden="true"></div><div class="bk-scene" id="nest3d" aria-hidden="true"></div><div class="bk-veil"></div>
-  <header class="bk-top"><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Book</li><li>Questions</li><li>Station</li><li>Consent</li><li>Sign</li></ol><button class="x" data-close aria-label="Close">×</button></header>
+  <header class="bk-top"><button type="button" class="textlink" id="bk-prev" hidden>Back</button><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Book</li><li>Questions</li><li>Station</li><li>Consent</li><li>Sign</li></ol><button class="x" data-close aria-label="Close">×</button></header>
   <div class="bk-body">
     <div class="bk-main" id="bk-main" aria-live="polite"></div>
     <aside class="bk-file sr" aria-label="Your donor file">
@@ -862,13 +861,23 @@ const crowd=d=>'Every visit is booked for 2034. Some people take their ticket ho
 
 /* ---------- getting around. The landing page says why, the details say how. Back goes back ---------- */
 const onLanding=()=>document.body.classList.contains('landing'),reach=t=>t.scrollIntoView({behavior:Math.abs(t.getBoundingClientRect().top)>innerHeight*2.2?'instant':'smooth'});let landY=0;
-function showView(v,anchor,back){const home=v==='landing';
+function showView(v,anchor,back){held=null;const home=v==='landing';
   if(home===onLanding()){if(home)scrollTo({top:0,behavior:'smooth'});else reach($(anchor||'#how'));return}
   if(!home)landY=scrollY;if(!back)history.pushState(null,'',location.pathname+location.search+(home?'':anchor||'#how'));
   const go=()=>{document.body.classList.toggle('landing',home);$('#landing').classList.toggle('on',home);$('#details').classList.toggle('on',!home);
     const put=()=>home?scrollTo({top:back?landY:0,behavior:'instant'}):$(anchor||'#how').scrollIntoView();put();requestAnimationFrame(()=>{put();spy()});dispatchEvent(new Event('ef-view'))};
   document.startViewTransition&&!back?document.startViewTransition(go):go()}
-addEventListener('popstate',()=>{const h=location.hash.slice(1);secs.includes(h)?showView('details','#'+h,true):showView('landing','',true)});
+/* The booking and the arm lie on top of the page. Each step of the booking is one entry in the browser's history, so Back goes one step back,
+   and closing takes those entries away again before anything else happens. */
+/* the browser may scroll the page behind when it steps through the history: put it back where it was */
+let held=null;const put=()=>{if(held===null)return;const y=held,go=()=>{if(held===y&&Math.abs(scrollY-y)>1)scrollTo({top:y,behavior:'instant'})};go();requestAnimationFrame(go);setTimeout(go,80)};
+let unwinding=null;const here=()=>history.state&&history.state.bk||0;
+const nothing=()=>{},unwind=(n,then)=>{if(n<1){then&&then();return}unwinding=then||nothing;history.go(-n)};
+addEventListener('popstate',()=>{if(unwinding){const f=unwinding;unwinding=null;put();if(f!==nothing)held=null;f();return}
+  if(keep.classList.contains('on')||modal.classList.contains('on'))put();if(keep.classList.contains('on'))return hideKeep();const n=here();
+  if(modal.classList.contains('on'))return stepTo(n);
+  if(n||history.state&&history.state.keep)return unwind(n+(history.state.keep?1:0));
+  const h=location.hash.slice(1);secs.includes(h)?showView('details','#'+h,true):showView('landing','',true)});
 $$('[data-details]').forEach(b=>b.addEventListener('click',()=>showView('details')));
 $('[data-home]').addEventListener('click',()=>showView('landing'));
 /* on a phone there is no bird on the first screen, so the caption leads to it */
@@ -902,9 +911,12 @@ const keep=$('#keep');let keepFrom=null;
 /* tattoo: open it with a feather already drawn over the dot. It can also lie on top of the visit, which waits underneath */
 function openKeep(at,tattoo){keepFrom=document.activeElement;const over=modal.classList.contains('on'),t=over&&B&&B.hand?B:efOne.ticket,mine=t?t.no:'';window.efHandNow=t?t.hand:null;keep.classList.toggle('over',over);if(over)EV.quiet=true;
   $('#c-num').value=mine||'EF-2034-00413';$('#c-num').dispatchEvent(new Event('input',{bubbles:true}));voucher(t);$('#c-use').hidden=!!mine;if(tattoo)$('#c-mark [data-v=feather]').click();window.efRedraw&&window.efRedraw();
-  keep.classList.add('on');document.documentElement.style.overflow='hidden';const b=keep.firstElementChild;b.scrollTop=0;b.focus({preventScroll:true});if(at)setTimeout(()=>$(at).scrollIntoView({block:at==='#voucher'?'center':'start'}),60)}
-function closeKeep(){if(!keep.classList.contains('on'))return;keep.classList.remove('on');if(modal.classList.contains('on'))EV.quiet=false;else document.documentElement.style.overflow='';keepFrom&&keepFrom.focus({preventScroll:true})}
-$('[data-keep]').onclick=()=>openKeep();$('[data-tattoo]').onclick=()=>openKeep('#cfg',true);$('[data-keepx]').onclick=closeKeep;keep.addEventListener('pointerdown',e=>{if(e.target===keep)closeKeep()});addEventListener('keydown',e=>{if(e.key==='Escape')closeKeep()});
+  if(!over)held=scrollY;keep.classList.add('on');guard();history.pushState({...history.state,keep:true},'');document.documentElement.style.overflow='hidden';const b=keep.firstElementChild;b.scrollTop=0;b.focus({preventScroll:true});if(at)setTimeout(()=>$(at).scrollIntoView({block:at==='#voucher'?'center':'start'}),60)}
+function hideKeep(){keep.classList.remove('on');guard();if(modal.classList.contains('on'))EV.quiet=false;else document.documentElement.style.overflow='';keepFrom&&keepFrom.focus({preventScroll:true})}
+function closeKeep(then){if(!keep.classList.contains('on'))return;hideKeep();unwind(1,then)}
+/* while something lies on top, the keyboard cannot reach what is behind it */
+function guard(){const m=modal.classList.contains('on'),k=keep.classList.contains('on');for(const q of['.bar','#landing','#details','footer'])$(q).inert=m||k;modal.inert=!m||k;keep.inert=!k}
+$('[data-keep]').onclick=()=>openKeep();$('[data-tattoo]').onclick=()=>openKeep('#cfg',true);$('[data-keepx]').onclick=()=>closeKeep();keep.addEventListener('pointerdown',e=>{if(e.target===keep)closeKeep()});addEventListener('keydown',e=>{if(e.key==='Escape')closeKeep()});
 
 /* ---------- the visit: a clinic and a time, four questions at the desk, a station, four lines in the chair, a signature ---------- */
 const modal=$('#modal'),main=$('#bk-main');
@@ -923,13 +935,21 @@ const LABEL={'f-q0':'Painkillers','f-q1':'Antibiotics','f-q2':'Lead','f-q3':'Age
 function file(id,text,bad){if(LABEL[id])EV.write(LABEL[id],text,!!bad);const d=$('#'+id);d.textContent=text;d.classList.toggle('bad',!!bad);d.classList.remove('new');void d.offsetWidth;d.classList.add('new')}
 function screen(step,html){dropMap();timers.forEach(clearTimeout);timers=[];main.classList.toggle('back',step<lastStep);lastStep=step;main.innerHTML=`<div>${html}</div>`;main.scrollTop=0;
   $$('#bk-steps li').forEach((l,i)=>{l.className=i===step?'on':i<step?'done':''})}
+/* remember this step: Back returns to it, and so does opening the window again */
+function mark(again){if(!B.rewind){B.trail.push(again);history.pushState({bk:here()+1},'')}B.rewind=false;$('#bk-prev').hidden=B.trail.length<2}
+const prev=()=>history.back();
+function stepTo(n){const k=n-B.base;if(k<1||B.signed||B.none){shut();return unwind(n)}B.trail.length=k;B.rewind=true;hush();B.trail[k-1]()}
+/* signed, or refused: from here Back only closes the window */
+function settle(){$('#bk-prev').hidden=true;unwind(here()-B.base-1)}
 const focusFirst=()=>{const b=main.querySelector('button');b&&b.focus({preventScroll:true})};
 /* places the drawn signature inside a box, keeping its shape */
 function fit(g,img,x,y,w,h){const k=Math.min(w/img.width,h/img.height,1.6),iw=img.width*k,ih=img.height*k;g.drawImage(img,x+(w-iw)/2,y+h-ih,iw,ih)}
 
 /* every answer is seen by somebody: she nods and types it in, or lifts her eyebrows */
 const lock=()=>main.querySelectorAll('button').forEach(b=>b.disabled=true);
-function ask(i){B.q=i;const q=Q[i];EV.go('desk');EV.say(q.q);
+/* the waiting time is worked out again from the answers before this one */
+const recount=i=>{B.wait=0;Q.slice(0,i).forEach((p,k)=>{if($('#f-q'+k).classList.contains('bad'))B.wait=Math.max(B.wait,p.wait)});setDate()};
+function ask(i){mark(()=>ask(i));recount(i);B.q=i;const q=Q[i];EV.go('desk');EV.say(q.q);
   screen(1,`<span class="bk-count">Question ${i+1} of ${Q.length}</span><h2>“${q.q}”</h2><p>${q.why}</p>
     <div class="bk-yn"><button data-a="0">No</button><button data-a="1">Yes</button></div>`);
   main.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{b.classList.add('on');lock();answer(i,b.dataset.a==='1')});focusFirst()}
@@ -938,31 +958,30 @@ function answer(i,yes){const q=Q[i],ok=q.yes?yes:!yes,next=()=>i<Q.length-1?ask(
   EV.talkEnd=0;EV.react(ok?'ok':'no');if(ok)return later(next,1150);
   /* no answer ends the visit */
   B.wait=Math.max(B.wait,q.wait);
-  later(()=>{setDate();EV.say(q.hold);screen(1,`<h2>“${q.hold}”</h2><p>${q.note}</p><div class="bk-go"><button class="btn" data-x><span>Stay</span></button><button class="textlink" data-r>Change my answer</button></div>`);
-  main.querySelector('[data-x]').onclick=next;
-  main.querySelector('[data-r]').onclick=()=>{B.wait=0;Q.slice(0,i).forEach((p,k)=>{if($('#f-q'+k).classList.contains('bad'))B.wait=Math.max(B.wait,p.wait)});setDate();ask(i)};focusFirst()},900)}
+  const hold=()=>{mark(hold);EV.go('desk');setDate();EV.say(q.hold);screen(1,`<h2>“${q.hold}”</h2><p>${q.note}</p><div class="bk-go"><button class="btn" data-x><span>Stay</span></button><button class="textlink" data-r>Change my answer</button></div>`);main.querySelector('[data-x]').onclick=next;main.querySelector('[data-r]').onclick=prev;focusFirst()};
+  later(hold,900)}
 
 /* pick a place and you see it */
-function stations(){const q='Where should it fly?';EV.go('desk');EV.say(q);
+function stations(){mark(stations);recount(Q.length);const q='Where should it fly?';EV.go('desk');EV.say(q);
   screen(2,`<div class="bk-where"><h2>“${q}”</h2><p id="st-note">Pick the place where your tissue will be served.</p>
     <div class="bk-st">${STATIONS.map((s,i)=>`<button data-s="${i}"><b>${s.n}</b><span>${s.c}</span></button>`).join('')}</div>
     <div class="bk-go"><button class="btn" id="st-ok" disabled><span>Feed me here</span></button></div></div>`);
   let i=-1;const ok=$('#st-ok'),pick=k=>{i=k;const s=STATIONS[k];EV.place=k;EV.go('place');main.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===k));$('#st-note').textContent=`${s.season}, ${s.birds}. ${s.note}`;ok.disabled=false};
   main.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(+b.dataset.s));ok.onclick=()=>pickStation(i);
-  if(B.pre!=null)pick(B.pre);else focusFirst()}
+  const was=B.st?STATIONS.indexOf(B.st):B.pre;if(was!=null)pick(was);else focusFirst()}
 function pickStation(i){B.st=STATIONS[i];file('f-st',B.st.n);showStationInfo(i);assess()}
 
 /* in the chair. Each line you agree to lets the needle come closer */
 const SAY=['The bird will not know it is eating me.','Once it has been eaten, none of it can be given back.','My cells may go on growing after I die.','I am doing this for a bird that owes me nothing.'];
-function consent(){let n=0;EV.line=0;EV.sign='';EV.go('chair');
+function consent(){B.rewind=false;$('#bk-prev').hidden=false;let n=0;EV.line=0;EV.sign='';EV.go('chair');
   (function next(){file('f-co',`${n} of ${SAY.length}`);EV.line=n;
     if(n===SAY.length){file('f-co','Agreed');return later(sign,1200)}
     screen(3,`<span class="bk-count">${n+1} of ${SAY.length}${n?'':'. Each yes brings the needle closer.'}</span><h2>${SAY[n]}</h2><div class="bk-go"><button class="btn"><span>I understand</span></button></div>`);
     const b=main.querySelector('button');b.focus({preventScroll:true});b.onclick=()=>{lock();n++;later(next,n===SAY.length?0:420)}})()}
 /* the last step. The signature is the sample: how fast and how steadily the hand moves is kept, its shape is not. */
-function sign(){
+function sign(){mark(sign);
   const touch=matchMedia('(pointer:coarse)').matches;
-  EV.go('chair');EV.line=4;screen(4,`<div class="bk-sign"><h2>Sign, and it begins.</h2><p>Draw your signature with your ${touch?'finger':'mouse'}. The needle is waiting for it.</p>
+  EV.go('chair');EV.line=4;EV.sign='';screen(4,`<div class="bk-sign"><h2>Sign, and it begins.</h2><p>Draw your signature with your ${touch?'finger':'mouse'}. The needle is waiting for it.</p>
     <div class="bk-pad"><canvas id="pad" tabindex="0" aria-label="Signature box. You can also draw with the arrow keys."></canvas></div>
     <p class="bk-keep"><b>Nothing is sent.</b> Your signature stays in this browser.</p>
     <div class="bk-go"><button class="btn" id="sig-ok" disabled><span>Sign</span></button><button class="textlink" id="sig-clear">Clear</button><button class="textlink" id="sig-no">I’d rather not</button></div></div>`);
@@ -979,7 +998,7 @@ function sign(){
     fit($('#f-sig').getContext('2d'),B.sig,0,0,240,96);
     B.hand=hand;B.no=window.efQuill.numberOf(hand);$('#bk-no').textContent=$('#f-no').textContent=B.no;
     /* the needle comes down to the skin, and stops */
-    lock();EV.nest();EV.sign='go';later(()=>$('.bk').classList.add('watch'),250);later(()=>EV.sign='stop',2700);later(notToday,4300)};
+    lock();settle();efOne.keep(ticketOf(B));EV.nest();EV.sign='go';later(()=>$('.bk').classList.add('watch'),250);later(()=>EV.sign='stop',2700);later(notToday,4300)};
   cv.onpointerdown=e=>{if(B.signed||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);pen++;last=at(e);line(last,[last[0]+.1,last[1]],e.timeStamp)};
   cv.onpointermove=e=>{if(!last||B.signed)return;for(const q of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]){const p=at(q);line(last,p,q.timeStamp);last=p}};
   cv.onpointerup=cv.onpointercancel=()=>last=null;
@@ -988,12 +1007,12 @@ function sign(){
   ok.onclick=accept;$('#sig-clear').onclick=reset;$('#sig-no').onclick=refuse;
   reset();cv.focus({preventScroll:true})}
 function hush(){$('.bk').classList.remove('watch')}
-function refuse(){EV.sign='stop';screen(4,`<h2>You keep all of you.</h2><p>Nothing is booked, and nothing was kept.</p><div class="bk-go"><button class="btn" data-f><span>See what would happen</span></button><button class="textlink" data-x>Close</button></div>`);wire()}
+function refuse(){EV.sign='stop';B.none=true;settle();screen(4,`<h2>You keep all of you.</h2><p>Nothing is booked, and nothing was kept.</p><div class="bk-go"><button class="btn" data-f><span>See what would happen</span></button><button class="textlink" data-x>Close</button></div>`);wire()}
 /* she puts the needle down. What was signed is a promise for a day that has not come yet */
 function notToday(){hush();EV.say('Not today.');screen(4,`<h2>“Not today.”</h2><p>“I’ll see you on <b>${B.long}</b>, at ${B.time}. Bring your ticket, and bring that arm.”</p><div class="bk-go"><button class="btn" data-t><span>Take my ticket</span></button></div>`);
-  const b=main.querySelector('[data-t]');b.focus({preventScroll:true});b.onclick=()=>{efOne.keep(ticketOf(B));choose()}}
+  const b=main.querySelector('[data-t]');b.focus({preventScroll:true});b.onclick=choose}
 /* the buttons that several screens share */
-function wire(){const on=(q,f)=>main.querySelectorAll(q).forEach(b=>b.onclick=f);on('[data-x]',closeModal);on('[data-f]',()=>{const own=!!efOne.ticket;closeModal();showView('details');setTimeout(()=>window.efTrip&&window.efTrip.follow(own),650)});on('[data-p]',printTicket);on('[data-s]',()=>saveTicket(B.canvas,B.no));on('[data-c]',calendar);on('[data-g]',()=>open(googleDay(),'_blank','noopener'));on('[data-w]',()=>openKeep('#cfg',true));on('[data-l]',leave);on('[data-q]',cancel);const f=main.querySelector('.btn');f&&f.focus({preventScroll:true})}
+function wire(){const on=(q,f)=>main.querySelectorAll(q).forEach(b=>b.onclick=f);on('[data-x]',()=>closeModal());on('[data-f]',()=>{const own=!!efOne.ticket;closeModal(()=>{showView('details');setTimeout(()=>window.efTrip&&window.efTrip.follow(own),650)})});on('[data-p]',printTicket);on('[data-s]',()=>saveTicket(B.canvas,B.no));on('[data-c]',calendar);on('[data-g]',()=>open(googleDay(),'_blank','noopener'));on('[data-w]',()=>openKeep('#cfg',true));on('[data-l]',leave);on('[data-q]',cancel);const f=main.querySelector('.btn');f&&f.focus({preventScroll:true})}
 const away=()=>Math.max(0,Math.round((B.on-new Date().setHours(0,0,0,0))/864e5)).toLocaleString('en-US');
 const nestOn=(x,y,z)=>{EV.go('nest');const n=EV.nest();if(n){n.eye=x===undefined?null:[x,y,z];n.talk=x===undefined}return n};
 /* the choice: it is yours to take home, and the vulture has already seen it */
@@ -1017,7 +1036,7 @@ function leave(){if(B.going)return;B.going=true;const run=B,live=()=>run===B&&mo
 function gone(){nestOn();$('.bk').classList.remove('let');
   screen(4,`<div class="bk-gone"><h2>It has your ticket now.</h2><p>You are still booked for <b>${B.long}, ${B.time}</b>. That is ${away()} days from now.</p>
     <div class="bk-go"><button class="btn" data-f><span>See what will happen to me</span></button><button class="btn ghost" data-c><span>Put the day in my calendar</span></button><span class="bk-more"><button class="textlink" data-g>Google Calendar</button><button class="textlink" data-q>Cancel my visit</button><button class="textlink" data-x>Close</button></span></div></div>`);$$('#bk-steps li').forEach(l=>l.className='done');wire()}
-function cancel(){const left=B.left;efOne.keep(null);EV.go('room');screen(0,`<h2>Your visit is cancelled.</h2><p>${left?'The vulture keeps the paper.':'If you printed your ticket, tear it up. Or keep the drawing. It is still yours.'}</p><div class="bk-go"><button class="btn" data-n><span>Book again</span></button><button class="textlink" data-x>Close</button></div>`);main.querySelector('[data-n]').onclick=()=>openModal();main.querySelector('[data-x]').onclick=closeModal;focusFirst()}
+function cancel(){const left=B.left;B.none=true;efOne.keep(null);EV.go('room');screen(0,`<h2>Your visit is cancelled.</h2><p>${left?'The vulture keeps the paper.':'If you printed your ticket, tear it up. Or keep the drawing. It is still yours.'}</p><div class="bk-go"><button class="btn" data-n><span>Book again</span></button><button class="textlink" data-x>Close</button></div>`);main.querySelector('[data-n]').onclick=()=>closeModal(()=>openModal());main.querySelector('[data-x]').onclick=()=>closeModal();focusFirst()}
 /* what this browser keeps of a visit, and back again */
 const ticketOf=b=>({no:b.no,on:[b.on.getFullYear(),b.on.getMonth(),b.on.getDate()],long:b.long,slot:b.slot,time:b.time,name:b.name,clinic:{n:b.clinic.n,km:b.clinic.km},st:STATIONS.indexOf(b.st),here:{la:Math.round(b.here.la*10)/10,lo:Math.round(b.here.lo*10)/10},hand:b.hand,sig:b.sig?b.sig.toDataURL():b.sigUrl||null,left:b.left||0});
 function fromTicket(t){const b={...t,on:new Date(...t.on),st:STATIONS[t.st],signed:true,sig:null,sigUrl:t.sig};if(t.sig){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);b.sig=c};im.src=t.sig}return b}
@@ -1034,7 +1053,7 @@ let leaf=null,map=null,layer=null;
 function loadMap(){return leaf||(leaf=new Promise((ok,no)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>ok(window.L);s.onerror=()=>{leaf=null;no()};document.head.appendChild(s)}))}
 function dropMap(){if(map){map.remove();map=layer=null}}
-function clinic(){EV.go('room');
+function clinic(){mark(clinic);EV.go('room');
   B.clinics=B.clinics||clinics(B.here);
   screen(0,`<p class="bk-sim"><b>Simulation</b>This visit is fictional. No accounts are looked up, and your answers never leave this window. If we want to keep anything, we’ll ask you first.</p><h2>Book your visit.</h2><p>Pick a clinic for 2034. The map is real. The clinics are invented.</p>
     <div class="bk-map" id="map"></div>
@@ -1070,7 +1089,7 @@ function clinic(){EV.go('room');
 /* the date moves if an answer means waiting */
 const longDay=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'}).replace(',',''),dayName=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''),openDay=d=>{while(!(d.getDay()%6))d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);return d};
 function setDate(){if(!B.day)return;const d=openDay(new Date(2034,0,B.day.getDate()+B.wait));B.on=d;B.long=longDay(d);B.slot=`${dayName(d)}, ${B.time}`;file('f-vi',B.slot,B.wait>0)}
-function visit(){
+function visit(){mark(visit);EV.go('room');
   const days=[];let d=new Date(2034,0,10);while(days.length<3){d=openDay(d);days.push(d);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}
   const times=[['09:20','13:40'],['10:40','16:10'],['11:00','17:30']];
   screen(0,`<h2>Pick a time.</h2><p>${B.clinic.n} has these openings.</p>
@@ -1080,7 +1099,7 @@ function visit(){
   /* the light in the room and the clock on the wall follow the time you pick */
   const sync=()=>{main.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!B.day&&b.dataset.t===B.time));$('#bk-book').disabled=!B.day;if(B.day){const[h,m]=B.time.split(':');EV.hour=+h+m/60;setDate()}};
   main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{B.day=days[+b.dataset.d];B.time=b.dataset.t;sync()});
-  $('#bk-name').value=B.name;sync();$('#bk-back').onclick=clinic;focusFirst();$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();ask(0)}}
+  $('#bk-name').value=B.name;sync();$('#bk-back').onclick=prev;focusFirst();$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();ask(0)}}
 
 /* a drawn stand-in for a body scan: nothing is measured, every number is invented */
 function figure(){const r=efBird.seeded(5),P=[],cap=(a,b,rx,rz,n)=>{for(let i=0;i<n;i++){const t=r(),q=r()*6.283;P.push([a[0]+(b[0]-a[0])*t+Math.cos(q)*rx,a[1]+(b[1]-a[1])*t,Math.sin(q)*rz])}};
@@ -1106,6 +1125,7 @@ function findings(drug){
   for(let i=f.length-1;i>0;i--){const j=rand(0,i);[f[i],f[j]]=[f[j],f[i]]}return f}
 function assess(){
   const bad=k=>$('#f-q'+k).classList.contains('bad'),drug=bad(1)?30:bad(0)?14:0;
+  mark(consent);/* Back from the chair returns to the station, and Back from the signature to the chair: nobody is scanned twice */
   B.score=(B.wait?82:91)+Math.floor(Math.random()*7);
   const rows=[['Drug residue',drug?`Clears in ${drug} days`:'None expected'],['Lead',bad(2)?'Test needed':'Low risk'],
     ['Cell growth',`About ${190+Math.floor(Math.random()*40)} meals`],['Station match',B.st.n],['Taste','Vultures don’t say']];
@@ -1114,7 +1134,8 @@ function assess(){
     <p class="bk-sim"><b>Simulation</b>No camera, body scan or account lookup is running. We cannot see your Instagram or anything else. Every finding and score here is made up.</p>
     <div class="bk-stage"><canvas id="scan" aria-hidden="true"></canvas>${finds.map(f=>`<p class="bk-an ${f.pos}${f.flag?' flag':''}"><b>${f.src}</b><span></span></p>`).join('')}</div>
     <dl class="bk-metrics">${rows.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>
-    <div class="bk-score"><span id="ai-n">0</span><small>% donor match</small><div class="bk-bar"><i id="ai-bar"></i></div></div></div>`);
+    <div class="bk-score"><span id="ai-n">0</span><small>% donor match</small><div class="bk-bar"><i id="ai-bar"></i></div></div><p class="bk-skip"><button type="button" class="textlink" id="ai-skip">Skip the scan</button></p></div>`);
+  $('#ai-skip').onclick=()=>{timers.forEach(clearTimeout);timers=[];consent()};later(()=>{const b=$('#ai-skip');b&&b.classList.add('on')},3000);
   const cv=$('#scan'),g=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),pts=figure(),cells=$$('.bk-metrics div'),notes=$$('.bk-an'),run=B,
     narrow=matchMedia('(max-width:760px)').matches,born=[],when=finds.map((f,i)=>.05+i*.158+Math.random()*(narrow?.02:.07));
   const W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
@@ -1232,17 +1253,24 @@ function printTicket(){
   (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>window.print())}
 
 window.openModal=openModal;
-function openModal(o={}){closeKeep();lastFocus=document.activeElement;window.efLand&&window.efLand();
-  B={sig:null,here:guess(),clinic:null,clinics:null,no:'New donor',wait:0,pre:o.station,name:'',slot:'',day:null,time:'',signed:false};
-  Object.assign(EV,{on:true,live:false,quiet:false,clinic:'',hour:null,file:[],talkEnd:0,act:{k:''},line:0,sign:'',took:false,card:false});EV.rev++;EV.go('room');EV.need();$('.bk').classList.remove('watch');
-  $('#bk-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-no').textContent=B.no;
-  $('#f-sig').getContext('2d').clearRect(0,0,240,96);$('#bk-push').classList.remove('on');
-    modal.classList.add('on');document.documentElement.style.overflow='hidden';if(efOne.ticket)again();else clinic()}
+function openModal(o={}){if(keep.classList.contains('on'))return closeKeep(()=>openModal(o));if(!modal.classList.contains('on')){lastFocus=document.activeElement;held=scrollY}window.efLand&&window.efLand();
+  const half=B&&!B.signed&&!B.none&&B.trail.length>1&&!efOne.ticket?B:null;Object.assign(EV,{on:true,live:false,quiet:false,talkEnd:0,act:{k:''},line:0,sign:'',card:false});$('.bk').classList.remove('watch');$('#bk-push').classList.remove('on');
+  if(!half){B={sig:null,here:guess(),clinic:null,clinics:null,no:'New donor',wait:0,pre:o.station,name:'',slot:'',day:null,time:'',signed:false,trail:[]};Object.assign(EV,{clinic:'',hour:null,file:[]});
+    $('#bk-no').textContent=$('#f-no').textContent=B.no;$$('.bk-file dd').forEach(d=>{d.textContent='';d.className=''});$('#f-sig').getContext('2d').clearRect(0,0,240,96)}
+  B.base=here();EV.rev++;EV.go('room');EV.need();modal.classList.add('on');guard();document.documentElement.style.overflow='hidden';
+  if(efOne.ticket)return again();if(!half)return clinic();
+  /* closed half way: everything is still filled in, and Back still works */
+  const T=B.trail;B.trail=[];if(o.station!=null&&!B.st)B.pre=o.station;T.forEach(f=>{B.trail.push(f);history.pushState({bk:here()+1},'')});B.rewind=true;T.at(-1)();$('#bk-prev').hidden=false;
+  const p=$('#bk-push');p.innerHTML='<b>Eternal Flight<span>now</span></b>You were half way. We kept your place. <button type="button" class="textlink">Start again</button>';p.classList.add('on');p.querySelector('button').onclick=()=>{p.classList.remove('on');B.none=true;closeModal(()=>openModal(o))};setTimeout(()=>p.classList.remove('on'),9000)}
 /* booked already: the ticket is still here, or the vulture has it */
-function again(){B=fromTicket(efOne.ticket);$('#bk-no').textContent=$('#f-no').textContent=B.no;B.left?gone():taken(false)}
-function closeModal(){dropMap();hush();$('.bk').classList.remove('let');EV.on=false;document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
+function again(){const base=B.base;B=fromTicket(efOne.ticket);B.base=base;B.trail=[];mark(again);$('#bk-no').textContent=$('#f-no').textContent=B.no;B.left?gone():taken(false)}
+function shut(){dropMap();hush();$('.bk').classList.remove('let');EV.on=false;document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');guard();document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
+function closeModal(then){if(!modal.classList.contains('on')){then&&then();return}const n=here()-(B&&B.base||0);shut();unwind(n,then)}
+$('#bk-prev').onclick=prev;guard();
+/* reloaded in the middle of a booking: the steps are gone, so their entries go too */
+if(history.state&&(history.state.bk||history.state.keep))unwind(here()+(history.state.keep?1:0));
 $$('[data-open]').forEach(b=>{b.addEventListener('click',()=>openModal());/* the room is made ready while the hand is still on its way */b.addEventListener('pointerenter',()=>EV.need(),{once:true})});
-$('[data-close]').onclick=closeModal;{let down=null;modal.addEventListener('pointerdown',e=>down=e.target,true);modal.onclick=e=>{if(e.target===modal&&down===modal)closeModal()}}
+$('[data-close]').onclick=()=>closeModal();{let down=null;modal.addEventListener('pointerdown',e=>down=e.target,true);modal.onclick=e=>{if(e.target===modal&&down===modal)closeModal()}}
 document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
   if(e.key==='Escape'&&!keep.classList.contains('on'))closeModal()});
 
