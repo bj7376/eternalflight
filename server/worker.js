@@ -1,7 +1,8 @@
-/* Eternal Flight: the one real thing behind the site.
-   A single vulture is kept here. Every person who signs gives it one feather, and it has room for 72.
-   What is kept for each feather: its number, the time, the station that was chosen, and how the hand moved
-   (48 speeds and one figure for trembling). No name, no answers, no address, no picture of the signature. */
+/* Eternal Flight: the tickets on the floor.
+   A visitor who has booked can take the ticket home, and then nothing comes here, or leave it for the vulture to play with.
+   What is kept for each ticket that was left: its number in line, the time, the station that was chosen, and how the hand moved while signing
+   (48 speeds and one figure for trembling). The drawing on the ticket is made from that. No name, no answers, no address, no picture of the signature.
+   The table is still called feathers: before 31 December 2026 the same record was shown as a feather on the bird. */
 import {DurableObject} from 'cloudflare:workers';
 const SEATS=72,BARS=48;
 const json=(o,status=200,h={})=>new Response(JSON.stringify(o),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff',...h}});

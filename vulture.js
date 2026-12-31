@@ -111,6 +111,8 @@ export function beat(p,ph,amp){const s=Math.sin(ph),c=Math.cos(ph),up=Math.max(0
 
 export const DIVE=pose({...SOAR,fold:.40,flexWrist:.30,lift:.05,mid:-.05,tip:-.05,sweep:-.1,fan:.35,tailFan:.08,neck:[.75,.45,.05,-.15],headPitch:-.10,flex:.2});
 const h1=x=>{const s=Math.sin(x*91.7)*4375.85;return s-Math.floor(s)},glance=(t,s,gap)=>{const i=Math.floor(t/gap),k=smooth(0,.16,(t/gap)%1);return lerp(h1(i-1+s*7)-.5,h1(i+s*7)-.5,k)};
+/** Wings held open to the sun, as vultures do after a cold night. */
+export const SUNNING=pose({...STAND,pitch:.80,fold:.05,lift:.02,mid:-.10,tip:-.12,sweep:.02,twist:.18,fan:1,tailFan:.55,tailPitch:.30,neck:[1.0,1.3,1.0,.5],headPitch:-.12});
 /** Standing about: breathing, sudden looks, small shifts of weight. */
 export function resting(t,s=0,out=pose()){mixPose(STAND,STAND,0,out);out.breath=Math.sin(t*1.5+s);const a=glance(t,s,1.7),b=glance(t,s+3,2.6),u=Math.sin(t*.4+s*2);out.headYaw=a*2.1;out.neckYaw=a*.75;out.headPitch+=b*.45;out.headRoll=glance(t,s+9,3.1)*.5;for(let i=0;i<4;i++)out.neck[i]+=b*.16*(i-1)+out.breath*.012;out.pitch+=u*.03;out.y=-.006+u*.006;const sh=smooth(.93,.965,(t*.09+s*.31)%1)*(1-smooth(.97,1,(t*.09+s*.31)%1));out.fold=1-sh*.16;out.lift+=sh*.25;out.tailTwist=sh*Math.sin(t*22)*.2;return out}
 /** At the food: down, a few hard pulls, then up to look round. */
@@ -126,7 +128,7 @@ const _o=[0,0],_oa=[0,0],_ob=[0,0];
 export function aimBeak(P,y,z){let a=0,b=0;for(let k=0;k<9;k++){beakAt(P,a,b,_o);const ey=y-_o[0],ez=z-_o[1];if(Math.abs(ey)+Math.abs(ez)<.0004)break;beakAt(P,a+.01,b,_oa);beakAt(P,a,b+.01,_ob);
     const ay=(_oa[0]-_o[0])*100,az=(_oa[1]-_o[1])*100,by=(_ob[0]-_o[0])*100,bz=(_ob[1]-_o[1])*100,l=.00002,aa=ay*ay+az*az+l,bb=by*by+bz*bz+l,ab=ay*by+az*bz,ga=ay*ey+az*ez,gb=by*ey+bz*ez,D=aa*bb-ab*ab;a+=clamp((ga*bb-gb*ab)/D,-.5,.5);b+=clamp((gb*aa-ga*ab)/D,-.5,.5);b=clamp(b,-1.5,1.5)}
   for(let i=0;i<4;i++)P.neck[i]+=a+b*(i-1.5)/1.5;beakAt(P,0,0,_o);return Math.hypot(y-_o[0],z-_o[1])}
-const BITE=3.0,GRAB=pose({...FEED,pitch:-.17,fold:.96,neck:[.05,-.45,-1.0,-1.25],headPitch:-1.22,foot:[[.088,-.355,.045],[-.082,-.355,.115]],y:-.040});
+export const GRAB=pose({...FEED,pitch:-.17,fold:.96,neck:[.05,-.45,-1.0,-1.25],headPitch:-1.22,foot:[[.088,-.355,.045],[-.082,-.355,.115]],y:-.040});const BITE=3.0;
 /** Which bite this is. */
 export const biteNo=(t,s=0)=>Math.floor((t+s*1.3)/BITE);
 /** How many mouthfuls are gone after t seconds. */

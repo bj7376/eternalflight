@@ -1,4 +1,5 @@
 /* "Try it on": one shoulder and arm, sculpted from anatomy, drawn by the same renderer as every other scene on the site. */
+import {quill,numberOf,SAMPLE} from './quill.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {view,drawView,makeEnv,shared,quality,stage,clamp,lerp,smooth} from './gfx.js';
@@ -100,7 +101,9 @@ function plume(c,L,wl,wr,bend,seed0,lw=1){let sd=seed0;const r=()=>(sd=(sd*16807
   const n=Math.round(L/7.2);for(const s of[-1,1]){let gap=0;for(let i=0;i<n;i++){const t=.13+.86*i/n;if(gap>0){gap--;continue}if(r()<.028){gap=2+Math.floor(r()*2)}const w=(s<0?wl:wr)*Math.pow(Math.sin(Math.min(1,(t-.09)*1.12)*Math.PI*.5),.55)*Math.pow(Math.max(0,1-Math.pow(t,5.5)),.6)*(.95+r()*.07),[x,y]=sp(t);c.lineWidth=(1.7+r()*.9)*lw;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+s*w*.52,y-w*.24,x+s*w,y-w*(.74+r()*.05));c.stroke()}}
   /* down at the base */
   c.lineWidth=1.3*lw;for(let i=0;i<16;i++){const t=.045+.1*r(),[x,y]=sp(t),s=r()<.5?-1:1;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+s*14,y-6,x+s*(20+r()*16),y+12*(r()-.3),x+s*(26+r()*22),y-14+r()*26);c.stroke()}}
-const DRAW={feather(c){c.save();c.translate(-150,300);c.rotate(.50);plume(c,690,70,104,-26,91,1);c.restore()},
+/* the feather is the one on the ticket, with its ring around the dot */
+const hand=()=>window.efHandNow||SAMPLE;
+const DRAW={feather(c){c.save();c.rotate(.16);quill(c,492,hand(),{hole:2.1,fine:.82});c.restore()},
   wings(c){/* a vulture seen from below: broad arms, seven fingered primaries on each side, short tail */
     for(const s of[-1,1]){c.save();c.scale(s,1);for(let i=0;i<7;i++){const a=lerp(1.16,2.42,i/6),q=[lerp(262,246,i/6),lerp(-66,-14,i/6)];c.save();c.translate(q[0],q[1]);c.rotate(a);plume(c,[196,222,230,222,204,182,160][i],9+i*1.1,17+i*1.4,-9,31+i*7,.62);c.restore()}
       for(let i=0;i<13;i++){const x=lerp(262,34,i/12);c.save();c.translate(x,lerp(18,-2,i/12)-26+Math.sin(i/12*Math.PI)*-10);c.rotate(Math.PI*lerp(.90,1.0,i/12));plume(c,lerp(150,112,i/12),11,14,-3,131+i*3,.58);c.restore()}
@@ -111,11 +114,11 @@ const DRAW={feather(c){c.save();c.translate(-150,300);c.rotate(.50);plume(c,690,
     c.beginPath();c.ellipse(0,-116,8,12,0,0,7);c.fill();c.beginPath();c.moveTo(-5,-122);c.quadraticCurveTo(0,-146,3,-134);c.lineTo(5,-122);c.fill()},
   number(c){c.font='500 104px "IBM Plex Mono", monospace';c.textAlign='center';c.textBaseline='middle';const t=st.num.toUpperCase().slice(0,16),w=c.measureText(t).width,k=Math.min(1,900/w);c.scale(k,k);c.fillText(t,0,96)}};
 let inked='';const drawn=new Map();
-function ink(){const id=st.mark==='number'?'number:'+st.num:st.mark;if(st.mark==='dot'||id===inked)return;inked=id;let px=drawn.get(id);
+function ink(){const id=st.mark==='number'?'number:'+st.num:st.mark==='feather'?'feather:'+numberOf(hand()):st.mark;if(st.mark==='dot'||id===inked)return;inked=id;let px=drawn.get(id);
   if(!px){const c=document.createElement('canvas');c.width=c.height=DN;const g=c.getContext('2d',{willReadFrequently:true}),k=DN/1024;g.fillStyle='#000';g.fillRect(0,0,DN,DN);g.setTransform(k,0,0,k,DN/2,DN/2);g.fillStyle=g.strokeStyle='#fff';DRAW[st.mark](g);
-    const d=g.getImageData(0,0,DN,DN).data;px=new Uint8Array(DN*DN);for(let y=0;y<DN;y++){const o=(DN-1-y)*DN,q=y*DN*4;for(let x=0;x<DN;x++)px[o+x]=d[q+x*4]}c.width=c.height=0;if(st.mark!=='number')drawn.set(id,px)}
+    const d=g.getImageData(0,0,DN,DN).data;px=new Uint8Array(DN*DN);for(let y=0;y<DN;y++){const o=(DN-1-y)*DN,q=y*DN*4;for(let x=0;x<DN;x++)px[o+x]=d[q+x*4]}c.width=c.height=0;if(st.mark!=='number'&&st.mark!=='feather')drawn.set(id,px)}
   decal.image.data=px;decal.needsUpdate=true}
-function draw(){const S=STAGES[st.t];U.uAt.value.set(st.u*TAU,-.2+3*st.v);U.uSize.value=1.15*st.s*(st.mark==='number'?1.1:st.mark==='wings'?1.12:.98);U.uHeal.value=S.heal;U.uAge.value=S.age;U.uInk.value=st.mark==='dot'?0:S.ink;
+function draw(){const S=STAGES[st.t];U.uAt.value.set(st.u*TAU,-.2+3*st.v);U.uSize.value=1.15*st.s*(st.mark==='number'?1.1:st.mark==='wings'?1.12:1.22);U.uHeal.value=S.heal;U.uAge.value=S.age;U.uInk.value=st.mark==='dot'?0:S.ink;
   const sc=new THREE.Color(st.skin);skin.color.copy(sc).multiplyScalar(.66);hair.material.color.copy(sc).multiplyScalar(.30);
   U.uSoft.value=S.blur/1.4;ink();
   const d=$('#cfgday');if(d.textContent!==S.d){d.textContent=S.d;d.classList.remove('tick');void d.offsetWidth;d.classList.add('tick')}$('#c-tl').textContent=S.l}
@@ -143,6 +146,7 @@ let typing=0;$('#c-num').addEventListener('input',e=>{st.num=e.target.value||' '
 for(const[id,k]of[['#c-v','v'],['#c-u','u'],['#c-s','s'],['#c-t','t']])$(id).addEventListener('input',e=>{st[k]=+e.target.value;draw();if(k==='u'||k==='v')turnToMark()});
 $('#c-reset').onclick=()=>{goal={p:HOME.p.clone(),t:HOME.t.clone()};poke()};
 $('#c-save').onclick=()=>{drawView(vw,performance.now(),true);const a=document.createElement('a');a.download='eternal-flight-mark.png';a.href=vw.c.toDataURL('image/png');a.click();const b=$('#c-save');b.textContent='Saved';setTimeout(()=>b.textContent='Save a picture',1600)};
+window.efRedraw=()=>{inked='';draw()};
 $('#c-use').onclick=()=>window.openModal&&window.openModal();
 (document.fonts?document.fonts.load('500 40px "IBM Plex Mono"').catch(()=>{}):Promise.resolve()).then(()=>{draw();$('#cfgload').remove()});
 window.efArm={st,draw,cam,ctl,view:vw,turnToMark,set goal(g){goal=g}};

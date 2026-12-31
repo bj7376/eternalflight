@@ -12,8 +12,6 @@ const makeEnv=(r,o)=>bakeWorld(r,{...o,top:grey(o.top),mid:grey(o.mid),low:grey(
 import {walk as stride3,idle,gaze,still,blend} from './people.js';
 import {Route,body,reach,look,grip,grip as close,track,during} from './act.js';
 import {Meal,dine,served} from './feast.js';
-import {Plumage,SUNNING} from './plumage.js';
-import {ago} from './onebird.js';
 import {trip} from './trip.js';
 import {places} from './places.js';
 let quick=true;const fine=(hi,lo)=>quality.tier>1&&!quick?hi:Math.max(8,Math.round(lo*quality.by(1,.7,.5,1)));/* mesh detail, by what the machine can take */
@@ -78,9 +76,9 @@ const box=air.firstElementChild,stick=crt.querySelector('.crt-stick'),tv=crt.que
 /* ---- the bird, alone on a clear background ---- */
 const scene=new THREE.Scene();scene.environment=ENV.studio;const cam=new THREE.PerspectiveCamera(18,1,.5,60),SPAN=3.4,DIST=SPAN/2/Math.tan(9*Math.PI/180),turnG=new THREE.Group();scene.add(turnG);
 const key=keyLight(scene,0xfff0dc,3.2,[-3,5,5]),rim=keyLight(scene,0xcfdcff,2.4,[4,3,-5]);
-let v=null;bird(turnG,{lod:()=>quality.tier>=2?0:quality.pocket>1?2:1,shadow:false,env:1.15,given:true},b=>{v=b;coat=new Plumage(b);coat.s.U.uDense.value=1.7;coat.s.U.uGhost.value=1.6;dress()});
-/* it wears the feathers people gave. Point at it and it opens its wings, as vultures do to warm up in the sun */
-let coat=null,opened=0,shown=-1,peek=0;const cap=document.getElementById('perchcap'),SUN=V(-.25,.55,-1).normalize(),dress=()=>{const F=window.efOne;if(coat&&F&&(F.data||F.failed)){const d=F.data||{feathers:[],total:0};coat.wear(d.feathers,d.total,F.mine&&F.mine.n)}};window.efOne&&window.efOne.on(dress);
+let v=null;bird(turnG,{lod:()=>quality.tier>=2?0:quality.pocket>1?2:1,shadow:false,env:1.15},b=>{v=b});
+/* point at it and it opens its wings, as vultures do to warm up in the sun */
+let opened=0,peek=0;const cap=document.getElementById('perchcap');
 /* ---- where everything is ---- */
 let W=1,H=1,top=1,s0=.5,tx0=0,ppmMax=200,size0=700;
 function measure(){W=document.documentElement.clientWidth;H=innerHeight;top=crt.getBoundingClientRect().top+scrollY-BAR;
@@ -131,33 +129,31 @@ view(box,{scene,cam,over:()=>S.air>.01||d>0||Math.abs(scrollY-sy)>1,still:2,post
   /* sitting: it watches the pointer, in quick bird-like turns */
   const near=A<.02&&mx!==null&&S.ppm&&Math.abs(mx-S.x)<(opened>.4?1.35:.34)*S.ppm&&Math.abs(my-S.y+.05*S.ppm)<.46*S.ppm&&my>BAR;
   /* it does this by itself too, each time it starts to call */
-  S.near=near;if(coat&&A<.02&&!document.hidden)peek+=dt;const at=(peek-.9)%23,own=peek>.9&&(at>.5&&at<9.3||at>15.4&&at<22);/* open whenever it talks about its feathers */opened=damp(opened,(near||own)&&A<.02?1:0,near||own?3.6:2.4,dt);
+  S.near=near;if(A<.02&&!document.hidden)peek+=dt;const at=(peek-.9)%23,own=peek>.9&&at>.5&&at<4.2;/* it opens them when it calls out */opened=damp(opened,(near||own)&&A<.02?1:0,near||own?3.6:2.4,dt);
   VU.resting(t*.8,2,rest);if(mx!==null){const ty=clamp(wrapA(Math.atan((mx-S.x)/420)-REST),-1.7,1.7),tp=clamp((S.y-my)/900,-.5,.35);if(Math.abs(ty-lookX)>.16)lookX=ty;lookY=damp(lookY,tp,6,dt);S.hx=damp(S.hx||0,lookX,13,dt);rest.headYaw=S.hx*.66+rest.headYaw*.12;rest.neckYaw=S.hx*.34;rest.headPitch+=lookY*.7}if(nod<.7)rest.headPitch+=Math.sin(nod/.7*Math.PI)*.30;
   /* flying: turning right, away from us, then straight at the screen */
   const kt=smooth(.10,.86,S.k),bank=-Math.sin(kt*Math.PI)*.55*(1-back);S.bank=damp(S.bank,bank,6,dt);
   const dive=smooth(.18,.55,d)*(1-smooth(.80,1,d)),flap=lerp(.85,.55,smooth(.2,.8,S.k))*(1-dive);ph+=dt*lerp(8.2,10.5,smooth(.5,0,A));
-  if(opened>.003)VU.mixPose(rest,SUNNING,ease(opened),rest);
+  if(opened>.003)VU.mixPose(rest,VU.SUNNING,ease(opened),rest);
   VU.mixPose(rest,VU.FLARE,smooth(0,.5,A),up);VU.beat(up,ph,smooth(.08,.4,A)*.9);
   VU.flying({bank:S.bank,turn:S.bank,dive,flap,phase:ph,t},fly);VU.mixPose(up,fly,smooth(.4,1,A),out);out.tuck=smooth(.35,1,A);
   turnG.rotation.y=lerp(REST,-Math.PI,kt)+Math.PI*back*smooth(.12,.35,S.k);v.rotation.set(-.10*A*(1-dive)+.12*dive,0,-S.bank*A,'ZXY');v.position.y=0;v.apply(out,t,.005+A*.008);
-  if(!coat)return;v.updateMatrixWorld(true);cam.updateMatrixWorld();coat.sun(SUN,cam);coat.turn(dt);
-  let i=-1;if(near&&opened>.6)i=coat.pick((mx-S.x)/S.z+size0/2,(my-S.y)/S.z+size0/2,cam,size0,size0,20);coat.point(i,dt);
-  shown=i;talk(dt)}});
+  talk(dt)}});
 /* ---- the bird calls out to whoever is passing: what it is, who is on it, and what to do next ---- */
 let line='',nod=9;const words=cap.querySelector('p'),act=cap.querySelector('button'),BEAT=[4.4,5.2,5.4,8],CYCLE=BEAT.reduce((a,b)=>a+b);
-function calls(){const F=window.efOne,d=F&&F.data,n=d?d.total:-1,m=F&&F.mine&&F.mine.n;
-  if(m)return n-m<72?['You are one of my feathers now.','You stay until 72 more people come.','Come and find yourself.']:['Your feather has fallen.','72 people came after you.','Thank you for flying with me.'];
-  return['Hey. You look healthy.','Hunger broke my feathers. The clear ones are only spares.','Could I have a piece of you? A small one.',
-    n<1?'Feed me, and a real feather grows back. That one is you.':n<72?`${n===1?'One person has':n+' people have'}. Each one grew me a real feather.`:'72 people have. Every feather you see is one of them.']}
-function talk(dt){const F=window.efOne,mine=F&&F.mine;let s='';
-  if(shown>=0){const f=coat.at[shown];s=f.spare?'This one is a spare. Yours would grow here.':mine&&f.n===mine.n?'This one is you.':`This one is a person. They fed me ${ago(f.t)}.`}
-  else if(peek>.9){let c=(peek-.9)%CYCLE,k=0;while(c>BEAT[k])c-=BEAT[k++];{const all=calls();s=all[Math.min(k,all.length-1)]}}
-  if(s!==line){const quiet=shown>=0;line=s;words.textContent=s;words.classList.remove('in');void words.offsetWidth;words.classList.add('in');if(!quiet)nod=0;const b=mine?'Find my feather':'Take a piece of me';if(act.textContent!==b)act.textContent=b;act.classList.add('on')}
+function calls(){const F=window.efOne,d=F&&F.data,n=d?Math.min(72,d.total):0,t=F&&F.ticket;
+  if(t)return t.left?['Your ticket tastes of nothing.','I like it anyway.','See you in 2034. Bring the arm.']:['You have a ticket. I saw it.','I like paper.','See you in 2034. Bring the arm.'];
+  return['Hey. You look healthy.','I have not eaten since Tuesday.','Could I have a piece of you? A small one.',
+    n<1?'You can book it for 2034. No hurry.':`${n===1?'One person':n+' people'} left me their tickets. I can’t read. I like the paper.`]}
+function talk(dt){const F=window.efOne,mine=F&&F.ticket;let s='';
+  if(peek>.9){let c=(peek-.9)%CYCLE,k=0;while(c>BEAT[k])c-=BEAT[k++];{const all=calls();s=all[Math.min(k,all.length-1)]}}
+  if(s!==line){line=s;words.textContent=s;words.classList.remove('in');void words.offsetWidth;words.classList.add('in');nod=0;const b=mine?'See my ticket':'Take a piece of me';if(act.textContent!==b)act.textContent=b;act.classList.add('on')}
   nod+=dt;cap.style.opacity=1-smooth(.02,.14,S.air)}
-const invite=()=>{const F=window.efOne;if(F&&F.mine&&window.showView){window.showView('details','#track');window.efFind&&window.efFind(F.mine.n)}else window.openModal&&window.openModal()};
+const invite=()=>window.openModal&&window.openModal();
 act.onclick=invite;
 const onBird=e=>S.near&&S.air<.02&&crt.offsetParent&&!(e.target.closest&&e.target.closest('a,button,input,.modal'));
 addEventListener('click',e=>{if(onBird(e))invite()});addEventListener('pointermove',e=>{document.documentElement.classList.toggle('onbird',!!onBird(e))},{passive:true});
+if(!crt.offsetParent)air.style.display='none';
 /* leaving for the details and coming back */
 addEventListener('ef-view',()=>{if(inside)exit();d=0;wantIn=false;if(!crt.offsetParent){air.style.display='none';return}measure();requestAnimationFrame(()=>{sy=scrollY})});
 measure();new ResizeObserver(()=>crt.offsetParent&&measure()).observe(document.body);addEventListener('resize',measure);requestAnimationFrame(step);
@@ -479,7 +475,7 @@ const play=(t,tt,more)=>{const br=Math.sin(tt*1.7);
   /* the other hand steadies the arm, then deals with the lid */
   const st=during(t,12.95,13.4,17.2,17.7);if(st>0){at.set(.735,.905+.003*br,.375);reach(p,0,at,r.h,st,{dir:[.15,-.12,1],palm:[0,-1,.0],far:.105,in:.03,pole:[.8,-.8,-.3]})}
   const lid=during(t,21.45,21.95,22.75,23.2);lidH.rotation.x=-1.75*lid;const lh=Math.max(during(t,21.1,21.45,21.7,22.0),during(t,22.75,22.95,23.2,23.5));if(lh>0){lidH.updateWorldMatrix(true,false);at.set(-.13,.03,.335).applyMatrix4(lidH.matrixWorld);reach(p,0,at,r.h,lh,{dir:[0,.05,1],palm:[0,1,0],far:.13,in:.025})}
-  look(p,3.0,.95,-.4,busy*.8);look(p,-.2,1.6,.9,during(t,8.8,9.2,10.6,11.0)*.8);look(p,.6,1.35,.1,during(t,11.4,11.8,12.1,12.4));look(p,TX,.92,TZ,tw);look(p,dot.x,dot.y,dot.z,during(t,12.9,13.2,14.0,14.3)+during(t,14.9,15.4,17.1,17.5));look(p,3.2,1.12,-.45,during(t,20.4,21.0,23.0,23.4));look(p,3.4,1.55,.2,during(t,24.2,24.6,25.8,26.3)*.9);look(p,-.6,1.55,1,during(t,26.2,26.7,40,41)*.9);if(VS.on&&meet>0)look(p,eye.x,eye.y,eye.z,meet);const put2=()=>cast.set(2,r.x,0,r.z,r.h,.97,p);if(aimR){const q=clasp(2,1,p,aimR,inHand?TIPS:GLOVE,put2);if(inHand)swab.position.copy(q)}else put2();
+  look(p,3.0,.95,-.4,busy*.8);look(p,-.2,1.6,.9,during(t,8.8,9.2,10.6,11.0)*.8);look(p,.6,1.35,.1,during(t,11.4,11.8,12.1,12.4));look(p,TX,.92,TZ,tw);look(p,dot.x,dot.y,dot.z,during(t,12.9,13.2,14.0,14.3)+during(t,14.9,15.4,17.1,17.5));look(p,3.2,1.12,-.45,during(t,20.4,21.0,23.0,23.4));look(p,3.4,1.55,.2,during(t,24.2,24.6,25.8,26.3)*.9);look(p,-.6,1.55,1,during(t,26.2,26.7,40,41)*.9);if(VS.on&&meet>0){/* looking at you replaces looking at her work */p.look.w*=1-meet;look(p,eye.x,eye.y,eye.z,meet)}const put2=()=>cast.set(2,r.x,0,r.z,r.h,.97,p);if(aimR){const q=clasp(2,1,p,aimR,inHand?TIPS:GLOVE,put2);if(inHand)swab.position.copy(q)}else put2();
   /* ---- the courier ---- */
   cool.position.copy(COOL);cool.rotation.y=0;cool.visible=t<29.2;
   if(t<22||t>29.2)cast.hide(3);else{const c=WAY.courier.at(t),q=body(P[3],c,tt,4),g=smooth(24.6,25.1,t),l=smooth(25.1,25.65,t),bow=during(t,24.7,25.1,25.15,25.6);q.hip[0]+=.16*bow-.05*l;q.spine[0]+=.12*bow-.03*l;for(const a of q.arm)a[0]*=1-l;
@@ -495,7 +491,7 @@ view(box,{scene,cam,still:14,post,mirror:mir,...legOf('clinic'),size(w,h){cam.fo
 VS.need=()=>{};const vcam=new THREE.PerspectiveCamera(34,2,.04,80),vpost={ao:1,aoR:.20,bloom:.28,threshold:1.2,expo:.98,vig:.40,con:.12,fade:1,dof:[3,.6,.014]},vbox=document.getElementById('visit3d');
 const SHOT={room:[[-3.15,1.68,5.1],[-2.55,1.36,-.4],34],desk:[[-4.06,1.60,1.06],[-2.84,1.60,-.12],39],scan:[[-3.90,1.62,1.10],[-2.68,1.50,-.20],37]},
  /* in the chair: how far the film may run after each line you agree to, and where you look */
- GOAL=[12.62,13.62,14.84,15.5,15.66],/* target, how much of it is the spot on your arm, how far you lean over to see it */LOOK=[[1.30,1.30,.66,0,0],[.95,1.24,.62,.25,.4],[1.42,1.18,.58,0,.1],[.86,1.20,.56,.45,.8],[.80,1.16,.52,.72,1]],
+ GOAL=[12.62,13.62,14.84,15.5,15.66],/* target, how much of it is the spot on your arm, how far you lean over to see it */LOOK=[[1.30,1.47,.64,0,0],[.95,1.24,.62,.25,.4],[1.42,1.18,.58,0,.1],[.86,1.20,.56,.45,.8],[.80,1.16,.52,.72,1]],
  vp=V(),vq=V(),vt=V(),tq=V(),R3=new THREE.Vector3();
 const fill=keyLight(scene,0xffffff,0,[-1.6,2.6,-1.4]);fill.target.position.set(1,1.2,.8);let was='',from=null,clk=GOAL[0],stepT=0,vf=34,fadeT=-9,hour=null,typing=0,smile=0,brow=0,now0=0,lean=0,first=true;
 const behind=b=>b==='chair';
@@ -515,10 +511,10 @@ view(vbox,{scene,cam:vcam,post:vpost,mirror:mir,modal:true,hold:()=>!VS.on||VS.q
   vpost.fade=VS.cut?1-clamp((n-VS.cut.t)/.3):clamp((n-fadeT)/.55);
   const H=VS.hour??10;hour=hour===null?H:Math.abs(H-hour)<.02?H:lerp(hour,H,1-Math.exp(-3.4*dt));light(hour);
   const chair=was==='chair';fill.intensity=chair?1.35:0;pov.visible=chair;cone.visible=!chair;
-  if(chair){const g=VS.sign==='go'?18.0:GOAL[clamp(VS.line,0,4)];/* after the signature the needle does what it came for */if(VS.sign==='stop')clk=Math.max(12.62,clk-dt*2.2);else if(clk<g)clk=Math.min(g,clk+dt*(g-clk>1.2?1.35:1));const near=clk>=g-.02;meet=lerp(meet,near&&VS.sign!=='go'&&VS.line!==1&&VS.line!==4?.92:0,1-Math.exp(-3*dt));VS.took=clk>17.2;
+  if(chair){const g=VS.sign==='go'?15.90:GOAL[clamp(VS.line,0,4)];/* after the signature the needle comes down to the skin, and does not go in */if(VS.sign==='stop')clk=Math.max(14.86,clk-dt*1.1);else if(clk<g)clk=Math.min(g,clk+dt*(VS.sign==='go'?.16:g-clk>1.2?1.35:1));const near=clk>=g-.02;meet=lerp(meet,VS.sign==='stop'?(clk<15.3?.95:0):near&&VS.sign!=='go'&&VS.line!==1&&VS.line!==4?.92:0,1-Math.exp(-3*dt));
     play(clk,n,()=>{const M=cast.bones,b=3*12;onBone(0,3,0,1.625,.075,R3);onBone(0,3,0,1.47,0,vt);for(let i=0;i<12;i++)M[b+i]=0;M[b+3]=vt.x;M[b+7]=vt.y;M[b+11]=vt.z;/* you do not see your own head */
-      cast.hide(1);cast.hide(3);const F=cast.face[2];F.smile=.25*meet;F.brow=.3*meet;F.ey=.16*(1-meet)});
-    if(!eye.x&&!eye.y)eye.copy(R3);eye.lerp(R3,1-Math.exp(-6*dt));const L=LOOK[VS.sign==='go'?4:clamp(VS.line,0,4)];tq.set(L[0],L[1],L[2]).lerp(dot,L[3]);lean=lerp(lean,L[4],fadeT===n?1:1-Math.exp(-2.2*dt));if(fadeT===n)vq.copy(tq);vq.lerp(tq,1-Math.exp(-2.6*dt));vp.copy(eye);vp.x+=.24*lean;vp.y+=Math.sin(n*1.7)*.003+.03*lean;vp.z+=.07*lean;vf=wide?54:64;vpost.dof[0]=lerp(1.0,vp.distanceTo(dot)+.08,L[3]);vpost.dof[1]=1.0;vpost.dof[2]=.008;VS.dbg=[eye.toArray(),dot.toArray()].flat().map(x=>+x.toFixed(2))}
+      cast.hide(1);cast.hide(3);const F=cast.face[2];F.smile=(VS.sign==='stop'?.55:.25)*meet;F.brow=.3*meet;F.ey=.16*(1-meet);F.jaw=VS.sign==='stop'&&n<VS.talkEnd?Math.max(0,Math.sin(n*11.3)*.5+Math.sin(n*17.1+1)*.35+.18)*.5:0});
+    if(!eye.x&&!eye.y)eye.copy(R3);eye.lerp(R3,1-Math.exp(-6*dt));const L=LOOK[VS.sign==='stop'?0:VS.sign==='go'?4:clamp(VS.line,0,4)];tq.set(L[0],L[1],L[2]).lerp(dot,L[3]);lean=lerp(lean,L[4],fadeT===n?1:1-Math.exp(-2.2*dt));if(fadeT===n)vq.copy(tq);vq.lerp(tq,1-Math.exp(-2.6*dt));vp.copy(eye);vp.x+=.24*lean;vp.y+=Math.sin(n*1.7)*.003+.03*lean;vp.z+=.07*lean;vf=wide?54:64;vpost.dof[0]=lerp(1.0,vp.distanceTo(dot)+.08,L[3]);vpost.dof[1]=1.0;vpost.dof[2]=.008;VS.dbg=[eye.toArray(),dot.toArray()].flat().map(x=>+x.toFixed(2))}
   else{meet=0;eye.set(0,0,0);const[a,b,f]=SHOT[was];let k=1,walk=0;if(from){const u=clamp((n-from.t)/from.s);k=u*u*(3-2*u);walk=Math.sin(u*Math.PI);if(u>=1)from=null}
     vt.set(...a);if(!wide&&was==='room')vt.z+=.6;tq.set(...b);if(!wide&&was!=='room')tq.x+=.42,tq.z+=.10;const ff=wide?f:f+6;if(from){vp.copy(from.p).lerp(vt,k);vq.copy(from.q).lerp(tq,k);vf=lerp(from.f,ff,k)}else{vp.copy(vt);vq.copy(tq);vf=ff}
     vp.x+=Math.sin(n*.33)*.012;vp.y+=Math.sin(n*.47)*.006+Math.abs(Math.sin(n*5.4))*.022*walk;
