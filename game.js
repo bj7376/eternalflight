@@ -1,4 +1,6 @@
-/* Eternal Flight: the flight game (desktop only).
+/* Eternal Flight: the flight game (desktop only). It is played twice, in the same town.
+   ad: before the booking. Time is sped up. You ask, somebody gives, a truck comes, you eat.
+   real: after it. The only thing that has changed is that time is not sped up. Everybody says yes, and the truck does not come.
    A made-up town, Kinvale, grown from one fixed seed (town.js, flora.js). The ground texture and its shadows are baked files, so
    nothing is fetched while you play. Props are CC0 models by Kenney (kit.bin). */
 import * as THREE from 'three';
@@ -9,7 +11,8 @@ import {Crowd,walk as walkPose,idle,gaze,smitten,still} from './people.js';
 import * as VU from './vulture.js';
 import {quality,Governor,Post,makeEnv,guard} from './gfx.js';
 
-export async function start({screen,isActive,canFly=()=>true,onBook}){
+export async function start({screen,isActive,canFly=()=>true,onBook,onEnd}){
+let mode='ad';const real=()=>mode==='real';
 const $q=s=>screen.querySelector(s);
 const view=$q('.g-view'),ov=$q('.g-over'),og=ov.getContext('2d'),note=$q('.g-note');
 const calm=false;
@@ -48,16 +51,18 @@ const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(54,2,.8,2600);
 const SUNC=new THREE.Color(1,.95,.88);
 const sun=new THREE.DirectionalLight(SUNC,4.1);sun.castShadow=Tq.sh>0;sun.shadow.bias=-.0005;sun.shadow.normalBias=.35;scene.add(sun,sun.target);
-scene.add(new THREE.HemisphereLight(0xc4c6ca,0x7c7b78,1.35));
+const hemi=new THREE.HemisphereLight(0xc4c6ca,0x7c7b78,1.35);scene.add(hemi);
 scene.environment=makeEnv(renderer,{top:0x6a6c70,mid:0xcac9c6,low:0x585754,k:.8,lights:[[[SUN.x,SUN.y,SUN.z],0xffeedd,14,.965],[[SUN.x,.12,SUN.z],0xf0e8e0,1.1,.55]]});
-const W={uT:{value:0},uLight:{value:lightMap},uGround:{value:groundMap},uSun:{value:SUN},uSunV:{value:V3()},uSunC:{value:SUNC},uSC:{value:new THREE.Vector2()},uSR:{value:Tq.sh?Tq.sr:0},uSize:{value:SIZE},uHz:{value:1/980}};
+const W={uT:{value:0},uLight:{value:lightMap},uGround:{value:groundMap},uSun:{value:SUN},uSunV:{value:V3()},uSunC:{value:SUNC},uSC:{value:new THREE.Vector2()},uSR:{value:Tq.sh?Tq.sr:0},uSize:{value:SIZE},uHz:{value:1/980},uGrey:{value:0}};
+/** The advert is in full colour. In real time the colour leaves the town as the bird gets hungry; people, flesh and the bird keep theirs. 0: colour, 1: grey */
+const HC=[0xa9c8ff,0xc4c6ca,0x8a7a55,0x7c7b78].map(c=>new THREE.Color(c));let toned=-1;function tone(g){if(Math.abs(g-toned)<.004&&toned>=0)return;toned=g;W.uGrey.value=g;SUNC.setRGB(1,.83+.12*g,.62+.26*g);sun.color.copy(SUNC);hemi.color.lerpColors(HC[0],HC[1],g);hemi.groundColor.lerpColors(HC[2],HC[3],g)}
 const NOISE=`float efH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
  float efN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(efH(i),efH(i+vec2(1,0)),f.x),mix(efH(i+vec2(0,1)),efH(i+vec2(1,1)),f.x),f.y);}`;
-const SKY=`uniform vec3 uSun;vec3 efSky(vec3 d){float h=max(d.y,0.);vec3 c=mix(vec3(1.12,.80,.53),vec3(.52,.68,.86),smoothstep(0.,.20,h));c=mix(c,vec3(.13,.30,.62),smoothstep(.12,.75,h));
- float k=max(dot(d,normalize(vec3(uSun.x,uSun.y*.55,uSun.z))),0.),s=max(dot(d,uSun),0.);c+=vec3(1.,.55,.22)*(pow(k,5.)*.30+pow(s,32.)*.45);return vec3(dot(c,vec3(.2126,.7152,.0722))*.62);}`;
-const GREY='gl_FragColor.rgb=vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))*.74);';
+const SKY=`uniform vec3 uSun;uniform float uGrey;vec3 efSky(vec3 d){float h=max(d.y,0.);vec3 c=mix(vec3(1.12,.80,.53),vec3(.52,.68,.86),smoothstep(0.,.20,h));c=mix(c,vec3(.13,.30,.62),smoothstep(.12,.75,h));
+ float k=max(dot(d,normalize(vec3(uSun.x,uSun.y*.55,uSun.z))),0.),s=max(dot(d,uSun),0.);c+=vec3(1.,.55,.22)*(pow(k,5.)*.30+pow(s,32.)*.45);return mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))*.62),uGrey);}`;
+const GREY='gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))*.74),uGrey);';
 /** Every surface in the valley goes through here: distance haze, baked sunlight on the ground, light through leaves.
-    The town is a grey model, like every other place on the site. Only what is alive keeps its colour (o.live): people and flesh. */
+    The town can turn into a grey model (uGrey). Only what is alive keeps its colour (o.live): people and flesh. */
 function world(m,o={}){const was=m.onBeforeCompile;m.onBeforeCompile=s=>{o.pre?o.pre(s):was&&was.call(m,s);Object.assign(s.uniforms,W);
     const L=lv();if(L)s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec4 vHz;uniform float uHz;${SKY}`);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>',`#include <project_vertex>
       {vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n q=instanceMatrix*q;\n#endif\n vWp=(modelMatrix*q).xyz;${L?'vec3 d=vWp-cameraPosition;float l=length(d);d/=l;float f=1.-exp(-pow(l*uHz,1.5));f*=mix(1.,.72,clamp(vWp.y/150.,0.,1.));vHz=vec4(efSky(normalize(vec3(d.x,max(d.y,.02)+.02,d.z)))*.86,f);':''}}`);
@@ -75,13 +80,13 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(2000,40,24),new THREE.ShaderMa
   fragmentShader:`varying vec3 d;uniform float uT;${NOISE}${SKY}float fb(vec2 p){float a=0.,w=.5;for(int i=0;i<5;i++){a+=w*efN(p);p=p*2.03+7.1;w*=.5;}return a;}
    void main(){vec3 n=normalize(d);vec3 c=efSky(n);float s=max(dot(n,uSun),0.);
     if(n.y>.015){vec2 p=n.xz/(n.y+.16)*1.35+vec2(uT*.004,uT*.0015);float a=fb(p+fb(p*.7)*.9),b=fb(p+uSun.xz*.22+fb(p*.7)*.9);float m=smoothstep(.50,.78,a)*smoothstep(.015,.16,n.y);
-     vec3 lit=mix(vec3(.66,.63,.72),vec3(1.35,1.12,.90),clamp((a-b)*4.+.62,0.,1.));lit+=vec3(1.,.6,.3)*pow(s,8.)*.7;c=mix(c,lit*.62,m*.82);}
-    c+=vec3(1.,.86,.62)*(smoothstep(.99945,.9997,s)*18.+pow(s,900.)*3.);gl_FragColor=vec4(vec3(dot(c,vec3(.2126,.7152,.0722))),1.);}`}));
+     vec3 lit=mix(vec3(.66,.63,.72),vec3(1.35,1.12,.90),clamp((a-b)*4.+.62,0.,1.));lit+=vec3(1.,.6,.3)*pow(s,8.)*.7;c=mix(c,lit*mix(1.,.62,uGrey),m*.82);}
+    c+=vec3(1.,.86,.62)*(smoothstep(.99945,.9997,s)*18.+pow(s,900.)*3.);gl_FragColor=vec4(mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),uGrey),1.);}`}));
 sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
-const SKYF=sky.material.fragmentShader,SKYL='varying vec3 d;uniform samplerCube uSky;void main(){gl_FragColor=vec4(textureCube(uSky,d).rgb,1.);}';let box=null;W.uSky={value:null};
+const SKYF=sky.material.fragmentShader,SKYL='varying vec3 d;uniform samplerCube uSky;uniform float uGrey;void main(){vec3 c=textureCube(uSky,d).rgb;gl_FragColor=vec4(mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))*.62),uGrey),1.);}';let box=null;W.uSky={value:null};
 function skyStep(){const m=sky.material;if(!lv()){m.fragmentShader=SKYF;m.needsUpdate=true;return}
   if(!box)box=new THREE.WebGLCubeRenderTarget(512,{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});
-  const s=new THREE.Scene(),q=new THREE.Mesh(sky.geometry,new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{uSun:W.uSun,uT:{value:W.uT.value}},vertexShader:m.vertexShader,fragmentShader:SKYF}));q.frustumCulled=false;s.add(q);new THREE.CubeCamera(1,2600,box).update(renderer,s);q.material.dispose();W.uSky.value=box.texture;m.fragmentShader=SKYL;m.needsUpdate=true}
+  const s=new THREE.Scene(),q=new THREE.Mesh(sky.geometry,new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{uSun:W.uSun,uGrey:{value:0},uT:{value:W.uT.value}},vertexShader:m.vertexShader,fragmentShader:SKYF}));q.frustumCulled=false;s.add(q);new THREE.CubeCamera(1,2600,box).update(renderer,s);q.material.dispose();W.uSky.value=box.texture;m.fragmentShader=SKYL;m.needsUpdate=true}
 skyStep();
 function relevel(){level=lv();skyStep();scene.traverse(o=>{const m=o.material;if(m){m.needsUpdate=true}if(o.customDepthMaterial)o.customDepthMaterial.needsUpdate=true})}
 await rest();
@@ -253,6 +258,7 @@ HOMES.forEach(([x,z,r,n],hi)=>{for(let i=0;i<n&&people.length<NP;i++){
   people.push({x:px,z:pz,hx:x,hz:z,hr:r,h:rnd()*6.28,face:rnd()*6.28,tx:px,tz:pz,wait:rnd()*3,state:'wander',adm:0,phase:rnd()*6,path:[],s:range(.93,1.09),donated:false,kind:Math.floor(rnd()*4),off:rnd()*40,pose:still(),v:0})}});
 const crowd=new Crowd(looks,{env:.45,key:'w',patch:s=>s});world(crowd.mat,{live:true,key:'crowd'});scene.add(crowd.mesh);
 const dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.35,.25)}),NP);dots.frustumCulled=false;scene.add(dots);
+const cards=new THREE.InstancedMesh(new THREE.PlaneGeometry(.20,.39),new THREE.MeshBasicMaterial({color:new THREE.Color(1.25,1.25,1.22),side:THREE.DoubleSide}),NP);cards.frustumCulled=false;scene.add(cards);const cq=new THREE.Quaternion(),cs=V3(PS,PS,PS),cu=V3(0,1,0);
 const nearestStreet=z=>[-25,30,85].reduce((a,b)=>Math.abs(b-z)<Math.abs(a-z)?b:a);
 const DOOR={x:CLINIC.x,z:CLINIC.z+9},STUDIODOOR={x:STUDIO.x-2,z:STUDIO.z+7};
 function routeToClinic(p){
@@ -264,7 +270,7 @@ const zero=new THREE.Matrix4().makeScale(0,0,0),pTmp=still(),dv=V3(),dm=new THRE
 const MIXK=['y','sx','sz','hip','spine','chest','head','arm','leg'];
 function toward(a,b,k){for(const key of MIXK){const u=a[key],v=b[key];if(typeof u==='number')a[key]=u+(v-u)*k;else for(let i=0;i<u.length;i++)if(typeof u[i]==='number')u[i]+=(v[i]-u[i])*k;else for(let j=0;j<u[i].length;j++)u[i][j]+=((v[i][j]||0)-u[i][j])*k}}
 function drawPerson(p,i,T,dt){
-  if(p.state==='inside'){crowd.hide(i);dots.setMatrixAt(i,zero);return}
+  if(p.state==='inside'){crowd.hide(i);dots.setMatrixAt(i,zero);cards.setMatrixAt(i,zero);return}
   const d2=(p.x-cam.position.x)**2+(p.z-cam.position.z)**2;p.skip=(p.skip||0)+1;if(d2>62500&&p.skip%3)return;
   const t=T+p.off;let q;if(p.moving)q=walkPose(p.phase,p.state==='love'?.75:p.state==='leaving'?.1:0,pTmp);
   else if(p.state==='watch')q=gaze(t,p.adm>62?2:p.kind===2?0:p.kind,clamp(.5+(B.y-height(p.x,p.z))/60,.4,1.1),pTmp);else if(p.state==='love')q=smitten(t,pTmp);else q=idle(t,pTmp);
@@ -272,7 +278,8 @@ function drawPerson(p,i,T,dt){
   toward(p.pose,q,1-Math.exp(-(p.moving?16:7)*Math.max(dt,.016)));
   p.face+=angle(p.h-p.face)*(1-Math.exp(-9*Math.max(dt,.016)));const r=roadAt(p.x,p.z),y=r.d<0?r.y+.26:r.d<2.3&&!r.dirt&&Math.hypot(p.x-TOWN.x,p.z-TOWN.z)<TOWN.r?r.y+.56:height(p.x,p.z);
   crowd.set(i,p.x,y,p.z,p.face,p.s*PS,p.pose,1.12);
-  if(p.donated){const o=(i*16+4)*12,b=crowd.bones;dv.set(.262,1.27,.0);dm.makeTranslation(b[o]*dv.x+b[o+1]*dv.y+b[o+2]*dv.z+b[o+3],b[o+4]*dv.x+b[o+5]*dv.y+b[o+6]*dv.z+b[o+7],b[o+8]*dv.x+b[o+9]*dv.y+b[o+10]*dv.z+b[o+11]);dots.setMatrixAt(i,dm)}else dots.setMatrixAt(i,zero)}
+  if(p.donated){const o=(i*16+(p.booked?6:4))*12,b=crowd.bones;p.booked?dv.set(.262,.70,.06):dv.set(.262,1.27,.0);dv.set(b[o]*dv.x+b[o+1]*dv.y+b[o+2]*dv.z+b[o+3],b[o+4]*dv.x+b[o+5]*dv.y+b[o+6]*dv.z+b[o+7],b[o+8]*dv.x+b[o+9]*dv.y+b[o+10]*dv.z+b[o+11]);
+    if(p.booked){cards.setMatrixAt(i,dm.compose(dv,cq.setFromAxisAngle(cu,p.face+.4),cs));dots.setMatrixAt(i,zero)}else{dm.makeTranslation(dv.x,dv.y,dv.z);dots.setMatrixAt(i,dm);cards.setMatrixAt(i,zero)}}else{dots.setMatrixAt(i,zero);cards.setMatrixAt(i,zero)}}
 function walk(p,tx,tz,v,dt){const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(d<.8){p.moving=false;return true}
   const s=Math.min(d,v*dt);p.x+=dx/d*s;p.z+=dz/d*s;p.h=Math.atan2(dx,dz);p.phase+=s*(v>10?1.02:1.42);p.moving=true;return false}
 
@@ -313,8 +320,8 @@ for(const n in TN.lists){const g=MODELS[n]&&MODELS[n][0];if(!g||!/fir|oak|birch|
 await rest();
 
 /* ------------------------------------------------ the loop of giving ------------------------------------------------ */
-const GOAL=8;
-const S={energy:80,delivered:0,eaten:0,clinic:[],clinicT:0,samples:0,courier:null,waiting:0,tanks:[null,null,null],ready:0,truck:{state:'idle',t:0,load:0,d:0},meat:[],studio:null,studioT:0,donors:0,won:false,flockT:14,day:1,tricks:[],last:null,sawNobody:0};
+const GOAL=3,HUNGER=55;
+const S={ate:0,felt:0,fedT:0,energy:HUNGER,delivered:0,eaten:0,clinic:[],clinicT:0,samples:0,courier:null,waiting:0,tanks:[null,null,null],ready:0,truck:{state:'idle',t:0,load:0,d:0},meat:[],studio:null,studioT:0,donors:0,won:false,flockT:14,day:1,tricks:[],last:null,sawNobody:0};
 /* a pack: a slab of grown muscle, with its grain drawn in the shader */
 const packGeo=(()=>{const g=new THREE.BoxGeometry(.9,.24,.6,12,4,8),p=g.attributes.position,v=V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=Math.sin(v.x*9+v.z*5)*.5+Math.sin(v.z*13-v.x*4+v.y*9)*.5;v.multiplyScalar(1+n*.035);const e=Math.max(Math.abs(v.x)/.45,Math.abs(v.z)/.3);v.y*=1-Math.pow(Math.min(1,e),6)*.35;p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g})();
 const packMat=world(new THREE.MeshStandardMaterial({color:'#7d1f21',roughness:.62,envMapIntensity:.45}),{live:true,key:'pack',pre:s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <color_fragment>','#include <color_fragment>\n{float g=efN(vec2(vO.x*4.,(vO.z+vO.y)*46.)),f=smoothstep(.80,.90,efN(vec2(vO.x*3.+7.,(vO.z+vO.y*2.)*15.)));diffuseColor.rgb*=.62+.7*g;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.36,.30),f*.45);}')}});
@@ -333,35 +340,34 @@ function serve(g,v,st,x,y,z){g.visible=false;if(!(st.pull>0)&&!(st.have>0))retur
   g.position.copy(gB);gA.sub(gB);const l=Math.max(.01,gA.length()),r=st.have>0?.19*(.4+.6*st.have):.17*(1-.45*st.pull);g.quaternion.setFromUnitVectors(gU,gA.multiplyScalar(1/l));g.scale.set(r,l,r);g.visible=true}
 const floats=[];const float=(text,x,y,z,color='#fff',big=false)=>floats.push({text,x,y,z,color,big,t:0});
 let noteT=0,noteAct=null;
-function say(text,secs=4,label='',act=null){note.querySelector('span').textContent=text;const b=note.querySelector('button');b.textContent=label;b.hidden=!act;noteAct=act;noteT=secs;note.classList.add('on')}
+function say(text,secs=4,label='',act=null){note.querySelector('span').textContent=text;const b=note.querySelector('button');b.textContent=label;b.hidden=!act;noteAct=act;noteT=secs;note.classList.remove('big');note.classList.add('on')}
 const hush=()=>{note.classList.remove('on');noteT=0;noteAct=null};
 note.querySelector('button').addEventListener('click',e=>{e.stopPropagation();const a=noteAct;hush();a&&a()});
 
 function economy(dt){
   S.day+=dt*.9;
   /* clinic: one donor at a time */
-  if(S.clinic.length){S.clinicT+=dt;if(S.clinicT>4){S.clinicT=0;const p=S.clinic.shift();p.state='leaving';p.donated=true;S.donors++;S.samples++;
-    float('+1 sample',CLINIC.x,height(CLINIC.x,CLINIC.z)+19,CLINIC.z,'#ffd9d4');
-    p.x=DOOR.x;p.z=DOOR.z;const toStudio=S.donors%3===2;p.path=toStudio?[[DOOR.x,30],[STUDIODOOR.x,30],[STUDIODOOR.x,STUDIODOOR.z]]:[[DOOR.x,30],[p.hx,30],[p.hx,p.hz]];p.studio=toStudio}}else S.clinicT=0;
+  if(S.clinic.length){S.clinicT+=dt;if(S.clinicT>2.6){S.clinicT=0;const p=S.clinic.shift(),y=height(CLINIC.x,CLINIC.z);p.state='leaving';p.donated=true;S.donors++;p.x=DOOR.x;p.z=DOOR.z;p.path=[[DOOR.x,30],[p.hx,30],[p.hx,p.hz]];
+    /* in real time they have only booked. They come out with a ticket, and the good feeling is theirs already */
+    if(real()){p.booked=true;S.felt++;p.glad=0;float(`“${LATER[S.donors%LATER.length]}”`,DOOR.x,y+15,DOOR.z+4,'#fff',true)}
+    else{S.samples++;float('+1 sample',CLINIC.x,y+19,CLINIC.z,'#ffd9d4')}}}else S.clinicT=0;
   /* courier: clinic to lab */
   const c=S.courier;
   if(!c&&S.samples){S.courier={d:0,n:S.samples,dir:1};S.samples=0}
-  else if(c){c.d+=c.dir*46*dt;if(c.dir>0&&c.d>=courierPath.L){S.waiting+=c.n;c.n=0;c.dir=-1;c.d=courierPath.L}else if(c.dir<0&&c.d<=0)S.courier=null}
+  else if(c){c.d+=c.dir*78*dt;if(c.dir>0&&c.d>=courierPath.L){S.waiting+=c.n;c.n=0;c.dir=-1;c.d=courierPath.L}else if(c.dir<0&&c.d<=0)S.courier=null}
   /* lab: three vessels */
-  S.tanks.forEach((t,i)=>{if(t===null){if(S.waiting){S.waiting--;S.tanks[i]=0}}else{S.tanks[i]=t+dt/10;if(S.tanks[i]>=1){S.tanks[i]=null;S.ready++;float('Pack ready',LAB.x-10+i*10,height(LAB.x,LAB.z)+16,LAB.z+3,'#ffd9d4')}}});
+  S.tanks.forEach((t,i)=>{if(t===null){if(S.waiting){S.waiting--;S.tanks[i]=0}}else{S.tanks[i]=t+dt/4.5;if(S.tanks[i]>=1){S.tanks[i]=null;S.ready++;float('Pack ready',LAB.x-10+i*10,height(LAB.x,LAB.z)+16,LAB.z+3,'#ffd9d4')}}});
   vessels.forEach((v,i)=>{v.k=ease(v.k??.04,S.tanks[i]===null?.04:.08+.92*S.tanks[i],3,dt);v.liquid.scale.y=v.k*7.4;v.liquid.position.y=v.y+v.k*3.7});
   /* truck: lab to station */
   const tr=S.truck;
-  if(tr.state==='idle'&&S.ready){tr.t+=dt;if(tr.t>1.5){tr.state='out';tr.load=S.ready;S.ready=0;tr.d=0;tr.t=0}}
-  else if(tr.state==='out'){tr.d+=23*dt;if(tr.d>=truckPath.L){tr.d=truckPath.L;tr.state='unload';tr.t=0}}
-  else if(tr.state==='unload'){tr.t+=dt;if(tr.t>2.2){for(let i=0;i<tr.load;i++)addMeat();float(`+${tr.load} at the station`,STATION.x,sy+24,STATION.z,'#ffd9d4',true);tr.load=0;tr.state='back'}}
-  else if(tr.state==='back'){tr.d-=34*dt;if(tr.d<=0){tr.d=0;tr.state='idle';tr.t=0}}
+  if(tr.state==='idle'&&S.ready){tr.t+=dt;if(tr.t>.7){tr.state='out';tr.load=S.ready;S.ready=0;tr.d=0;tr.t=0}}
+  else if(tr.state==='out'){tr.d+=42*dt;if(tr.d>=truckPath.L){tr.d=truckPath.L;tr.state='unload';tr.t=0}}
+  else if(tr.state==='unload'){tr.t+=dt;if(tr.t>1.4){for(let i=0;i<tr.load;i++)addMeat();float(`+${tr.load} at the station`,STATION.x,sy+24,STATION.z,'#ffd9d4',true);tr.load=0;tr.state='back'}}
+  else if(tr.state==='back'){tr.d-=60*dt;if(tr.d<=0){tr.d=0;tr.state='idle';tr.t=0}}
   place(truck,truckPath,tr.d,tr.state==='back'?-1:1);
   courier.visible=!!S.courier;if(S.courier)place(courier,courierPath,S.courier.d,S.courier.dir);
-  /* tattoo studio */
-  if(S.studio){S.studioT+=dt;if(S.studioT>9){const p=S.studio;S.studio=null;p.state='leaving';p.x=STUDIODOOR.x;p.z=STUDIODOOR.z;p.studio=false;p.path=[[STUDIODOOR.x,30],[p.hx,30],[p.hx,p.hz]]}}
   /* the others eat too, though slower than you */
-  if(S.meat.length){S.flockT-=dt;if(S.flockT<=0){S.flockT=15;takeMeat();S.eaten++;float('The others eat',STATION.x,sy+13,STATION.z,'#fff')}}}
+  if(S.meat.length>1){S.flockT-=dt;if(S.flockT<=0){S.flockT=15;takeMeat();S.eaten++;float('The others eat',STATION.x,sy+13,STATION.z,'#fff')}}}
 
 function folk(dt,T){
   people.forEach((p,i)=>{
@@ -370,11 +376,11 @@ function folk(dt,T){
       else if(p.wait>0){p.wait-=dt;p.moving=false}
       else if(walk(p,p.tx,p.tz,3.6,dt)){p.wait=1+rnd()*4;let k=0;do{p.tx=p.hx+range(-p.hr,p.hr);p.tz=p.hz+range(-p.hr,p.hr)}while(k++<12&&(roofAt(p.tx,p.tz)>-1e8||roofAt((p.x+p.tx)/2,(p.z+p.tz)/2)>-1e8||Math.hypot(p.tx-PLAZA.x,p.tz-PLAZA.z)<7))}}
     else if(p.state==='watch'){p.h=Math.atan2(B.x-p.x,B.z-p.z);p.moving=false;if(p.adm<9||!B.near(p))p.state='wander'}
-    else if(p.state==='love'){if(!p.path.length){p.state='inside';S.clinic.push(p)}else if(walk(p,p.path[0][0],p.path[0][1],15,dt))p.path.shift()}
-    else if(p.state==='leaving'){if(!p.path.length){if(p.studio&&!S.studio){p.state='inside';S.studio=p;S.studioT=0}else{p.state='wander';p.studio=false}}else if(walk(p,p.path[0][0],p.path[0][1],7,dt))p.path.shift()}
+    else if(p.state==='love'){if(!p.path.length){p.state='inside';S.clinic.push(p)}else if(walk(p,p.path[0][0],p.path[0][1],21,dt))p.path.shift()}
+    else if(p.state==='leaving'){if(p.booked&&(p.glad+=dt)>1.6&&p.glad<90){p.glad=99;float('Feels good +1',p.x,height(p.x,p.z)+12,p.z,'#fff',true)}if(!p.path.length)p.state='wander';else if(walk(p,p.path[0][0],p.path[0][1],7,dt))p.path.shift()}
     if(!p.donated&&(p.state==='wander'||p.state==='watch'))p.adm=Math.max(0,p.adm+(on&&!B.landed&&Math.hypot(p.x-B.x,p.z-B.z)<55&&B.y-height(p.x,p.z)<60?dt*6:-dt*.5));if(p.adm>=100&&!p.donated&&(p.state==='wander'||p.state==='watch')&&people.filter(q=>q.state==='love').length<8&&moved(p)){p.state='love';p.path=routeToClinic(p);p.heart=0};
     drawPerson(p,i,T,dt)});
-  crowd.flush();dots.instanceMatrix.needsUpdate=true}
+  crowd.flush();dots.instanceMatrix.needsUpdate=cards.instanceMatrix.needsUpdate=true}
 
 /* ------------------------------------------------ flight ------------------------------------------------ */
 const B={x:-118,y:0,z:128,h:3.14,v:26,turn:0,flapA:0,ph:0,dive:0,land:null,off:0,bank:0,pitch:0,flap:0,landed:false,tired:false,trick:null,turnSum:0,cool:0,low:0,kx:0,ky:0,kz:0,hurt:0,hit:null,hits:0,
@@ -385,16 +391,17 @@ let ghost=false,first=true,half=0;const SPOT={x:PLAZA.x,z:PLAZA.z+42,h:2.9};
 let on=false,shake=0,T=0,eatT=0,camSnap=true,bumpCool=0;
 /* each trick is something the bird says, and people answer */
 const TRICKS={roll:{n:'Roll',say:'Look up',v:120,t:.9,cost:1},loop:{n:'Loop',say:'I’m here',v:140,t:1.7,cost:2},spin:{n:'Spiral',say:'I’m hungry',v:130,t:1.5,cost:1.5},circle:{n:'Full circle',say:'Stay with me',v:60,cost:0},low:{n:'Low pass',say:'I see you',v:50,cost:0}};
+const LATER=['See you in 2034!','I have a ticket!','I’m booked!','They will remember me!'],SURE=['Yes! In 2034!','Of course. I’ll book.','I’d love to','Yes! Where do I sign?','Put me down'];
 const REPLY=['It looked at me','I think it’s hungry','I can help','Is it talking to me?','I have something to give','Wait for me'];let reply=0,shrug=0;
-/* about seven in ten people understand; the rest see a bird and go back to what they were doing */
-const MOVED=.7,MISS=['Just a bird','What was that?','Hm.'],moved=p=>{if(Math.random()<MOVED)return true;p.adm=35;p.wait=1.6;return false};
+/* most people understand; the rest see a bird and go back to what they were doing */
+const MOVED=.85,MISS=['Just a bird','What was that?','Hm.'],moved=p=>{if(real()||Math.random()<MOVED)return true;p.adm=35;p.wait=1.6;return false};
 function reward(k){
   const t=TRICKS[k],recent=S.tricks.slice(-2),mult=S.tricks.length&&S.tricks[S.tricks.length-1]===k?.8:recent.includes(k)?1:S.tricks.length?1.5:1;
   S.tricks.push(k);if(S.tricks.length>6)S.tricks.shift();
   let seen=0,won=0,lost=0;const hg=B.y-height(B.x,B.z);
   for(const p of people){if(p.donated||(p.state!=='wander'&&p.state!=='watch'))continue;const d=Math.hypot(p.x-B.x,p.z-B.z);if(d>75)continue;
     seen++;p.adm+=t.v*mult*(1-d/170)*(hg<70?1:hg<120?.7:.35);p.wait=1.2;
-    if(p.adm>=100&&won+lost>=6)p.adm=88;else if(p.adm>=100){if(!moved(p)){if(!lost++)float(`“${MISS[shrug++%MISS.length]}”`,p.x,height(p.x,p.z)+12,p.z,'#b9b9b4');continue}p.adm=100;p.state='love';p.path=routeToClinic(p);p.heart=0;if(won++<3)float(`“${REPLY[reply++%REPLY.length]}”`,p.x,height(p.x,p.z)+13+won*3,p.z,'#fff',true)}}
+    if(p.adm>=100&&won+lost>=6)p.adm=88;else if(p.adm>=100){if(!moved(p)){if(!lost++)float(`“${MISS[shrug++%MISS.length]}”`,p.x,height(p.x,p.z)+12,p.z,'#b9b9b4');continue}p.adm=100;p.state='love';p.path=routeToClinic(p);p.heart=0;if(won++<3)float(`“${(real()?SURE:REPLY)[reply++%(real()?SURE:REPLY).length]}”`,p.x,height(p.x,p.z)+13+won*3,p.z,'#fff',true)}}
   S.last={text:`“${t.say}”`,t:2.4,sub:won?`${won} ${won>1?'people':'person'} answered and ${won>1?'are':'is'} going to the clinic`:seen?`${seen} ${seen>1?'people are':'person is'} listening`:'Nobody below to hear it'};
   return won}
 /* Hitting a wall or a person frightens everybody: whatever trust there was is gone, and people on their way to the clinic go home. */
@@ -406,8 +413,8 @@ function bumpPeople(){if(hitCool>0)return;const sh=Math.sin(B.h),ch=Math.cos(B.h
   for(const p of people){if(p.state==='inside')continue;const dx=p.x-B.x,dz=p.z-B.z;if(dx*dx+dz*dz>36)continue;const f=dx*sh+dz*ch,l=dx*ch-dz*sh,wing=Math.abs(l)>1.3,head=height(p.x,p.z)+5.5*p.s,y=B.y-(wing?0:1)-Math.sin(B.bank)*l;
     if(y>head||Math.abs(l)>span||f<-2||f>(wing?1.2:2.9))continue;
     hitCool=1;B.v*=.55;B.ky=11;B.hurt=.8;shake=Math.max(shake,.8);B.trick=null;const s=l>0?-1:1;B.kx=ch*s*6;B.kz=-sh*s*6;B.hit={t:.45,to:B.h+s*.5};B.hits++;S.energy=Math.max(1,S.energy-4);shed(p.x,head,p.z,7,PLUME,sh*B.v,ch*B.v);dust(p.x,head-3,p.z,6);p.face=Math.atan2(-dx,-dz);p.wait=2.5;p.moving=false;float('“Ow!”',p.x,head+4,p.z,'#fff',true);scare('You hit someone');return}}
-function doTrick(k){if(!on||B.landed||B.trick||B.tired)return;const t=TRICKS[k];if(S.energy<t.cost+2){say('Too hungry for tricks. Eat first.',2.5);return}
-  if(B.y-height(B.x,B.z)<9&&k==='loop')B.y+=5;S.energy-=t.cost;B.trick={k,t:0}}
+function doTrick(k){if(!on||B.landed||B.trick||B.tired)return;const t=TRICKS[k];if(S.energy<t.cost*(real()?3.6:1)+2){say('Too hungry for tricks. Eat first.',2.5);return}
+  if(B.y-height(B.x,B.z)<9&&k==='loop')B.y+=5;S.energy-=t.cost*(real()?3.6:1);B.trick={k,t:0}}
 /* The bird is checked at its body, beak, tail and along both wings. Shallow contact slides over; anything deeper is pushed out
    the open side, and the harder you hit, the more it throws you. */
 const PTS=[[0,-.9,0,1],[0,-.2,2.5,1],[0,-.2,-2.2,0],[2.6,0,.3,0],[-2.6,0,.3,0],[4.9,.2,0,0],[-4.9,.2,0,0]],wo={x:0,z:0};let hitCool=0,brush=0;
@@ -447,8 +454,8 @@ function fly(dt){
     const M=atFood&&S.energy<96?S.meat[S.meat.length-1]:null;B.dish=M;
     if(M){const a=Math.atan2(B.x-M.position.x,B.z-M.position.z),tx=M.position.x+Math.sin(a)*REACH*BS,tz=M.position.z+Math.cos(a)*REACH*BS,d=Math.hypot(tx-B.x,tz-B.z);B.h+=angle(a+Math.PI-B.h)*(1-Math.exp(-6*dt));
       if(d>.22){eatT=0;const st=Math.min(d,dt*5.5);B.x+=(tx-B.x)/d*st;B.z+=(tz-B.z)/d*st;B.hop=(B.hop||0)+dt*9;B.y+=Math.abs(Math.sin(B.hop))*dt*7}
-      else{eatT+=dt;const top=M.children[2];if(top&&eatT>1.72&&eatT<2.6)top.visible=false;if(eatT>2.6){eatT=0;takeMeat();S.eaten++;S.energy=Math.min(100,S.energy+32);float('Energy +32',B.x,B.y+7,B.z,'#fff',true)}}}else eatT=0;
-    if(B.tired){S.energy=Math.min(100,S.energy+dt*3);if(S.energy>=22){B.tired=false;say('Rested. Press ↑ to take off.',4)}}
+      else{eatT+=dt;const top=M.children[2];if(top&&eatT>1.72&&eatT<2.6)top.visible=false;if(eatT>2.6){eatT=0;takeMeat();S.eaten++;S.ate++;S.energy=Math.min(100,S.energy+32);float('Energy +32',B.x,B.y+7,B.z,'#fff',true)}}}else eatT=0;
+    if(B.tired&&!real()){S.energy=Math.min(100,S.energy+dt*3);if(S.energy>=22){B.tired=false;say('Rested. Press ↑ to take off.',4)}}
     if(on&&!B.tired&&(keys.u||keys.f)){B.landed=false;B.y+=2.5;B.v=22;B.off=1.1;dust(B.x,B.y-3,B.z,14,8);hush()}
     return}
   let turn=0,climb=-1.2,speed=27;if(B.off>0){B.off-=dt;climb=17}
@@ -457,12 +464,12 @@ function fly(dt){
     if(keys.u){climb=15;speed=21}
     if(keys.d){climb=-24;speed=46}
     if(keys.f){climb+=11;speed+=12;B.flap+=dt*11}
-    S.energy-=dt*(.24+(keys.f?.6:0)+(keys.u?.15:0));
-    if(S.energy<=0){S.energy=0;B.tired=true;B.trick=null;say('Too tired to fly. You are gliding down to rest.',5)}
+    S.energy-=dt*(real()?.62+(keys.f?.7:0)+(keys.u?.2:0):.24+(keys.f?.6:0)+(keys.u?.15:0));
+    if(S.energy<=0){S.energy=0;B.tired=true;B.trick=null;real()?hush():say('Too tired to fly. You are gliding down to rest.',5)}
   }else if(calm)return;
   else{const cx=-120,cz=60,dx=cx-B.x,dz=cz-B.z,dist=Math.hypot(dx,dz),want=Math.atan2(dx,dz)+(dist<120?1.45*Math.min(1,dist/80):0);turn=clamp(angle(want-B.h),-.5,.5);climb=(gy+46-B.y)*.4;speed=22}
   if(B.tired){climb=-9;speed=18}
-  for(const th of thermals)if(Math.hypot(th.x-B.x,th.z-B.z)<th.r){if(!keys.d&&!B.tired){climb+=10;if(on){S.energy=Math.min(100,S.energy+dt*.9)}}break}
+  for(const th of thermals)if(Math.hypot(th.x-B.x,th.z-B.z)<th.r){if(!keys.d&&!B.tired){climb+=10;if(on&&!real()){S.energy=Math.min(100,S.energy+dt*.9)}}break}
   const r=Math.hypot(B.x,B.z);
   if(r>400){const want=Math.atan2(-B.x,-B.z);B.h+=angle(want-B.h)*Math.min(1,dt*(r-400)/14);if(on&&bumpCool<=0){bumpCool=6;say('The valley ends at the mountains.',2.5)}}
   if(B.hit){B.hit.t-=dt;B.h+=angle(B.hit.to-B.h)*(1-Math.exp(-7*dt));turn*=.25;climb=Math.max(climb,1);if(B.hit.t<=0)B.hit=null}
@@ -479,8 +486,8 @@ function fly(dt){
   /* land at the station, or rest anywhere when spent */
   const ds=Math.hypot(B.x-STATION.x,B.z-STATION.z),hg=B.y-gy;
   if(on&&!B.trick&&!B.tired&&B.off<=0&&ds<20&&B.y-sy<16&&(keys.d||S.meat.length)){const a=Math.atan2(B.x-STATION.x,B.z-STATION.z),M=S.meat[S.meat.length-1],aa=M?Math.atan2(B.x-M.position.x,B.z-M.position.z):a,tx=M?M.position.x+Math.sin(aa)*REACH*BS:STATION.x+Math.sin(a)*9.2,tz=M?M.position.z+Math.cos(aa)*REACH*BS:STATION.z+Math.cos(a)*9.2;B.land={t:0,d:1.05,x:B.x,y:B.y,z:B.z,h:B.h,tx,tz,ty:footing(tx,tz)+.365*BS,th:aa+Math.PI};B.eatU=0;
-    if(!S.meat.length)say('No food yet. It comes when someone answers you.',5);else hush()}
-  else if(B.tired&&hg<3.5){B.landed=true;B.sat=0;dust(B.x,B.y-1.2,B.z,12);say('Resting. You will be able to fly again shortly.',5)}}
+    if(!S.meat.length)say(real()?'No food yet.':'No food yet. It comes when someone answers you.',5);else hush()}
+  else if(B.tired&&hg<3.5){B.landed=true;B.sat=0;dust(B.x,B.y-1.2,B.z,12);real()?hush():say('Resting. You will be able to fly again shortly.',5)}}
 
 /* ------------------------------------------------ screen: labels, hearts, map ------------------------------------------------ */
 const MONO='"IBM Plex Mono",ui-monospace,monospace';
@@ -495,11 +502,10 @@ function places(){
   const day=Math.min(70,...S.tanks.filter(t=>t!==null).map(t=>Math.max(1,Math.round(t*70))));
   const best=S.tanks.reduce((a,t)=>t!==null&&t>a?t:a,0),busy=S.tanks.filter(t=>t!==null).length,tr=S.truck;
   return[
-   {name:'Clinic',x:CLINIC.x,y:height(CLINIC.x,CLINIC.z)+21,z:CLINIC.z,on:S.clinic.length>0,text:S.clinic.length?`Taking 0.5 g from an upper arm${S.clinic.length>1?` · ${S.clinic.length-1} waiting`:''}`:'Open. Waiting for donors',p:S.clinic.length?S.clinicT/4:null},
-   {name:'Culture lab',x:LAB.x,y:height(LAB.x,LAB.z)+19,z:LAB.z,on:busy>0||S.waiting>0||S.ready>0,text:busy?`Growing ${busy} · day ${Math.max(1,Math.round(best*70))} of 70`:S.ready?'Packed, loading the truck':'Vessels empty',p:busy?best:null},
-   {name:'Cold truck',x:truck.position.x,y:truck.position.y+9,z:truck.position.z,on:tr.state==='out'||tr.state==='unload',text:tr.state==='out'?`Driving ${tr.load} pack${tr.load>1?'s':''} to the station`:tr.state==='unload'?'Unloading':tr.state==='back'?'Heading back':null,p:tr.state==='out'?tr.d/truckPath.L:tr.state==='unload'?tr.t/2.2:null},
-   {name:'Feeding station',x:STATION.x,y:sy+17,z:STATION.z,on:S.meat.length>0,always:true,text:S.meat.length?`${S.meat.length} pack${S.meat.length>1?'s':''} on the table. Land to eat`:'No food yet',p:null},
-   {name:'Tattoo studio',x:STUDIO.x,y:height(STUDIO.x,STUDIO.z)+13,z:STUDIO.z,on:!!S.studio,text:S.studio?'Turning a donor’s dot into a tattoo':null,p:S.studio?S.studioT/9:null,minor:true}]}
+   {name:'Clinic',x:CLINIC.x,y:height(CLINIC.x,CLINIC.z)+21,z:CLINIC.z,on:S.clinic.length>0,text:real()?S.clinic.length?`Booking a visit for 2034${S.clinic.length>1?`, ${S.clinic.length-1} waiting`:''}`:'Open. Booking for 2034':S.clinic.length?`Taking a grain of muscle${S.clinic.length>1?`, ${S.clinic.length-1} waiting`:''}`:'Open. Waiting for donors',p:S.clinic.length?S.clinicT/2.6:null},
+   {name:'Culture lab',x:LAB.x,y:height(LAB.x,LAB.z)+19,z:LAB.z,on:busy>0||S.waiting>0||S.ready>0,text:busy?`Growing ${busy}, day ${Math.max(1,Math.round(best*70))} of 70`:S.ready?'Packed, loading the truck'  :real()?'Empty until 2034':'Vessels empty',p:busy?best:null},
+   {name:'Cold truck',x:truck.position.x,y:truck.position.y+9,z:truck.position.z,on:tr.state==='out'||tr.state==='unload',text:tr.state==='out'?`Driving ${tr.load} pack${tr.load>1?'s':''} to the station`:tr.state==='unload'?'Unloading':tr.state==='back'?'Heading back':null,p:tr.state==='out'?tr.d/truckPath.L:tr.state==='unload'?tr.t/1.4:null},
+   {name:'Feeding station',x:STATION.x,y:sy+17,z:STATION.z,on:S.meat.length>0,always:true,text:S.meat.length?`${S.meat.length} pack${S.meat.length>1?'s':''} on the table. Land to eat`:'No food yet',p:null}]}
 function label(o,edge){
   if(!o.text)return;const s=project(o.x,o.y,o.z);
   const off=s.behind||s.x<40||s.x>W0-40||s.y<20||s.y>Hh-40;
@@ -551,17 +557,18 @@ function minimap(){
 /* ------------------------------------------------ HUD ------------------------------------------------ */
 const hud={meals:[...screen.querySelectorAll('.g-meals i')],bar:$q('.g-energy i'),fed:$q('.g-fed'),hint:$q('.g-hint'),steps:[...screen.querySelectorAll('.g-steps li')],n:[...screen.querySelectorAll('.g-steps b')]};
 function objective(){
-  if(S.meat.length&&S.energy<75)return'Feeding station';
+  if(S.meat.length&&S.energy<96)return'Feeding station';
   if(S.truck.state==='out'||S.truck.state==='unload')return'Cold truck';
   if(S.energy<30&&S.meat.length)return'Feeding station';
   if(S.clinic.length)return'Clinic';
   if(S.tanks.some(t=>t!==null))return'Culture lab';
   return S.meat.length?'Feeding station':''}
 function hints(){
+  if(real()){if(B.tired)return'You are gliding down.';if(S.energy<22)return'You are very hungry.';if(S.felt)return`${S.felt} ${S.felt>1?'people':'person'} booked. The truck will come in 2034.`;if(people.some(p=>p.state==='love'))return'Someone answered. Watch them walk to the clinic.';return'Fly low over people and press Z, X or C to talk to them.'}
   if(B.tired)return'Resting on the ground. Wait a moment.';
   if(S.energy<30&&S.meat.length)return'You are hungry. Land inside the red ring and eat.';
   if(S.energy<30)return'Hungry. Ride the pale rising air to save strength.';
-  if(S.meat.length&&S.energy<75)return'Food is down. Dive into the red ring to land and eat.';
+  if(S.meat.length&&S.energy<96)return'Food is down. Dive into the red ring to land and eat.';
   if(S.truck.state==='out')return'The truck is on its way. Follow it, or keep talking.';
   if(people.some(p=>p.state==='love'))return'Someone answered. Watch them walk to the clinic.';
   if(S.clinic.length||S.tanks.some(t=>t!==null))return'Their cells are growing. Ask more people meanwhile.';
@@ -590,7 +597,7 @@ function animateBird(dt){
   rig.updateMatrixWorld(true);B.dish&&B.landed?serve(gibs[0],bird,mealSt,B.dish.position.x,B.dish.position.y+.5,B.dish.position.z):gibs[0].visible=false;const g=B.landed||B.land?0:clamp(Math.abs(B.bank)*.55+B.dive*.8+(B.trick?.9:0)-.25,0,1);
   trails.forEach((tr,s)=>{bird.bone(VU.B.fl[s]+7,tip,.60);if(tr.q.length&&Math.hypot(tr.q[0][0]-tip.x,tr.q[0][1]-tip.y,tr.q[0][2]-tip.z)>9)tr.q.length=0;tr.q.unshift([tip.x,tip.y,tip.z,g]);if(tr.q.length>tr.n)tr.q.pop();for(let i=0;i<tr.n;i++){const q=tr.q[Math.min(i,tr.q.length-1)],w=.035+i*.0035;tr.p[i*6]=q[0];tr.p[i*6+1]=q[1]-w;tr.p[i*6+2]=q[2];tr.p[i*6+3]=q[0];tr.p[i*6+4]=q[1]+w;tr.p[i*6+5]=q[2];tr.a[i*2]=tr.a[i*2+1]=q[3]*.5*(1-i/tr.n)*smooth(0,3,i)}tr.g.attributes.position.needsUpdate=tr.g.attributes.al.needsUpdate=true})}
 function frame(dt){
-  T+=dt;W.uT.value=T;
+  T+=dt;W.uT.value=T;tone(real()?ease(toned<0?0:toned,1-smooth(15,47,S.energy),1.6,dt):0);
   if(ghost){B.x=SPOT.x+Math.sin(T*.11)*9;B.z=SPOT.z+Math.sin(T*.17)*3;B.h=SPOT.h+Math.sin(T*.13)*.06;B.y=height(SPOT.x,SPOT.z)+34+Math.sin(T*.3)*.8;B.bank=B.pitch=B.turn=0;folk(dt,T);economy(dt)}else if(on||!calm){fly(dt);economy(dt);folk(dt,T)}
   const fx=Math.sin(B.h),fz=Math.cos(B.h);
   rig.position.set(B.x,B.y,B.z);rig.rotation.set(0,B.h,0);
@@ -631,7 +638,7 @@ function frame(dt){
   if(noteT>0){noteT-=dt;if(noteT<=0)hush()}
   if((hudT-=dt)<=0){hudT=.12;hudUpdate();minimap()}
   frameN++;
-  if(on&&!S.won&&S.delivered>=GOAL){S.won=true;end()}}
+  if(on&&!S.won){if(real()){if(B.tired&&(B.landed||B.y-height(B.x,B.z)<9)&&(S.fedT+=dt)>.9){S.won=true;end()}}else if(S.delivered>=GOAL&&(S.fedT+=dt)>3&&(S.ate&&!(B.landed&&eatT>.05&&S.meat.length)||S.fedT>40)){S.won=true;end()}}}
 let frameN=0;
 const PO={aoR:2.1,ao:.85,bloom:.22,threshold:1.25,rays:.42,sun:SUN,expo:.98,vig:.26,sat:1.04,con:.16,ca:0,lift:0x050505,gain:0xffffff,aoc:0x181818};
 function draw(){post.render(scene,cam,pw,ph,PO,'game',[0,0,pw,ph])}
@@ -640,16 +647,17 @@ function apply(){Tq=pickT();if(lv()!==level)relevel();const s=Tq.sh>0;if(sun.cas
   Object.assign(sun.shadow.camera,{left:-Tq.sr,right:Tq.sr,top:Tq.sr,bottom:-Tq.sr,near:40,far:620});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=Tq.sh>2000?.22:.38;W.uSR.value=s?Tq.sr:0;GU.uGR.value=Tq.gr;grass.geometry.instanceCount=Tq.grass;grass.visible=Tq.grass>0;bird.setLod(birdLod());blob.visible=!s&&!ghost;flora.pos.set(1e9,0,0);size();tell()}
 /* a simple round shadow for machines that draw no real ones */
 const blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(0.,0.,.02,.42*smoothstep(1.,.2,length(u-.5)*2.));}'}));blob.rotation.x=-Math.PI/2;blob.scale.set(9,6,1);blob.onBeforeRender=()=>{};scene.add(blob);
-const qb=document.querySelector('.crt-q'),LEVEL=['low','medium','high','very high'];
+const qb=document.querySelector('.g-q'),LEVEL=['low','medium','high','very high'];
 function tell(){if(qb)qb.textContent='Graphics: '+(quality.mode==='auto'?'auto, '+(quality.pocket>1?'lowest':LEVEL[quality.tier]):quality.mode)}
 if(qb)qb.addEventListener('click',()=>{quality.set({auto:'high',high:'low',low:'auto'}[quality.mode]);view.focus({preventScroll:true})});
 
 /* ------------------------------------------------ control ------------------------------------------------ */
 const endBox=$q('.g-end'),startBox=$q('.g-start');
-function end(){leave();S.last=null;floats.length=0;endBox.querySelector('p').textContent=`You never said a word, and ${S.donors} people answered. A little of each of them is up here with you now.`;endBox.hidden=false}
+function end(){leave();hush();S.last=null;floats.length=0;if(real()){startBox.hidden=true;onEnd&&onEnd(S.donors);return}
+  endBox.querySelector('p').textContent=`You never said a word, and ${S.donors} people gave themselves to you. One of them could be you.`;endBox.hidden=false}
 function reset(){
-  Object.assign(S,{energy:80,delivered:0,eaten:0,clinic:[],clinicT:0,samples:0,courier:null,waiting:0,tanks:[null,null,null],ready:0,truck:{state:'idle',t:0,load:0,d:0},studio:null,studioT:0,donors:0,won:false,flockT:14,tricks:[],last:null});
-  while(takeMeat());people.forEach(p=>Object.assign(p,{state:'wander',adm:0,donated:false,path:[],studio:false,x:p.hx+(p.x%9)-4,z:p.hz+(p.z%9)-4,tx:p.hx,tz:p.hz}));
+  Object.assign(S,{ate:0,felt:0,fedT:0,energy:HUNGER,delivered:0,eaten:0,clinic:[],clinicT:0,samples:0,courier:null,waiting:0,tanks:[null,null,null],ready:0,truck:{state:'idle',t:0,load:0,d:0},studio:null,studioT:0,donors:0,won:false,flockT:14,tricks:[],last:null});
+  while(takeMeat());people.forEach(p=>Object.assign(p,{state:'wander',adm:0,donated:false,booked:false,path:[],x:p.hx+(p.x%9)-4,z:p.hz+(p.z%9)-4,tx:p.hx,tz:p.hz}));
   Object.assign(B,{kx:0,ky:0,kz:0,hurt:0,hit:null,x:-118,z:128,h:3.14,v:26,bank:0,pitch:0,turn:0,land:null,off:0,dive:0,landed:false,tired:false,trick:null,turnSum:0});B.y=height(B.x,B.z)+42;camSnap=true;endBox.hidden=true;hush()}
 function take(){if(on||!endBox.hidden||!canFly())return;on=true;screen.classList.add('flying');startBox.hidden=true;view.focus({preventScroll:true})}
 function leave(){if(!on)return;on=false;startBox.hidden=!canFly()||S.won;screen.classList.remove('flying');for(const k in keys)keys[k]=0;lit()}
@@ -682,13 +690,12 @@ let last=performance.now();
   if(!canFly()&&quality.tier<3&&(half^=1))return;
   const dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;
   if(!isActive()){leave();if(post.sets.size)post.sweep(2500);return}
-  if(document.hidden||document.documentElement.style.overflow==='hidden'||renderer.getContext().isContextLost())return;
+  if(document.hidden||renderer.getContext().isContextLost())return;
   if(!W0)size();
   blob.position.set(B.x,Math.max(height(B.x,B.z),WATER)+.35,B.z);frame(dt);gov.tick(now)})(last);
 screen.classList.add('ready');
-window.efGame={sim(sec){for(let t=0;t<sec;t+=.05){T+=.05;fly(.05);economy(.05);folk(.05,T)}camSnap=true},frame,S,B,keys,people,doTrick,reward,routeToClinic,height,roofAt,HIT,take,leave,reset,quality,places:{STATION,CLINIC,LAB,PLAZA,STUDIO},get on(){return on},renderer,scene,cam,PO,draw,flora};
-/* for the page: where the bird is on the screen, so the one flying in from outside can take its place */
-return{ok:()=>frameN>2,leave,ghost(g){if(g&&!ghost)camSnap=true;ghost=g;bird.visible=!g;blob.visible=!Tq.sh&&!g;if(!g)Object.assign(B,{kx:0,ky:0,kz:0,hurt:0,hit:null,v:26,land:null,landed:false,tired:false,trick:null,off:0,turnSum:0})},
-  aim(){const s=project(B.x,B.y,B.z);return{x:s.x,y:s.y,ppm:Hh/2/Math.tan(cam.fov*Math.PI/360)/s.d*BS}},
-  enter(){if(!endBox.hidden)reset();take();if(first){first=false;say('You are the vulture now. Press Z to say “look up” to the people below.',7)}}};
+window.efGame={sim(sec){for(let t=0;t<sec;t+=.05){T+=.05;fly(.05);economy(.05);folk(.05,T)}camSnap=true},frame,S,B,keys,people,setMode(m){mode=m},doTrick,reward,routeToClinic,height,roofAt,HIT,take,leave,reset,quality,places:{STATION,CLINIC,LAB,PLAZA,STUDIO},get on(){return on},renderer,scene,cam,PO,draw,flora};
+return{ok:()=>frameN>2,leave,
+  /** Start again from the beginning. m: 'ad' or 'real'. */
+  play(m){mode=m;screen.dataset.mode=m;B.hits=0;reply=0;reset();on=false;take();S.warned=real();say(real()?'Same town. Real time.':'You are the vulture now. Fly low over people and press Z to say “look up”.',real()?5:7);note.classList.toggle('big',real())}};
 }
