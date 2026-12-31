@@ -39,6 +39,7 @@ p{max-width:62ch;text-wrap:pretty}
 .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
 .v3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vh{position:absolute;left:-9999px}
+[hidden]{display:none!important}
 @media(max-width:600px){.wrap{padding:0 18px}}
 
 /* ---------- gesture 1: fill (buttons, and every choice you can pick) ---------- */
@@ -96,7 +97,6 @@ kbd.on{background:var(--ink);color:var(--bg);transform:translateY(1px)}
 body.landing .links,body.landing .progress{display:none}
 body.landing .bar .wrap{justify-content:space-between}
 .toDetails{display:none}body.landing .toDetails{display:block;margin-left:auto}
-.pconly{display:none}.pcgame .pconly{display:inline}
 @media(max-width:1120px){.logo canvas{width:56px;height:31px}}
 @media(max-width:1120px) and (min-width:861px){.bar .wrap{gap:16px}.logo>span{display:none}}
 @media(max-width:700px){.bar .wrap{gap:12px}body.landing .logo span{display:none}}
@@ -186,8 +186,11 @@ section.s:first-child{border-top:0;padding-top:72px}
 .ticks{display:flex;justify-content:space-between;font-size:var(--t1);color:var(--dim)}
 .cfg-actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:auto;padding-top:6px}
 @media(max-width:960px){.cfg{grid-template-columns:1fr}.cfg-stage{min-height:420px}.cfg-panel{border-left:0;border-top:1px solid var(--line)}}
-.voucher{margin-top:28px;border:1px dashed var(--hard);padding:22px 24px;max-width:460px}
-.voucher h3{margin:6px 0}
+/* the lower half of the ticket, torn off */
+.voucher{position:relative;margin-top:44px;max-width:480px;padding:34px 34px 28px;background:var(--ink);color:#0b0b0b;border-radius:0 0 22px 22px;-webkit-mask:radial-gradient(circle 13px at 0 0,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 0,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.voucher::before{content:"";position:absolute;left:24px;right:24px;top:0;border-top:2px dashed rgba(0,0,0,.5)}
+.voucher h3{margin:0 0 12px;font-size:26px;font-weight:400;letter-spacing:-.04em}.voucher p{font-size:var(--t3);line-height:1.6;color:#0b0b0b;margin:0}.voucher b{font-weight:600}.voucher .bar39{margin:22px 0 16px}.voucher .bar39 span{color:#0b0b0b}.voucher .textlink{color:#000;background-image:linear-gradient(#000,#000),linear-gradient(#777,#777)}
+.sheet.over{z-index:55}
 .bar39{margin:18px 0 14px}
 .bar39 canvas{display:block;width:100%;max-width:340px;height:auto;image-rendering:pixelated}
 .bar39 span{display:block;margin-top:6px;font-size:var(--t1);color:var(--mute)}
@@ -286,9 +289,8 @@ section.s:first-child{border-top:0;padding-top:72px}
 .door .wrap>span{font-size:var(--t4);line-height:1.55;max-width:34ch;padding-bottom:.4em}
 /* one of them is lit at a time, and the light follows the pointer */
 .door b{transition:transform .4s var(--io)}
-@media(hover:hover){.pcdoor:hover{color:var(--bg)}.doors:has(.pcdoor:hover) .main{color:var(--ink)}.pcdoor:hover::after,.doors:has(.pcdoor:hover) .main::after{transform:none}.door:hover b{transform:translateX(18px)}}
+@media(hover:hover){.alt:hover{color:var(--bg)}.doors:has(.alt:hover) .main{color:var(--ink)}.alt:hover::after,.doors:has(.alt:hover) .main::after{transform:none}.door:hover b{transform:translateX(18px)}}
 .door:focus-visible{outline:2px solid var(--red);outline-offset:-8px}
-.pcdoor{display:none}.pcgame .pcdoor{display:block}
 @media(max-width:860px){.door>.wrap{flex-direction:column;align-items:flex-start;padding-top:64px;padding-bottom:40px}}
 .track form{display:flex}
 .track input{flex:1;border-right:0;letter-spacing:.02em}
@@ -377,7 +379,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 .bk-days b{display:block;font-weight:400;font-size:var(--t2);padding-bottom:8px}
 .bk-days .bk-chip+.bk-chip{margin-top:-1px}
 .bk-go{margin-top:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.bk-card{display:block;height:min(640px,calc(100vh - 130px));height:min(640px,calc(100svh - 130px));width:auto;margin:0 auto;animation:card .9s var(--out)}@keyframes card{from{opacity:0;transform:perspective(900px) rotateY(-28deg) translateY(16px)}}
+.bk-card{display:block;height:min(640px,calc(100vh - 130px));height:min(640px,calc(100svh - 130px));aspect-ratio:840/1640;margin:0 auto;animation:card .9s var(--out)}.bk-card canvas{display:block;width:100%;height:auto;transition:transform .9s cubic-bezier(.3,.9,.3,1),opacity .9s,filter .9s}.bk-card.open canvas+canvas{animation:vopen .6s var(--out)}@keyframes vopen{from{filter:brightness(2.2)}}
+.bk-card.torn canvas:first-child{opacity:.5;transform:translateY(-6px)}.bk-card.torn canvas+canvas{transform:translate(12px,14px) rotate(2.2deg)}
+#cardslot.handed{transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .5s .3s;transform:translate(46vw,-6vh) scale(.22) rotate(8deg);opacity:0}
+.bk-more{display:flex;gap:18px;flex-wrap:wrap;flex-basis:100%}
+@keyframes card{from{opacity:0;transform:perspective(900px) rotateY(-28deg) translateY(16px)}}
 .bk-done{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"card head" "card go";column-gap:36px;align-content:center;align-items:start}
 .bk-done #cardslot{grid-area:card}
 .bk-done .bk-head{grid-area:head;align-self:end}
@@ -463,6 +469,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
   .modal[data-at=scan] .bk-veil{background:linear-gradient(rgba(0,0,0,.5) 52px,rgba(0,0,0,.86) calc(52px + 22svh),#000 calc(52px + 48svh))}
   .modal:has(.bk-ok) .bk-veil{background:linear-gradient(transparent calc(52px + 27svh),#000 calc(52px + 48svh))}
   .bk-top{height:52px}
+  /* the ticket is long, so the buttons stay at the bottom of the screen, and the torn half slides up to where you can see it */
+  .bk-scene{transition:opacity .9s}.modal:has(.bk-card.open) .bk-scene{opacity:.28}
+  .bk-done .bk-go{position:sticky;bottom:-28px;z-index:3;margin:18px -20px -28px;padding:14px 20px 22px;background:#000;border-top:1px solid var(--line);gap:12px 10px}.bk-done .bk-go .btn{padding:12px 13px}
+  .bk-card{height:auto;aspect-ratio:auto;width:min(100%,330px)}.bk-card canvas:first-child{transition:margin .9s cubic-bezier(.4,0,.2,1),opacity .9s}.bk-card canvas+canvas{position:relative;z-index:1}.bk-card.torn canvas:first-child{margin-bottom:-92%}
   .bk-main,.bk-main:has(.bk-ok){width:100%;padding:42svh 20px 28px}.bk-main>div,.bk-main:has(.bk-ok)>div{margin:0}
   .modal[data-at=room] .bk-main{padding-top:25svh}.bk-main:has(#pad){padding-top:33svh}.bk-pad canvas{height:120px}.modal[data-at=place] .bk-main{padding-top:36svh}.modal[data-at=scan] .bk-main{padding-top:20px}
   .bk-main h2{font-size:23px;margin-bottom:10px}.bk-main p{font-size:14px;line-height:1.6}.bk-yn{margin-top:18px}.bk-yn button{padding:17px 0;font-size:18px}.bk-go{margin-top:18px}
@@ -605,7 +615,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 <div class="bar"><div class="wrap">
   <button class="logo" data-home aria-label="Eternal Flight home"><canvas id="logoc" aria-hidden="true"></canvas><span>Eternal Flight</span></button>
   <nav class="links" id="links" aria-label="Sections">
-    <a href="#how">How it works</a><a href="#track" id="nav-bird">The bird</a><a href="#faq">Questions</a><a href="#crt" class="pconly">The game</a>
+    <a href="#how">How it works</a><a href="#track" id="nav-bird">The bird</a><a href="#faq">Questions</a>
     <i class="ink" id="ink"></i>
   </nav>
   <button class="textlink toDetails" data-details>See the details</button>
@@ -653,13 +663,38 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
     </div>
   </section>
 
+  <p class="onpc">On a computer, there is a game here: you are the bird, and you ask people for food.</p>
+  <section class="crt" id="crt" aria-label="Flight game: play as a vulture over a made-up town">
+    <div class="crt-stick">
+      <div class="crt-txt"><h2>Now be the bird.<br>You are hungry.<br>Nobody looks up.</h2><p>You can’t speak, so <strong>you talk by flying</strong>. Do a trick over someone’s head and <strong>see if they answer</strong>.</p><button type="button" class="btn big" data-play><span>Fly in</span></button></div>
+      <div class="tv">
+        <div class="g-screen">
+          <div class="g-view" tabindex="0" aria-label="Game view. Press Enter to take off, Escape to let go."><canvas class="g-over"></canvas></div>
+          <div class="g-hud g-panel g-stat"><div><span>Energy</span></div><p class="g-energy"><i></i></p><div><span>Meals delivered</span><span class="g-fed">0 / 8</span></div><div class="g-meals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="g-hud g-top">
+            <ol class="g-steps g-panel"><li>Ask<b></b></li><li>Sample<b></b></li><li>Grow<b></b></li><li>Deliver<b></b></li><li>Eat<b></b></li></ol>
+            <p class="g-hint g-panel">Loading the town…</p>
+          </div>
+          <canvas class="g-map" width="340" height="340" aria-hidden="true"></canvas>
+          <div class="g-hud g-panel g-keys" aria-hidden="true">
+            <span><kbd data-k="l">←</kbd><kbd data-k="r">→</kbd>turn</span><span><kbd data-k="u">↑</kbd>climb</span><span><kbd data-k="d">↓</kbd>dive</span><span><kbd data-k="f">space</kbd>flap</span>
+            <span class="g-say">say</span><span><kbd>Z</kbd>“look up”</span><span><kbd>X</kbd>“I’m here”</span><span><kbd>C</kbd>“I’m hungry”</span><span><kbd>esc</kbd>let go</span>
+          </div>
+          <div class="g-note" role="status"><span></span><button type="button" class="textlink" hidden></button></div>
+          <div class="g-start" hidden><b>Paused</b>Click the screen or press Enter to keep flying.<br><button type="button" class="btn g-go"><span>Keep flying</span></button></div>
+          <div class="g-end" hidden><h3>The flock has eaten.</h3><p></p><div class="hero-actions"><button type="button" class="btn g-book"><span>Become one of them</span></button><button type="button" class="textlink g-again">Fly again</button></div></div>
+        </div>
+      </div>
+      <div class="crt-foot"><span class="f-note">A made-up town with time sped up. Nothing here is real.</span><button type="button" class="textlink crt-q">Graphics: auto</button><button type="button" class="textlink crt-skip">Scroll on to see how to give</button></div>
+    </div>
+  </section>
   <section class="next">
     <h2>All right. How do I give it?</h2>
     <div><p>One visit to a clinic, seventy days in a lab, one meal in a field. Go with your piece and watch it happen.</p><div class="hero-actions"><button class="btn big" data-details><span>See the details</span></button><button class="textlink" data-open>Give your flesh</button></div></div>
   </section>
 </div></main>
 
-<!-- =================== DETAILS: all right, how does it work? The game comes last. =================== -->
+<!-- =================== DETAILS: all right, how does it work? =================== -->
 <main class="view" id="details">
 
   <!-- the journey: trip.js moves time with the scroll -->
@@ -675,9 +710,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
       <div class="trip-foot"><div class="wrap">
         <ol class="trip-say">
           <li class="on"><h2>Follow one piece of you for seventy days.</h2><p>Scroll to move time forward.</p></li>
-          <li><h2>First, the paperwork.</h2><p>A visit to a partner clinic takes about twenty minutes. Most of it is questions and a consent form.</p></li>
+          <li><h2>First, you show your ticket.</h2><p>You booked a clinic and a time. The visit takes about twenty minutes, and most of it is questions and a consent form.</p></li>
           <li><h2>We take a piece the size of a grain of rice.</h2><p>A clinician numbs a spot on your upper arm and uses a fine needle. You feel some pressure, and then it’s over.</p></li>
-          <li><h2>You go home. It doesn’t.</h2><p>A courier leaves with the chilled box. You keep a small dot, and a tattoo voucher if you want something people can see.</p><button type="button" class="textlink" data-keep>See the dot you keep</button></li>
+          <li><h2>You go home. It doesn’t.</h2><p>A courier leaves with the chilled box. You keep a small dot, and the lower half of your ticket. That half is a voucher for a tattoo.</p><button type="button" class="textlink" data-keep>See the dot and the tattoo</button></li>
           <li><h2>It travels cold.</h2><p>Your sample reaches our lab in less than a day. A preservation fluid keeps the cells alive on the way.</p></li>
           <li><h2>We look for the cells that can still divide.</h2><p>They are called satellite cells. We separate them out, test them for bacteria, mycoplasma and viruses, and label them with your number.</p></li>
           <li><h2>Then there is more of you.</h2><p>The cells double about thirty times in a nutrient liquid with no animal serum. Human cells can only divide so often, so one person can only ever become so much.</p></li>
@@ -707,7 +742,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
       <div>
         <button type="button" class="btn big" id="beone"><span>Give your flesh</span></button>
         <div class="result" id="res" aria-live="polite"></div>
-        <button type="button" class="textlink" id="lookup" aria-expanded="false" aria-controls="trackf">I already gave. Find my feather</button>
+        <button type="button" class="textlink" id="myvoucher" hidden>My tattoo voucher</button><button type="button" class="textlink" id="lookup" aria-expanded="false" aria-controls="trackf">I already gave. Find my feather</button>
         <form id="trackf" hidden><label for="tid" class="vh">Donor number</label><input id="tid" placeholder="EF-2034-00001" autocomplete="off"><button class="btn"><span>Find</span></button></form>
       </div>
     </div></div>
@@ -724,7 +759,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 <details><summary>Does it hurt?</summary><p>Less than most people expect. A clinician numbs the spot first, so what you feel during sampling is mostly pressure. It can be sore for a day or two afterwards, much like after a vaccination.</p></details>
 <details><summary>How much of me do you actually take?</summary><p>About 20 milligrams of skeletal muscle, roughly the size of a grain of rice. Your body replaces it within a few weeks and you will not notice any difference in strength or movement.</p></details>
 <details><summary>Will it leave a mark?</summary><p>A dot about the size of a pinhead. It is red for a week or so and then fades. You can keep it as it is, or, once it has healed, take your voucher to a partner tattoo studio and have a design put over it.</p></details>
-<details><summary>Where can I use my tattoo voucher?</summary><p>At any partner studio, once your dot has healed. Show the barcode on your donor card. The image on your phone is enough. <a class="textlink" href="#studios">Find a partner studio</a></p></details>
+<details><summary>Where can I use my tattoo voucher?</summary><p>At any partner studio, once your dot has healed. The voucher is the lower half of your ticket, and the image on your phone is enough. <a class="textlink" href="#studios">Find a partner studio</a></p></details>
 <details><summary>Is it still me after it's grown?</summary><p>That depends on what you think makes something yours. In strict physical terms, almost none of it is. Your sample is multiplied into about 160 kilograms, so in any single batch less than one thousandth of a percent was ever inside your body. But every one of those cells grew from yours and carries your DNA. We keep your donor number on every pack because we think that connection matters, even if it's hard to measure.</p></details>
 <details><summary>Will the vulture know my name?</summary><p>No. A vulture recognises food, other vultures and the shape of the place where it is usually fed. It will never know that a person was involved. Your name lives only in your notices. The relationship is real, but it only runs in one direction, and we think it's important to be honest about that.</p></details>
 <details><summary>Is it safe for the birds?</summary><p>That's the whole reason for the screening and the testing. Every batch is checked for anti-inflammatory drugs, antibiotics and heavy metals before it leaves the lab, and nothing is released if any residue is found. Cultivated tissue is also free of the bone fragments and lead shot that sometimes end up in donated carcasses. We adjust fat and calcium levels so the food matches what a wild vulture would get from a normal meal.</p></details>
@@ -740,37 +775,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 
 <!-- everything has been said: two doors -->
 <section class="doors" aria-label="What next">
-  <button type="button" class="door main" id="door-give"><span class="wrap"><b>Give your flesh</b><span>Pick a clinic, answer four questions, sign once. Then your feather grows.</span></span></button>
-  <button type="button" class="door pcdoor" data-play><span class="wrap"><b>Be the bird first</b><span>Fly over a town and ask people for food. It is harder than it looks.</span></span></button>
+  <button type="button" class="door main" id="door-give"><span class="wrap"><b>Give your flesh</b><span>Book a clinic visit and sign. You leave a feather, and keep a tattoo voucher.</span></span></button>
+  <button type="button" class="door alt" data-tattoo><span class="wrap"><b>Try the tattoo on</b><span>The lower half of your ticket is a voucher. See what it could put over your dot.</span></span></button>
 </section>
-
-<div class="wrap">
-  <p class="onpc">On a computer, there is a game here: you are the bird, and you ask people for food.</p>
-  <section class="crt" id="crt" aria-label="Flight game: play as a vulture over a made-up town">
-    <div class="crt-stick">
-      <div class="crt-txt"><h2>You are the bird now. Ask people for food.</h2><p>You can’t speak, so <strong>you talk by flying</strong>. Do a trick over someone’s head and <strong>see if they answer</strong>.</p><button type="button" class="btn" data-play><span>Fly in</span></button></div>
-      <div class="tv">
-        <div class="g-screen">
-          <div class="g-view" tabindex="0" aria-label="Game view. Press Enter to take off, Escape to let go."><canvas class="g-over"></canvas></div>
-          <div class="g-hud g-panel g-stat"><div><span>Energy</span></div><p class="g-energy"><i></i></p><div><span>Meals delivered</span><span class="g-fed">0 / 8</span></div><div class="g-meals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div class="g-hud g-top">
-            <ol class="g-steps g-panel"><li>Ask<b></b></li><li>Sample<b></b></li><li>Grow<b></b></li><li>Deliver<b></b></li><li>Eat<b></b></li></ol>
-            <p class="g-hint g-panel">Loading the town…</p>
-          </div>
-          <canvas class="g-map" width="340" height="340" aria-hidden="true"></canvas>
-          <div class="g-hud g-panel g-keys" aria-hidden="true">
-            <span><kbd data-k="l">←</kbd><kbd data-k="r">→</kbd>turn</span><span><kbd data-k="u">↑</kbd>climb</span><span><kbd data-k="d">↓</kbd>dive</span><span><kbd data-k="f">space</kbd>flap</span>
-            <span class="g-say">say</span><span><kbd>Z</kbd>“look up”</span><span><kbd>X</kbd>“I’m here”</span><span><kbd>C</kbd>“I’m hungry”</span><span><kbd>esc</kbd>let go</span>
-          </div>
-          <div class="g-note" role="status"><span></span><button type="button" class="textlink" hidden></button></div>
-          <div class="g-start" hidden><b>Paused</b>Click the screen or press Enter to keep flying.<br><button type="button" class="btn g-go"><span>Keep flying</span></button></div>
-          <div class="g-end" hidden><h3>The flock has eaten.</h3><p></p><div class="hero-actions"><button type="button" class="btn g-book"><span>Become one of them</span></button><button type="button" class="textlink g-again">Fly again</button></div></div>
-        </div>
-      </div>
-      <div class="crt-foot"><span class="f-note">A made-up town with time sped up. Nothing here is real.</span><button type="button" class="textlink crt-q">Graphics: auto</button><button type="button" class="textlink crt-skip">Scroll on to leave</button></div>
-    </div>
-  </section>
-</div></main>
+</main>
 
 <!-- what stays with the donor: the dot, the voucher and the studios -->
 <div class="sheet" id="keep" role="dialog" aria-modal="true" aria-label="The dot you keep"><div class="sheet-in" tabindex="-1">
@@ -779,7 +787,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
       <h2>Give once.<br>Keep the dot.</h2>
       <div>
         <p class="mute">The needle leaves a dot about the size of a pinhead. Once it heals, most people would never notice it. You will know where it is.</p>
-        <p class="mute" style="margin-top:12px">You can only donate once, so there is only ever one. If you want something people can see, we send you a voucher for a partner tattoo studio. The mark is a sign of kinship with a bird that is close to disappearing.</p>
+        <p class="mute" style="margin-top:12px">You can only donate once, so there is only ever one. If you want something people can see, the lower half of your ticket is a voucher for a partner tattoo studio. The mark is a sign of kinship with a bird that is close to disappearing.</p>
       </div>
     </div>
 
@@ -823,12 +831,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
       </div>
     </div>
 
-    <div class="voucher">
-      <span class="label">In your donor pack</span>
-      <h3>The dot is yours. The feather is on us.</h3>
-      <p class="mute small">Every donor gets one. If you’d like a tattoo, show the barcode at a partner tattoo studio once the dot has healed, on your phone or on paper. We don’t tattoo anyone at the clinic, and you can simply keep the dot.</p>
-      <div class="bar39"><canvas id="v-bar" role="img" aria-label="Barcode of the sample voucher number EF-2034-00413"></canvas><span>EF-2034-00413, sample voucher</span></div>
-      <p class="small"><a class="textlink" href="#studios">Find a partner studio</a></p>
+    <div class="voucher" id="voucher">
+      <h3>Tattoo voucher</h3>
+      <p>Your ticket has two halves. The clinic uses up the top half. <b>This half is yours</b> once you have given. When the dot has healed, show it at a partner studio, on your phone or on paper. You can also simply keep the dot.</p>
+      <div class="bar39"><canvas id="v-bar" role="img"></canvas><span id="v-no"></span></div>
+      <p><a class="textlink" href="#studios">Find a partner studio</a></p>
     </div>
 
     <div class="studios" id="studios">
@@ -848,7 +855,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 <!-- =================== MODAL =================== -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Your visit to the clinic"><div class="bk">
   <div class="bk-scene" id="visit3d" aria-hidden="true"></div><div class="bk-scene" id="place3d" aria-hidden="true"></div><div class="bk-veil"></div>
-  <header class="bk-top"><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Visit</li><li>Questions</li><li>Station</li><li>Consent</li><li>Sign</li></ol><button class="x" data-close aria-label="Close">×</button></header>
+  <header class="bk-top"><span id="bk-no">EF-2034-00000</span><ol id="bk-steps"><li>Book</li><li>Questions</li><li>Station</li><li>Consent</li><li>Sign</li></ol><button class="x" data-close aria-label="Close">×</button></header>
   <div class="bk-body">
     <div class="bk-main" id="bk-main" aria-live="polite"></div>
     <aside class="bk-file sr" aria-label="Your donor file">
@@ -906,11 +913,11 @@ $$('[data-details]').forEach(b=>b.addEventListener('click',()=>showView('details
 $('[data-home]').addEventListener('click',()=>showView('landing'));
 /* on a phone there is no bird on the first screen, so the caption leads to it */
 if(!document.documentElement.classList.contains('pcgame')){const p=$('#perchcap p'),b=$('#perchcap button');p.textContent='The vulture that lives here lost its long feathers to hunger. Give your flesh, and one grows back. That one is you.';b.className='textlink';b.textContent='See the bird';b.onclick=()=>showView('details','#track')}
-$('#cue').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});$$('[data-play]').forEach(b=>b.onclick=()=>window.efPlay&&window.efPlay());$('.crt-skip').onclick=()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
+$('#cue').onclick=()=>$('.pitch').scrollIntoView({behavior:'smooth'});$$('[data-play]').forEach(b=>b.onclick=()=>window.efPlay&&window.efPlay());$('.crt-skip').onclick=()=>$('.next').scrollIntoView({behavior:'smooth',block:'center'});
 $$('#links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();reach($(a.getAttribute('href')));history.replaceState(null,'',a.getAttribute('href'))}));
 
 /* ---------- scroll spy + progress ---------- */
-const ink=$('#ink'),secs=['how','track','faq','crt'];
+const ink=$('#ink'),secs=['how','track','faq'];
 function spy(){if(onLanding())return;let cur='';secs.forEach(id=>{const e=$('#'+id);if(e.offsetParent&&e.getBoundingClientRect().top<=innerHeight*.4)cur=id});let hit=false;
   $$('#links a').forEach(a=>{const on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);if(on){hit=true;ink.style.left=a.offsetLeft+10+'px';ink.style.width=a.offsetWidth-20+'px'}});ink.style.opacity=hit?1:0;
   const max=document.documentElement.scrollHeight-innerHeight;$('#progress').style.transform=`scaleX(${Math.max(0,Math.min(1,scrollY/max))})`}
@@ -932,9 +939,12 @@ sb.forEach(b=>b.onclick=()=>showStationInfo(+b.dataset.i));showStationInfo(3);
 
 /* ---------- the sheet: what the donor keeps ---------- */
 const keep=$('#keep');let keepFrom=null;
-function openKeep(at){keepFrom=document.activeElement;keep.classList.add('on');document.documentElement.style.overflow='hidden';const b=keep.firstElementChild;b.scrollTop=0;b.focus({preventScroll:true});if(at)setTimeout(()=>$(at).scrollIntoView({block:'start'}),60)}
-function closeKeep(){if(!keep.classList.contains('on'))return;keep.classList.remove('on');document.documentElement.style.overflow='';keepFrom&&keepFrom.focus({preventScroll:true})}
-$('[data-keep]').onclick=()=>openKeep();$('[data-keepx]').onclick=closeKeep;keep.addEventListener('pointerdown',e=>{if(e.target===keep)closeKeep()});addEventListener('keydown',e=>{if(e.key==='Escape')closeKeep()});
+/* tattoo: open it with a feather already drawn over the dot. It can also lie on top of the visit, which waits underneath */
+function openKeep(at,tattoo){keepFrom=document.activeElement;const over=modal.classList.contains('on'),mine=over&&B&&B.no.startsWith('EF-')&&!B.none?B.no:efOne.mine?tag(efOne.mine.n):'';keep.classList.toggle('over',over);if(over)EV.quiet=true;
+  $('#c-num').value=mine||'EF-2034-00413';$('#c-num').dispatchEvent(new Event('input',{bubbles:true}));voucherBar(mine);$('#c-use').hidden=!!mine;if(tattoo)$('#c-mark [data-v=feather]').click();
+  keep.classList.add('on');document.documentElement.style.overflow='hidden';const b=keep.firstElementChild;b.scrollTop=0;b.focus({preventScroll:true});if(at)setTimeout(()=>$(at).scrollIntoView({block:at==='#voucher'?'center':'start'}),60)}
+function closeKeep(){if(!keep.classList.contains('on'))return;keep.classList.remove('on');if(modal.classList.contains('on'))EV.quiet=false;else document.documentElement.style.overflow='';keepFrom&&keepFrom.focus({preventScroll:true})}
+$('[data-keep]').onclick=()=>openKeep();$('[data-tattoo]').onclick=()=>openKeep('#cfg',true);$('[data-keepx]').onclick=closeKeep;keep.addEventListener('pointerdown',e=>{if(e.target===keep)closeKeep()});addEventListener('keydown',e=>{if(e.key==='Escape')closeKeep()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#studios"]');if(a){e.preventDefault();if(keep.classList.contains('on'))$('#studios').scrollIntoView({behavior:'smooth'});else openKeep('#studios')}});
 
 /* ---------- the visit: a clinic and a time, four questions at the desk, a station, four lines in the chair, a signature ---------- */
@@ -946,9 +956,9 @@ const EV=window.efVisit={on:false,quiet:false,at:'room',clinic:'',hour:null,file
 let B=null,lastFocus,lastStep=0,timers=[];
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const Q=[
-  {k:'Painkillers',q:'Have you taken an anti-inflammatory painkiller in the last 14 days?',why:'Some of them, diclofenac and ketoprofen among them, can kill a vulture that eats them.',wait:14,hold:'We would send you home.',note:'These drugs can kill a vulture. A real donor would come back in 14 days, so that later date goes on your card. This is a story, so you can stay.'},
-  {k:'Antibiotics',q:'Have you taken antibiotics in the last 30 days?',why:'Nothing left over from your medicine should reach a bird.',wait:30,hold:'We would ask you to wait.',note:'The drug needs 30 days to leave your body, so that later date goes on your card. This is a story, so you can stay.'},
-  {k:'Lead',q:'Do you shoot with lead ammunition, or work with lead?',why:'Vultures are badly harmed by even small amounts of lead.',wait:7,hold:'We would test your blood first.',note:'The test takes a week, so that later date goes on your card. This is a story, so you can stay.'},
+  {k:'Painkillers',q:'Have you taken an anti-inflammatory painkiller in the last 14 days?',why:'Some of them, diclofenac and ketoprofen among them, can kill a vulture that eats them.',wait:14,hold:'We would send you home.',note:'These drugs can kill a vulture. A real donor would come back in 14 days, so the date on your ticket moves. This is a story, so you can stay.'},
+  {k:'Antibiotics',q:'Have you taken antibiotics in the last 30 days?',why:'Nothing left over from your medicine should reach a bird.',wait:30,hold:'We would ask you to wait.',note:'The drug needs 30 days to leave your body, so the date on your ticket moves. This is a story, so you can stay.'},
+  {k:'Lead',q:'Do you shoot with lead ammunition, or work with lead?',why:'Vultures are badly harmed by even small amounts of lead.',wait:7,hold:'We would test your blood first.',note:'The test takes a week, so the date on your ticket moves. This is a story, so you can stay.'},
   {k:'Age',q:'Are you 18 or older?',why:'Only adults can consent to donating.',yes:true,wait:0,hold:'We would stop here.',note:'A real clinic could not let you go on. This is a story, so you can see how it ends.'}];
 const LABEL={'f-q0':'Painkillers','f-q1':'Antibiotics','f-q2':'Lead','f-q3':'Age','f-st':'Station','f-co':'Consent','f-vi':'Visit'};
 function file(id,text,bad){if(LABEL[id])EV.write(LABEL[id],text,!!bad);const d=$('#'+id);d.textContent=text;d.classList.toggle('bad',!!bad);d.classList.remove('new');void d.offsetWidth;d.classList.add('new')}
@@ -1026,7 +1036,7 @@ function gift(pts,hand){
   bk.classList.add('quiet');EV.quiet=true;go.innerHTML='';
   const act=window.efGift&&window.efGift.begin($('#gift'),{pts,say,done(f,seat,where){if(!live())return;
     say(`<b translate="no">${tag(f.n)}</b> is on the ${where}. ${f.n===1?'You are the first person on this bird.':'It stays until 72 more people have given.'}`);
-    go.innerHTML='<button class="btn" data-t><span>Take my card</span></button><button class="textlink" data-c>Close</button>';go.querySelector('[data-t]').onclick=()=>{hush();done()};go.querySelector('[data-c]').onclick=closeModal;go.querySelector('[data-t]').focus({preventScroll:true})}});
+    go.innerHTML='<button class="btn" data-t><span>Take my half of the ticket</span></button><button class="textlink" data-c>Close</button>';go.querySelector('[data-t]').onclick=()=>{hush();done()};go.querySelector('[data-c]').onclick=closeModal;go.querySelector('[data-t]').focus({preventScroll:true})}});
   B.act=act;const body={s:STATIONS.indexOf(B.st),...hand};
   const send=()=>efOne.give(body).then(r=>{if(!live())return;kept(r);if(act)act.answer(r);else{hush();done()}}).catch(e=>{console.warn(e);if(!live())return;later(()=>{say(e.status===429?'Too many people signed from your network just now, so nothing was kept.':'We couldn’t reach the bird, so nothing was kept.');
     go.innerHTML='<button class="btn" data-r><span>Try again</span></button><button class="textlink" data-n>Finish without giving</button>';go.querySelector('[data-r]').onclick=()=>{go.innerHTML='';say('Trying again…');send()};go.querySelector('[data-n]').onclick=()=>{hush();B.no='EF-2034-00000';B.none=true;done()}},1200)});
@@ -1047,7 +1057,7 @@ function loadMap(){return leaf||(leaf=new Promise((ok,no)=>{const css=document.c
 function dropMap(){if(map){map.remove();map=layer=null}}
 function clinic(){EV.go('room');
   B.clinics=B.clinics||clinics(B.here);
-  screen(0,`<p class="bk-sim"><b>Simulation</b>This visit is fictional. No accounts are looked up, and your answers never leave this window. If we want to keep anything, we’ll ask you first.</p><h2>Find your clinic.</h2><p>The map is real. The clinics are invented.</p>
+  screen(0,`<p class="bk-sim"><b>Simulation</b>This visit is fictional. No accounts are looked up, and your answers never leave this window. If we want to keep anything, we’ll ask you first.</p><h2>Book your visit.</h2><p>Pick a clinic. The map is real. The clinics are invented.</p>
     <div class="bk-map" id="map"></div>
     <div class="bk-loc"><span id="where"></span><button class="textlink" id="locate">Use my location</button></div>
     <div class="bk-clinics" id="clinics"></div>
@@ -1086,12 +1096,12 @@ function visit(){
   const times=[['09:20','13:40'],['10:40','16:10'],['11:00','17:30']];
   screen(0,`<h2>Pick a time.</h2><p>${B.clinic.n} has these openings.</p>
     <div class="bk-days">${days.map((day,i)=>`<div><b>${dayName(day)}</b>${times[i].map(h=>`<button class="bk-chip" data-d="${i}" data-t="${h}">${h}</button>`).join('')}</div>`).join('')}</div>
-    <label class="bk-label" for="bk-name">Name on your card, if you like</label><input id="bk-name" maxlength="24" autocomplete="off">
-    <div class="bk-go"><button class="btn" id="bk-book" disabled><span>Walk in</span></button><button class="textlink" id="bk-back">Change clinic</button></div>`);
+    <label class="bk-label" for="bk-name">Name on your ticket, if you like</label><input id="bk-name" maxlength="24" autocomplete="off">
+    <div class="bk-go"><button class="btn" id="bk-book" disabled><span>Book it</span></button><button class="textlink" id="bk-back">Change clinic</button></div>`);
   /* the light in the room and the clock on the wall follow the time you pick */
   const sync=()=>{main.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',!!B.day&&b.dataset.t===B.time));$('#bk-book').disabled=!B.day;if(B.day){const[h,m]=B.time.split(':');EV.hour=+h+m/60;setDate()}};
   main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{B.day=days[+b.dataset.d];B.time=b.dataset.t;sync()});
-  $('#bk-name').value=B.name;sync();$('#bk-back').onclick=clinic;focusFirst();$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();ask(0)};window.efGift&&window.efGift.ready($('#gift'))}
+  $('#bk-name').value=B.name;sync();$('#bk-back').onclick=clinic;focusFirst();$('#bk-book').onclick=()=>{B.name=$('#bk-name').value.trim();booked()};window.efGift&&window.efGift.ready($('#gift'))}
 
 /* a drawn stand-in for a body scan: nothing is measured, every number is invented */
 function figure(){const r=efBird.seeded(5),P=[],cap=(a,b,rx,rz,n)=>{for(let i=0;i<n;i++){const t=r(),q=r()*6.283;P.push([a[0]+(b[0]-a[0])*t+Math.cos(q)*rx,a[1]+(b[1]-a[1])*t,Math.sin(q)*rz])}};
@@ -1159,13 +1169,13 @@ const STLL=[[45.7,108.7],[39.85,-6],[27.5,84.4],[38.2,127.3],[34.97,128.32],[36.
 const vec=(la,lo)=>[Math.cos(la*RAD)*Math.cos(lo*RAD),Math.cos(la*RAD)*Math.sin(lo*RAD),Math.sin(la*RAD)],
   vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)},
   cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const ends=()=>{const a=[B.here.la,B.here.lo],b=STLL[STATIONS.indexOf(B.st)];return{a,b,d:Math.acos(Math.max(-1,Math.min(1,vdot(vec(...a),vec(...b)))))}};
+const ends=()=>{const a=[B.here.la,B.here.lo],b=B.st?STLL[STATIONS.indexOf(B.st)]:a;return{a,b,d:Math.acos(Math.max(-1,Math.min(1,vdot(vec(...a),vec(...b)))))}};
 const km=()=>Math.max(1,Math.round(ends().d*6371));
 const F=(px,w=300)=>`${w} ${px}px "IBM Plex Mono",monospace`;
 /* an orthographic globe, zoomed in when the two places are close together */
 function globe(g,cx,cy,R,pal,t){
   const{a,b,d}=ends(),A=vec(...a),Bv=vec(...b),C=unit([A[0]+Bv[0],A[1]+Bv[1],A[2]+Bv[2]]),E=unit(cross([0,0,1],C)),N=cross(C,E),
-    Rg=R*Math.min(11,Math.max(1,.5/Math.sin(d/2||.001)));
+    Rg=B.st?R*Math.min(11,Math.max(1,.5/Math.sin(d/2||.001))):R;
   g.save();g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();
   if(window.efLandAt){const s=R/34;let row=0;
     for(let y=-R;y<R;y+=s*.87,row++)for(let x=-R+(row%2)*s/2;x<R;x+=s){
@@ -1173,6 +1183,7 @@ function globe(g,cx,cy,R,pal,t){
       if(!window.efLandAt(Math.asin(v[2])/RAD,Math.atan2(v[1],v[0])/RAD))continue;
       g.fillStyle=pal.land;g.globalAlpha=.45+.55*Math.sqrt(Math.max(0,1-(x*x+y*y)/(R*R)));g.fillRect(cx+x-s*.22,cy+y-s*.22,s*.44,s*.44)}}
   g.restore();g.globalAlpha=1;g.strokeStyle=pal.line;g.lineWidth=R/150;g.beginPath();g.arc(cx,cy,R,0,6.283);g.stroke();
+  if(!B.st){/* no station yet: only you */g.fillStyle=pal.accent;g.beginPath();g.arc(cx,cy,R/24,0,6.283);g.fill();const w=(t*.5)%1;g.globalAlpha=1-w;g.strokeStyle=pal.accent;g.lineWidth=R/90;g.beginPath();g.arc(cx,cy,R/24+w*R*.2,0,6.283);g.stroke();g.globalAlpha=1;return}
   const at=v=>[cx+vdot(v,E)*Rg,cy-vdot(v,N)*Rg],p=at(A),q=at(Bv),dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1;
   let nx=-dy/len,ny=dx/len;if(ny>0){nx=-nx;ny=-ny}if(len<2){nx=0;ny=-1}
   const h=Math.min(R*.75,Math.max(R*.34,len*.55)),m=[(p[0]+q[0])/2+nx*h,(p[1]+q[1])/2+ny*h],
@@ -1184,30 +1195,61 @@ function globe(g,cx,cy,R,pal,t){
   const tag=(text,x,y,side)=>{g.textAlign=side;const w=g.measureText(text).width,x0=side==='right'?x-w:x;g.fillStyle=pal.bg;g.globalAlpha=.8;g.fillRect(x0-4,y-2,w+8,R/9.5+6);g.globalAlpha=1;g.fillStyle=pal.ink;g.fillText(text,x,y)};
   const up=q[1]<p[1];tag('You',p[0],p[1]+(up?R/14:-R/6),left?'right':'left');tag(B.st.n,q[0],q[1]+(up?-R/5:R/11),left?'left':'right');g.textAlign='left';g.textBaseline='alphabetic'}
 
-/* the donor card is a portrait ticket, made to be shown from a phone */
-function card(c,t){
-  const g=c.getContext('2d'),W=c.width,H=c.height,M=64,paper='#0f0f0f',mute='#8e8e89',ink='#f0f0ec';
+/* one ticket, two halves. The top half is the booking and lets you in. The lower half is a tattoo voucher: it stays closed until you have given, and then it is yours.
+   st.used: the visit is over. st.open: the voucher is open. */
+const TEAR=1130;
+function card(c,t,st={}){
+  const g=c.getContext('2d'),W=c.width,H=c.height,M=64,paper='#0f0f0f',mute='#a6a6a0',ink='#f0f0ec',edge='rgba(240,240,236,.26)';
   const put=(s,x,y,px,col=ink,align='left',w=300)=>{g.fillStyle=col;g.font=F(px,w);g.textAlign=align;g.fillText(s,x,y);g.textAlign='left'};
-  g.fillStyle='#000';g.fillRect(0,0,W,H);
-  g.beginPath();g.roundRect?g.roundRect(6,6,W-12,H-12,44):g.rect(6,6,W-12,H-12);g.fillStyle=paper;g.fill();g.strokeStyle='rgba(240,240,236,.22)';g.lineWidth=2;g.stroke();
-  put('Eternal Flight',M,94,40);put('Donor card',W-M,94,24,mute,'right');
-  globe(g,W/2,350,200,{bg:paper,land:ink,line:'rgba(240,240,236,.3)',ink,accent:'#e0453c'},t);
-  put(`Your tissue travels ${km().toLocaleString('en-US')} km`,W/2,594,25,mute,'center');
-  put(B.no,W/2,692,72,ink,'center');if(B.name)put(B.name,W/2,742,32,ink,'center');
-  g.fillStyle='rgba(240,240,236,.14)';g.fillRect(M,780,W-M*2,2);
+  const box=(y,h,r,col)=>{g.beginPath();g.roundRect?g.roundRect(6,y,W-12,h,r):g.rect(6,y,W-12,h);g.fillStyle=col;g.fill();g.strokeStyle=edge;g.lineWidth=2;g.stroke()};
+  g.clearRect(0,0,W,H);box(6,TEAR-6,[44,44,0,0],paper);
   const[date,time]=B.slot.split(', ');
-  put('Visit',M,830,21,mute);put(`${date} 2034`,M,870,31);put('Time',556,830,21,mute);put(time,556,870,31);
-  put('Clinic',M,935,21,mute);put(`${B.clinic.n}, ${B.clinic.km} km`,M,975,31);
-  put('Feeding station',M,1040,21,mute);put(`${B.st.n}, ${B.st.c}`,M,1080,31);
-  put('Tattoo voucher',M,1145,21,mute);put('Included',M,1185,31);
-  put('Signature',556,1145,21,mute);if(B.sig)fit(g,B.sig,556,1152,220,82);
-  /* tear line */
-  g.fillStyle='#000';for(const x of[6,W-6]){g.beginPath();g.arc(x,1268,24,0,6.283);g.fill()}
-  g.strokeStyle='rgba(240,240,236,.3)';g.setLineDash([10,12]);g.beginPath();g.moveTo(48,1268);g.lineTo(W-48,1268);g.stroke();g.setLineDash([]);
-  g.fillStyle='#fff';g.fillRect(30,1308,W-60,176);
-  code39(g,B.no,(W-code39Width(B.no,3))/2,1326,3,112,'#000');put(B.no,W/2,1470,23,'#000','center');
-  put('Show this image at a partner tattoo studio.',W/2,1546,28,ink,'center');
-  put('A speculative artwork by Byoungjae Kim. Nothing here is redeemable.',W/2,1592,18,'#6f6f6a','center')}
+  put('Eternal Flight',M,94,40);put('Ticket',W-M,94,28,mute,'right');
+  globe(g,W/2,318,170,{bg:paper,land:ink,line:'rgba(240,240,236,.3)',ink,accent:'#e0453c'},t);
+  put(B.st?`Your tissue travels ${km().toLocaleString('en-US')} km`:'One visit, in person',W/2,540,28,mute,'center');
+  if(st.used||B.none)put(B.no,W/2,630,72,ink,'center');else put(`${date}, ${time}`,W/2,626,56,ink,'center');
+  if(B.name)put(B.name,W/2,682,32,ink,'center');
+  g.fillStyle='rgba(240,240,236,.14)';g.fillRect(M,722,W-M*2,2);
+  put('Clinic',M,774,25,mute);put(`${B.clinic.n}, ${B.clinic.km} km`,M,814,35);
+  if(st.used||B.none){put('Visit',M,876,25,mute);put(`${date} 2034`,M,916,35);put('Time',556,876,25,mute);put(time,556,916,35)}
+  else{put('Admits',M,876,25,mute);put('One arm',M,916,35);put('Year',556,876,25,mute);put('2034',556,916,35)}
+  put('Feeding station',M,978,25,mute);put(B.st?`${B.st.n}, ${B.st.c}`:'You choose at the desk',M,1018,35);
+  if(B.sig){put('Signature',556,978,25,mute);fit(g,B.sig,556,985,220,78)}
+  if(st.used){g.save();g.translate(W-196,206);g.rotate(.21);g.strokeStyle=g.fillStyle='#e0453c';g.lineWidth=5;g.strokeRect(-104,-44,208,88);g.font=F(56,500);g.textAlign='center';g.fillText('USED',0,20);g.restore()}
+  /* the lower half */
+  const o=!!st.open,vk=o?'#0b0b0b':'#6f6f6a';box(TEAR,H-TEAR-6,[0,0,44,44],o?ink:'#0a0a0a');
+  put('Tattoo voucher',M,TEAR+92,46,o?'#000':mute);
+  if(o){put('One small tattoo, over the dot',M,TEAR+140,31,vk);const w=code39Width(B.no,3);code39(g,B.no,(W-w)/2,TEAR+176,3,120,'#000');put(B.no,W/2,TEAR+328,23,'#000','center');
+    put('Show it at a partner studio',W/2,TEAR+386,31,'#000','center');put('once the dot has healed.',W/2,TEAR+428,31,'#000','center')}
+  else{put('Closed until you have given',M,TEAR+140,31,vk);g.fillStyle='rgba(240,240,236,.07)';for(let i=0;i<30;i++)g.fillRect(M+i*24,TEAR+176,12,120)}
+  put('A speculative artwork by Byoungjae Kim. Not redeemable.',W/2,H-36,21,o?'#55554f':'#73736d','center');
+  /* the tear line, bitten out at both ends */
+  g.strokeStyle=o?'rgba(0,0,0,.6)':edge;g.setLineDash([10,12]);g.beginPath();g.moveTo(48,TEAR);g.lineTo(W-48,TEAR);g.stroke();g.setLineDash([]);
+  g.globalCompositeOperation='destination-out';for(const x of[6,W-6]){g.beginPath();g.arc(x,TEAR,24,0,6.283);g.fill()}g.globalCompositeOperation='source-over'}
+/* puts the ticket on the page as two pieces, so that it can be torn. after: it has been used, and the lower half opens and comes off */
+function ticket(slot,after){
+  const run=B,c=document.createElement('canvas'),a=document.createElement('canvas'),b=document.createElement('canvas');c.width=a.width=b.width=840;c.height=1640;a.height=TEAR;b.height=1640-TEAR;
+  const st={used:after,open:false},wrap=document.createElement('div');wrap.className='bk-card';wrap.setAttribute('role','img');wrap.append(a,b);
+  wrap.setAttribute('aria-label',after?`Your ticket, used on ${B.slot}. The lower half is a tattoo voucher with the number ${B.no}.`:`Your ticket for ${B.slot} at ${B.clinic.n}. The lower half is a tattoo voucher, closed until you have given.`);slot.appendChild(wrap);
+  let last=-99;(function spin(now){if(run!==B||!wrap.isConnected||!modal.classList.contains('on'))return;if(now-last>45){last=now;card(c,now/1000,st);for(const[k,y]of[[a,0],[b,TEAR]]){const g=k.getContext('2d');g.clearRect(0,0,840,k.height);g.drawImage(c,0,-y)}}requestAnimationFrame(spin)})(performance.now());
+  /* on a phone the ticket is below the words: bring it up before it is torn */
+  if(after){const low=matchMedia('(max-width:760px)').matches,w=low?2200:0;if(low)later(()=>main.scrollTo({top:wrap.getBoundingClientRect().top+main.scrollTop-main.getBoundingClientRect().top-innerHeight*.2,behavior:'smooth'}),2000);later(()=>{st.open=true;wrap.classList.add('open')},1100+w);later(()=>wrap.classList.add('torn'),1900+w)}
+  return c}
+const saveTicket=(c,no)=>c.toBlob(blob=>{const name=`eternal-flight-${no}.png`,file=new File([blob],name,{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
+  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
+const tick=()=>{const ok=$('#okmark'),play=()=>{ok.innerHTML=`<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="halo" cx="26" cy="26" r="24"/><circle class="track" cx="26" cy="26" r="24"/><circle class="arc" cx="26" cy="26" r="24"/><path d="M17 26.5l6.2 6.2L35.5 20.5"/></svg>`;navigator.vibrate&&navigator.vibrate(20)};ok.onclick=play;play()};
+
+/* booked: the ticket is what gets you in */
+function booked(){const[date,time]=B.slot.split(', ');EV.go('room');
+  screen(0,`<div class="bk-done"><div class="bk-head"><div class="bk-ok" role="status"><button type="button" id="okmark" aria-label="Booked. Play the animation again."></button><div><h2>You’re booked.</h2><p class="bk-match">${date}, ${time}</p></div></div>
+    <p><b>This ticket lets you in.</b> Show it at the desk when the day comes.</p><p>The lower half is a tattoo voucher. It stays closed until you have given.</p></div>
+    <div id="cardslot"></div>
+    <div class="bk-go"><button class="btn" id="bk-show"><span>Show it at the desk</span></button><button class="textlink" id="bk-save">Save the ticket</button><button class="textlink" id="bk-back">Change the time</button></div></div>`);
+  const c=ticket($('#cardslot'),false);tick();$('#bk-save').onclick=()=>saveTicket(c,'ticket');$('#bk-back').onclick=visit;$('#bk-show').onclick=arrive;$('#bk-show').focus({preventScroll:true})}
+/* the day comes: she takes the ticket and looks at it */
+function arrive(){const[date,time]=B.slot.split(', ');lock();$('#cardslot').classList.add('handed');EV.go('desk');
+  later(()=>{EV.write('Ticket','Shown');EV.react('ok');EV.say('Thank you. A few questions first.');screen(0,`<span class="bk-count">${date}, ${time}</span><h2>“Thank you. A few questions first.”</h2>`);later(()=>ask(0),2300)},800)}
 
 /* ---------- print: one Letter sheet that folds twice into a 4.25 by 5.5 inch card ---------- */
 function sheet(){
@@ -1218,7 +1260,7 @@ function sheet(){
   const rule=(y)=>{g.fillStyle='#bbb';g.fillRect(M,y,W-M*2,2)};
   const panel=(x,y,flip,draw)=>{g.save();if(flip){g.translate(x+W,y+H);g.rotate(Math.PI)}else g.translate(x,y);draw();g.restore()};
   /* front cover, bottom right */
-  panel(W,H,false,()=>{text('Eternal Flight',M,170,64);text('Donor card',M,226,38,soft);
+  panel(W,H,false,()=>{text('Eternal Flight',M,170,64);text('Used ticket',M,226,38,soft);
     globe(g,W/2,630,370,{bg:'#fff',land:'#444',line:'#999',ink,accent:'#c0392b'},1.6);
     text(B.no,M,1140,88);if(B.name)text(B.name,M,1210,46);text(`${km().toLocaleString('en-US')} km from you to ${B.st.n}`,M,1278,36,soft);
     if(B.sig){const k=document.createElement('canvas');k.width=B.sig.width;k.height=B.sig.height;const kg=k.getContext('2d');kg.drawImage(B.sig,0,0);kg.globalCompositeOperation='source-in';kg.fillStyle=ink;kg.fillRect(0,0,k.width,k.height);fit(g,k,M,1310,520,150)}
@@ -1229,7 +1271,7 @@ function sheet(){
     rule(y-20);y+=50;text('Looking after your dot',M,y,40);y+=68;
     for(const s of['Keep the arm dry for a day.','The dot heals in about two weeks.','Your first meal reaches a vulture in about seventy days.'])y=wrap('· '+s,M,y,30)+10;
     y+=20;g.setLineDash([18,12]);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(M,y,W-M*2,350);g.setLineDash([]);
-    text('Tattoo voucher',M+40,y+66,40);wrap('Show this, or the card image on your phone, at a partner studio once your dot has healed.',M+40,y+116,27,ink,W-M*2-80);
+    text('Tattoo voucher',M+40,y+66,40);wrap('The lower half of your ticket. Show it at a partner studio once your dot has healed.',M+40,y+116,27,ink,W-M*2-80);
     code39(g,B.no,(W-code39Width(B.no,4))/2,y+198,4,86,ink);g.textAlign='center';text(`${B.no}. Part of an artwork, not redeemable.`,W/2,y+322,25,soft);g.textAlign='left';
     y=wrap('Eternal Flight is a speculative design project by Byoungjae Kim. No tissue is taken or grown.',M,1470,27,soft);
     wrap('To fold: top half back, then left half back.',M,y+12,27,soft)});
@@ -1237,30 +1279,23 @@ function sheet(){
   return c}
 function printCard(){
   let box=$('#printsheet');if(!box){box=document.createElement('div');box.id='printsheet';document.body.appendChild(box)}
-  const img=new Image();img.alt='Eternal Flight donor card, to print and fold';img.src=sheet().toDataURL('image/png');box.replaceChildren(img);
+  const img=new Image();img.alt='Eternal Flight ticket and tattoo voucher, to print and fold';img.src=sheet().toDataURL('image/png');box.replaceChildren(img);
   document.documentElement.classList.add('printing');
   (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>window.print())}
 
 function done(){
-  EV.place=STATIONS.indexOf(B.st);EV.card=true;EV.go('place');const c=document.createElement('canvas'),run=B;c.width=840;c.height=1640;card(c,0);c.className='bk-card';c.setAttribute('role','img');c.setAttribute('aria-label',`Donor card ${B.no}. Visit ${B.slot}. Station ${B.st.n}.`);
-  screen(4,`<div class="bk-done"><div class="bk-head"><div class="bk-ok" role="status"><button type="button" id="okmark" aria-label="Accepted. Play the animation again."></button><div><h2>${B.none?'You kept all of you.':'You gave.'}</h2><p class="bk-match"><em>Accepted</em> at ${B.score}% donor match</p></div></div>
-    ${B.none?'<p>You finished without giving, so nothing was kept. This card is only a picture.</p>':'<p>The clinic and the visit are part of the story. <b>Your feather is real</b>, and the number on the card is how you find it again.</p>'}
-    ${B.none?'':'<p>In the story, a courier has your sample now. It has seventy days ahead of it.</p>'}</div>
+  EV.place=STATIONS.indexOf(B.st);EV.card=true;EV.go('place');const run=B;
+  screen(4,`<div class="bk-done"><div class="bk-head"><div class="bk-ok" role="status"><div><h2>${B.none?'You kept all of you.':'You gave.'}</h2><p class="bk-match"><em>Accepted</em> at ${B.score}% donor match</p></div></div>
+    ${B.none?'<p>You finished without giving, so nothing was kept and the voucher stays closed. This ticket is only a picture.</p>':'<p>Your ticket is used up. <b>The lower half is yours</b>: a voucher for a small tattoo over the dot.</p><p><b>Your feather on the bird is real</b>, and this number finds it again. The clinic, the needle and the voucher are part of the story.</p>'}</div>
     <div id="cardslot"></div>
-    <div class="bk-go"><button class="btn" id="bk-follow"><span>${B.none?'See what would happen':'Follow my piece'}</span></button><button class="textlink" id="bk-save">Save the card</button><button class="textlink" id="bk-print">Print it to fold</button><button class="textlink" data-x>Close</button></div></div>`);
-  $('#cardslot').appendChild(c);
-  (function spin(now){if(run!==B||!c.isConnected||!modal.classList.contains('on'))return;card(c,now/1000);requestAnimationFrame(spin)})(performance.now());
-  $('#bk-print').onclick=printCard;
-  const ok=$('#okmark'),play=()=>{ok.innerHTML=`<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="halo" cx="26" cy="26" r="24"/><circle class="track" cx="26" cy="26" r="24"/><circle class="arc" cx="26" cy="26" r="24"/><path d="M17 26.5l6.2 6.2L35.5 20.5"/></svg>`;navigator.vibrate&&navigator.vibrate(20)};
-  ok.onclick=play;play();
+    <div class="bk-go"><button class="btn" id="bk-follow"><span>${B.none?'See what would happen':'Follow my piece'}</span></button>${B.none?'':'<button class="btn ghost" id="bk-try"><span>Try the tattoo on</span></button>'}<span class="bk-more"><button class="textlink" id="bk-save">Save the ticket</button>${B.none?'':'<button class="textlink" id="bk-print">Print it to fold</button>'}<button class="textlink" data-x>Close</button></span></div></div>`);
+  const c=ticket($('#cardslot'),!B.none);if(!B.none){$('#bk-print').onclick=printCard;$('#bk-try').onclick=()=>openKeep('#cfg',true)}
   $$('#bk-steps li').forEach(l=>l.className='done');
-  $('#bk-save').onclick=()=>c.toBlob(blob=>{const name=`eternal-flight-${run.no}.png`,file=new File([blob],name,{type:'image/png'});
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
-    const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
+  $('#bk-save').onclick=()=>saveTicket(c,run.no);
   /* the journey goes on from where the visit ended: the lab, your station, your feather */
   $('#bk-follow').onclick=()=>{const n=B.none?0:+B.no.slice(-5);closeModal();showView('details');setTimeout(()=>window.efTrip&&window.efTrip.follow(n),650)};
   main.querySelector('[data-x]').onclick=closeModal;$('#bk-follow').focus({preventScroll:true});
-  if(!B.none)later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>Your sample has left ${B.clinic.n}. Keep the arm dry today. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},1800)}
+  if(!B.none)later(()=>{const p=$('#bk-push');p.innerHTML=`<b>Eternal Flight<span>now</span></b>Your sample has left ${B.clinic.n}. Keep the arm dry today. Keep your half of the ticket too. The birds thank you, or would, if they knew.`;p.classList.add('on');later(()=>p.classList.remove('on'),7000)},matchMedia('(max-width:760px)').matches?7000:3600)}
 
 window.openModal=openModal;
 function openModal(o={}){closeKeep();lastFocus=document.activeElement;window.efLand&&window.efLand();
@@ -1272,19 +1307,19 @@ function openModal(o={}){closeKeep();lastFocus=document.activeElement;window.efL
   modal.classList.add('on');document.documentElement.style.overflow='hidden';if(efOne.mine)again();else clinic()}
 /* one person, one feather */
 function again(){const no=tag(efOne.mine.n);$('#bk-no').textContent=$('#f-no').textContent=no;
-  screen(0,`<h2>You have already given.</h2><p>Each person gives once. Your feather is number ${no}.</p><div class="bk-go"><button class="btn" data-x><span>See my feather</span></button><button class="textlink" data-r>Go through the visit again</button></div>`);
-  main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#track');efFind(efOne.mine.n)};main.querySelector('[data-r]').onclick=clinic;focusFirst()}
+  screen(0,`<h2>You have already given.</h2><p>Each person gives once. Your feather is number ${no}.</p><div class="bk-go"><button class="btn" data-x><span>See my feather</span></button><button class="btn ghost" data-v><span>My tattoo voucher</span></button><button class="textlink" data-r>Go through the visit again</button></div>`);
+  main.querySelector('[data-x]').onclick=()=>{closeModal();showView('details','#track');efFind(efOne.mine.n)};main.querySelector('[data-r]').onclick=clinic;main.querySelector('[data-v]').onclick=()=>openKeep('#voucher');focusFirst()}
 function closeModal(){dropMap();hush();EV.on=false;document.documentElement.classList.remove('printing');timers.forEach(clearTimeout);timers=[];modal.classList.remove('on');document.documentElement.style.overflow='';if(lastFocus)lastFocus.focus({preventScroll:true})}
 $$('[data-open]').forEach(b=>{b.addEventListener('click',()=>openModal());/* the room is made ready while the hand is still on its way */b.addEventListener('pointerenter',()=>EV.need(),{once:true})});
 $('[data-close]').onclick=$('.gift-x').onclick=closeModal;{let down=null;modal.addEventListener('pointerdown',e=>down=e.target,true);modal.onclick=e=>{if(e.target===modal&&down===modal)closeModal()}}
 document.addEventListener('keydown',e=>{if(!modal.classList.contains('on'))return;
-  if(e.key==='Escape')closeModal()});
+  if(e.key==='Escape'&&!keep.classList.contains('on'))closeModal()});
 
 /* ---------- tattoo voucher: Code 39, so a scanner really does read the donor number ---------- */
 const C39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',E:'wnnnwwnnn',F:'nnwnwwnnn','-':'nwnnnnwnw','*':'nwnnwnwnn'};
 function code39Width(no,m){return((no.length+2)*16-1)*m}
 function code39(g,no,x,y,m,h,ink){g.fillStyle=ink;for(const ch of `*${no}*`){[...C39[ch]].forEach((e,i)=>{const w=(e==='w'?3:1)*m;if(i%2===0)g.fillRect(x,y,w,h);x+=w});x+=m}}
-{const cv=$('#v-bar'),no='EF-2034-00413';cv.width=code39Width(no,2)+40;cv.height=80;const g=cv.getContext('2d');g.fillStyle='#f0f0ec';g.fillRect(0,0,cv.width,cv.height);code39(g,no,20,12,2,56,'#000')}
+function voucherBar(mine){const cv=$('#v-bar'),no=mine||'EF-2034-00413';cv.width=code39Width(no,2)+40;cv.height=80;const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);code39(g,no,20,8,2,64,'#000');cv.setAttribute('aria-label','Barcode of the voucher number '+no);$('#v-no').textContent=mine?no:no+', a sample. Yours opens when you have given.'}voucherBar('');
 
 /* ---------- partner studios (all invented) ---------- */
 const LAND={Seoul:'Korea',Busan:'Korea',Incheon:'Korea',Daegu:'Korea',Daejeon:'Korea',Gwangju:'Korea',Ulaanbaatar:'Mongolia',Kathmandu:'Nepal',Lalitpur:'Nepal',Madrid:'Spain',Barcelona:'Spain'};
@@ -1311,13 +1346,13 @@ const toMine=()=>{showView('details','#track');efFind(efOne.mine.n)},giveOrSee=(
 $('#beone').onclick=$('#door-give').onclick=giveOrSee;$$('#beone,#door-give').forEach(b=>b.addEventListener('pointerenter',()=>EV.need(),{once:true}));
 const lookOpen=()=>{$('#trackf').hidden=false;$('#lookup').hidden=true};$('#lookup').onclick=()=>{lookOpen();$('#tid').focus()};
 let shownMine=0;efOne.on(o=>{if(o.data)$('#crowd').textContent=crowd(o.data,o.mine&&o.data.total-o.mine.n<72);if(!o.mine)return;
-  const n=o.mine.n,left=o.data?n+72-o.data.total:1;$('#beone').hidden=true;$('#lookup').textContent='Find another number';$('#nav-bird').textContent='Your feather';$('#track-h').textContent=left>0?'You are up here.':'You flew with it.';
-  $('.pcdoor b').textContent='Be the bird';const d=$('#door-give');d.querySelector('b').textContent=left>0?'See your feather':'See where you flew';d.querySelector('b+span').textContent=left>0?`It stays until ${left===1?'one more person has':left+' more people have'} given.`:'72 people have given since. Thank you for flying.';
+  const n=o.mine.n,left=o.data?n+72-o.data.total:1;$('#beone').hidden=true;$('#myvoucher').hidden=false;$('#myvoucher').onclick=()=>openKeep('#voucher');$('#lookup').textContent='Find another number';$('#nav-bird').textContent='Your feather';$('#track-h').textContent=left>0?'You are up here.':'You flew with it.';
+  const d=$('#door-give');d.querySelector('b').textContent=left>0?'See your feather':'See where you flew';d.querySelector('b+span').textContent=left>0?`It stays until ${left===1?'one more person has':left+' more people have'} given.`:'72 people have given since. Thank you for flying.';
   if(o.data&&shownMine!==n){shownMine=n;look(tag(n),true)}});
 const since=(a,b=Date.now())=>{const m=Math.max(1,(b-a)/6e4),f=(n,u)=>`${Math.round(n)} ${u}${Math.round(n)===1?'':'s'}`;return m<60?f(m,'minute'):m<1440?f(m/60,'hour'):f(m/1440,'day')};
 $('#trackf').onsubmit=e=>{e.preventDefault();look(($('#tid').value||'').trim().toUpperCase())};
 async function look(v,quiet){const res=$('#res'),bird=window.efFlock,m=v.match(/^EF-2034-(\d{5})$/);
-  if(!m){const f=$('#trackf');f.classList.remove('no');void f.offsetWidth;f.classList.add('no');res.innerHTML='<p class="small">That doesn’t look like a donor number. It should look like EF-2034-00001, with two dashes. You’ll find it on your donor card.</p>';return}
+  if(!m){const f=$('#trackf');f.classList.remove('no');void f.offsetWidth;f.classList.add('no');res.innerHTML='<p class="small">That doesn’t look like a donor number. It should look like EF-2034-00001, with two dashes. You’ll find it on your ticket.</p>';return}
   const n=+m[1];let f=null;try{f=await efOne.find(n)}catch(err){res.innerHTML='<p class="small">We couldn’t reach the bird just now. Try again in a moment.</p>';return}
   bird&&bird.focus(f&&!f.fell?n:0);if(f&&!f.fell&&!quiet)$('#flock').scrollIntoView({block:'nearest',behavior:'smooth'});
   if(!f){res.innerHTML=`<p class="small">Nobody has the number ${v} yet.</p>`;return}
