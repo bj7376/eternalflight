@@ -17,10 +17,10 @@ class Sheet{
   draw(i,f,mine){const g=this.g,k=this.w/112,x=i%COL*this.w,y=Math.floor(i/COL)*this.h;g.save();g.beginPath();g.rect(x,y,this.w,this.h);g.clip();g.translate(x,y);g.scale(k,k);
     g.fillStyle='#17171a';g.fillRect(0,0,112,151);g.fillStyle='#ece9e1';g.fillRect(0,151,112,70);
     g.fillStyle='#f0f0ec';g.font='500 8px "IBM Plex Mono",monospace';g.fillText('Eternal Flight',9,15);g.font='500 11px "IBM Plex Mono",monospace';g.textAlign='center';g.fillText(numberOf(f),56,82);g.textAlign='left';
-    g.strokeStyle='rgba(240,240,236,.6)';g.lineWidth=.8;g.beginPath();g.arc(56,44,21,0,TAU);g.stroke();g.fillStyle='#e0453c';g.beginPath();g.arc(48+h1(f.d)*16,38+h1(f.j+2)*12,1.9,0,TAU);g.fill();
+    g.strokeStyle='rgba(240,240,236,.6)';g.lineWidth=.8;g.beginPath();g.arc(56,44,21,0,TAU);g.stroke();g.fillStyle='#ff4032';g.beginPath();g.arc(48+h1(f.d)*16,38+h1(f.j+2)*12,1.9,0,TAU);g.fill();
     g.fillStyle='rgba(240,240,236,.55)';for(const[a,b,w]of[[9,96,46],[62,96,30],[9,107,38],[62,107,24]])g.fillRect(a,b,w,2.6);g.fillStyle='#f0f0ec';for(let q=0,u=9;u<102;q++){const w=h1(q+f.d)<.35?2.2:1;g.fillRect(u,122,w,17);u+=w+1.5+(h1(q*3.1+f.j)<.4?1.4:0)}
     g.strokeStyle='#111';g.save();g.translate(12,189);g.rotate(Math.PI/2-.04);quill(g,90,f,{fine:.5,bold:1.7});g.restore();
-    if(mine){g.strokeStyle='#e0453c';g.lineWidth=5;g.strokeRect(2.5,2.5,107,214)}g.restore();this.t.needsUpdate=true}}
+    if(mine){g.strokeStyle='#ff4032';g.lineWidth=5;g.strokeRect(2.5,2.5,107,214)}g.restore();this.t.needsUpdate=true}}
 
 /* ---- paper: a flat card that can curl ---- */
 const cardGeo=()=>{const g=new THREE.PlaneGeometry(TW,TH,3,10);g.rotateX(-Math.PI/2);return g};
@@ -91,7 +91,7 @@ _a.set(Math.sin(F.yaw),0,Math.cos(F.yaw));_a.addScaledVector(_b,-_a.dot(_b)).nor
   const h={box,scene,cam,v:null,live:false,eye:null,fill,T,own:-1},B={x:-.05,z:-.18,h:.35,y:0},act={k:'rest',t:0,d:1.6,i:-1,n:0},P0=VU.pose(),P1=VU.pose(),P2=VU.pose(),P3=VU.pose(),tip=V();h.B=B;h.act=act;h.board=L;let want=-1,look=0,lookV=0,lookP=0,px=null,py=0,hot=-1,clock=0,wing=0;
   VU.loadVulture().then(k=>{const v=new VU.Vulture(k,{lod:quality.pocket>1?2:quality.tier>=2?0:1,shadow:true,a2c:true,env:1.1});scene.add(v);h.v=v;h.view.done=false});
   const go=(k,d)=>{act.k=k;act.t=0;act.d=d};
-  function choose(){let best=-1,bs=1e9;for(let n=0;n<14&&T.length;n++){const i=want>=0?want:Math.floor(Math.random()*T.length),q=T[i];if(q.away||i===act.last&&want<0&&T.length>1)continue;const dx=q.x-B.x,dz=q.z-B.z,l=Math.hypot(dx,dz)||1,a=Math.atan2(dx,dz),tx=q.x-dx/l*REACH,tz=q.z-dz/l*REACH,s=Math.hypot(tx-B.x,tz-B.z)+Math.max(0,Math.abs(a)-1.5)*1.6+Math.max(0,Math.hypot(tx*.8,tz+.1)-.62)*5+Math.random()*.5;if(s<bs){bs=s;best=i;Object.assign(act,{i,tx,tz,ta:a})}if(want>=0)break}want=-1;return best}
+  function choose(){let best=-1,bs=1e9;for(let n=0;n<14&&T.length;n++){const i=want>=0?want:Math.floor(Math.random()*T.length),q=T[i];if(q.away||i===act.last&&want<0&&T.length>1)continue;const dx=q.x-B.x,dz=q.z-B.z,l=Math.hypot(dx,dz)||1,a=Math.atan2(dx,dz),tx=q.x-dx/l*REACH,tz=q.z-dz/l*REACH,s=Math.hypot(tx-B.x,tz-B.z)+Math.max(0,Math.abs(a)-1.5)*1.6+/* on a narrow screen it stays near the middle */Math.max(0,Math.hypot(tx*(h.small?1.3:.8),tz+.1)-(h.small?.30:.62))*(h.small?14:5)+Math.random()*.5;if(s<bs){bs=s;best=i;Object.assign(act,{i,tx,tz,ta:a})}if(want>=0)break}want=-1;return best}
   function begin(){const i=choose();if(i<0){act.i=-1;return go('rest',rnd(2,4))}act.last=i;act.x0=B.x;act.z0=B.z;act.h0=B.h;const l=Math.hypot(act.tx-B.x,act.tz-B.z),t=Math.abs(wrap(act.ta-B.h));act.n=Math.max(1,Math.ceil(l/.36),Math.ceil(t/1.1));go('hop',act.n*.42)}
   function step(dt,t){const u=act.t+=dt,k=clamp(u/act.d);B.y=0;let down=0,jaw=0,hop=0,shake=0,toss=0,q=act.i>=0?T[act.i]:null;
     if(act.k==='rest'){if(queue.length&&F.i<0){fall(add(queue.shift(),false))}if(u>act.d||want>=0&&u>.35){if(F.i<0||F.mode!=='air')begin()}}
@@ -122,7 +122,7 @@ _a.set(Math.sin(F.yaw),0,Math.cos(F.yaw));_a.addScaledVector(_b,-_a.dot(_b)).nor
   /** Change the view. Between the pages the bird stands still and looks at you. */
   h.to=k=>{h.shot=k;const still=k!=='heap';if(still!==!!h.still){h.still=still;if(still){if(F.i>=0){T[F.i].away=false;put(F.i);one.visible=false;F.i=-1;F.mode=''}h.back=[B.x,B.z,B.h];B.x=B.z=0;B.h=.12;B.y=0;act.i=-1;go('rest',1e9)}else{go('rest',1.2);act.i=-1}}sign.visible=glow.visible=!still||k==='near0';h.view&&h.view.size()};
   h.view=show(box,{scene,cam,get modal(){return h.modal},hold:()=>h.hold,cap:()=>quality.by(9e5,6e5,3.8e5,[8e5,1.4e6,2.4e6,4e6][quality.tier]),post:{ao:.8,aoR:.16,bloom:.16,threshold:1.0,expo:1.12,con:.12,vig:.30},
-   size(w,hh){const q=SHOT[h.shot](w/hh);const up2=Hm-.229;q.p[1]+=up2;q.l[1]+=up2;sign.scale.setScalar(q.small?.64:1);sign.position.y=(q.small?1.33:1.47)+up2;cam.fov=q.f;cam.position.set(...q.p);cam.lookAt(...q.l);if(q.sx||q.sy)cam.setViewOffset(w,hh,-w*(q.sx||0),hh*(q.sy||0),w,hh);else cam.clearViewOffset();h.eye=h.still?[...q.p]:null},frame(t,dt){clock=t;h.frames++;if(L.tick(performance.now()/1000))bt.needsUpdate=true;if(!h.v)return;h.live=true;const w=h.view.w,hh=h.view.h;
+   size(w,hh){const q=SHOT[h.shot](w/hh);h.small=!!q.small;const up2=Hm-.229;q.p[1]+=up2;q.l[1]+=up2;sign.scale.setScalar(q.small?.64:1);sign.position.y=(q.small?1.33:1.47)+up2;cam.fov=q.f;cam.position.set(...q.p);cam.lookAt(...q.l);if(q.sx||q.sy)cam.setViewOffset(w,hh,-w*(q.sx||0),hh*(q.sy||0),w,hh);else cam.clearViewOffset();h.eye=h.still?[...q.p]:null},frame(t,dt){clock=t;h.frames++;if(L.tick(performance.now()/1000))bt.needsUpdate=true;if(!h.v)return;h.live=true;const w=h.view.w,hh=h.view.h;
     if(h.touch&&px!==null&&t-(h.pt||0)>4)px=null;
     const s=step(dt,t),q=act.i>=0?T[act.i]:null;VU.resting(t,3,P0);
     /* where it looks: the ticket in the air, the one it is going for, whoever is pointing, or what it has been waiting for */
@@ -143,6 +143,6 @@ _a.set(Math.sin(F.yaw),0,Math.cos(F.yaw));_a.addScaledVector(_b,-_a.dot(_b)).nor
     if(i>=0){const q=T[i],f=q.f,k=f.n+'/'+(q.mine?1:0);if(tag.dataset.k!==k){tag.dataset.k=k;tag.innerHTML=`<b${q.mine?' class="you"':''}>${q.mine?'This one is yours':numberOf(f)}</b><span>Remembered ${ago(f.t)}</span>${window.efStations?`<span>To be eaten in ${window.efStations[f.s].n}</span>`:''}`}
       _a.set(q.x,mound(q.x,q.z)+.01,q.z).project(cam);const x=(_a.x*.5+.5)*w,y=(.5-_a.y*.5)*hh,tw=tag.offsetWidth,th=tag.offsetHeight,X=Math.round(clamp(x-tw/2,8,w-tw-8)),Y=Math.round(clamp(y-th-46,8,hh-th-8)),sx=clamp(x,X+8,X+tw-8),sy=Y+th,len=Math.hypot(x-sx,y-sy);tag.style.transform=`translate(${X}px,${Y}px)`;line.style.transform=`translate(${sx}px,${sy}px) rotate(${Math.atan2(y-sy,x-sx)}rad) scaleX(${len<6?0:len})`;line.classList.toggle('you',!!q.mine)}
     tag.classList.toggle('on',i>=0);line.classList.toggle('on',i>=0);
-    /* where its words go */if(h.onhead&&!h.still){v.bone(VU.B.head,_a);_a.y+=.05;_a.project(cam);h.onhead((_a.x*.5+.5)*w,(.5-_a.y*.5)*hh)}}});
+    /* where its words go */if(h.onhead&&!h.still){v.bone(VU.B.head,_a);_a.y+=.05;_a.project(cam);v.bone(VU.B.tail,_b).project(cam);h.onhead((_a.x*.5+.5)*w,(.5-_a.y*.5)*hh,_a.x-_b.x>.03)}}});
   return h}
 

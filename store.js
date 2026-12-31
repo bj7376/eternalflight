@@ -8,6 +8,8 @@ export const store=window.efStore={data:null,failed:false,ticket:mine,tryout,
   async get(u,body){const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined,...(body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})});if(!r.ok)throw Object.assign(new Error(u+' '+r.status),{status:r.status});return r.json()},
   async load(){try{const d=await store.get('/api/bird');if(!Array.isArray(d.feathers))throw new Error('shape');if(!(tryout&&store.data)){store.data=d;store.failed=false}}catch(e){store.failed=!store.data}store.tell()},
   keep(t){store.ticket=t;if(!tryout)try{t?localStorage.setItem(KEY,JSON.stringify(t)):localStorage.removeItem(KEY)}catch(e){}store.tell()},
+  /** How deep your ticket lies on the heap. null: we cannot tell */
+  async above(){const t=store.ticket,n=t&&(t.n||t.left);if(!n)return null;if(tryout)return{here:true,above:0};try{const r=await store.get('/api/above/'+n);store.depth=r;return r}catch(e){return null}},
   /** b: the station and how the hand moved, nothing else. Gives back the record and its key */
   async remember(b){const d=store.data||{total:0,forgotten:0,feathers:[]};
     const r=tryout?{feather:{n:1e6+d.total,t:Date.now(),...b},key:'',total:d.total+1,forgotten:d.forgotten||0}:await store.get('/api/remember',b);

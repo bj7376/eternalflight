@@ -29,6 +29,7 @@ export function openVisit(){if(open)return;lastFocus=document.activeElement;held
   if(store.ticket&&!(B&&B.signed&&!B.chosen)){B=fromTicket(store.ticket);use(B);return kept(false)}
   if(B&&B.signed&&!B.chosen)return choose();
   if(B&&!B.signed&&B.step>1){const n=B.step;for(let i=2;i<=n;i++)history.pushState({bk:depth()+1},'');show(n);return note('You were half way. We kept your place.','Start again',()=>{B=fresh();unwind(depth()-base-1,()=>show(1))})}
+  if(over()){sheet('blank',`<h2>There are no more visits.</h2><p>The bird is still hungry.</p><p><button class="b" type="button">Close</button></p>`);page.querySelector('.b').onclick=()=>closeVisit();return}
   if(!B||B.signed)B=fresh();show(1)}
 function shut(){open=false;run++;el.classList.remove('on','chair','cut');document.documentElement.classList.remove('printing');document.documentElement.style.overflow='';if(room)room.hold=true;page.replaceChildren();words.replaceChildren();$('#v-note').classList.remove('on');host.leave();if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true})}
 export function closeVisit(then){if(!open){then&&then();return}const n=depth()-base;shut();unwind(n,then)}
@@ -42,7 +43,9 @@ const fresh=()=>({step:1,city:guess(),day:null,time:'',name:'',no:'',ans:[null,n
 const longDay=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'}).replace(',',''),openDay=d=>{while(!(d.getDay()%6))d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);return d};
 const late=()=>Math.max(0,...ASK.map((q,i)=>B.ans[i]!==null&&B.ans[i]!==!!q.yes?q.wait:0));
 function settleDay(){B.on=openDay(new Date(2034,0,B.day+late()));B.long=longDay(B.on)}
-const away=()=>Math.max(0,Math.round((B.on-new Date().setHours(0,0,0,0))/864e5)).toLocaleString('en-US');
+const until=()=>Math.round((B.on-new Date().setHours(0,0,0,0))/864e5),days=n=>`${n.toLocaleString('en-US')} ${n===1?'day':'days'}`;
+/* the visits are in January 2034. After that there is nothing left to book */
+const over=()=>new Date()>=new Date(2034,0,9);
 const ticketOf=b=>({no:b.no,n:b.n||0,k:b.k||'',on:[b.on.getFullYear(),b.on.getMonth(),b.on.getDate()],long:b.long,time:b.time,name:b.name,clinic:{n:b.clinic.n},st:STATIONS.indexOf(b.st),here:{la:b.here.la,lo:b.here.lo},hand:b.hand,sig:b.sig?b.sig.toDataURL():b.sigUrl||null});
 function fromTicket(t){const b={...t,on:new Date(...t.on),st:STATIONS[t.st]||STATIONS[0],signed:true,chosen:true,sig:null,sigUrl:t.sig};if(t.sig){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);b.sig=c};im.src=t.sig}return b}
 
@@ -91,7 +94,7 @@ function sign(){const touch=matchMedia('(pointer:coarse)').matches;getRoom();
    <div class="f-r"><div class="pad"><canvas id="pad" tabindex="0" aria-label="Signature box. You can also draw with the arrow keys."></canvas></div><p class="sub" id="pad-say">Sign with your ${touch?'finger':'mouse'}. The way your hand moves becomes a drawing on your ticket.</p>
    <div class="f-go"><button class="b" id="s-ok" type="button" disabled>Sign and sit down</button><button class="link" id="s-clear" type="button">Clear</button><button class="link" id="s-no" type="button">I’d rather not</button></div></div>`,5);
   const cv=$('#pad'),g=cv.getContext('2d'),good=$('#s-ok'),dpr=Math.min(devicePixelRatio||1,2);let last=null,len=0,pen=0,pts=[],box,key=null;
-  const reset=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;g.strokeStyle='#10201d';g.lineWidth=2.6*dpr;g.lineCap=g.lineJoin='round';last=null;len=pen=0;pts=[];key=null;box=[1e9,1e9,0,0];good.disabled=true};
+  const reset=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;g.strokeStyle='#161514';g.lineWidth=2.6*dpr;g.lineCap=g.lineJoin='round';last=null;len=pen=0;pts=[];key=null;box=[1e9,1e9,0,0];good.disabled=true};
   const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
   const line=(a,b,t)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();pts.push([b[0]/dpr,b[1]/dpr,t,pen]);for(const[x,y]of[a,b])box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)];len+=Math.hypot(b[0]-a[0],b[1]-a[1])/dpr;good.disabled=len<60||pts.length<8};
   cv.onpointerdown=e=>{if(B.signed||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);pen++;last=at(e);line(last,[last[0]+.1,last[1]],e.timeStamp)};
@@ -113,7 +116,7 @@ async function chair(){const me=run;stepNo.textContent='';$('#v-back').hidden=tr
 
 /* ---------------- the question ---------------- */
 function choose(){const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
-  sheet('choose',`<h2>Do you want to be remembered?</h2>
+  sheet('choose',`<h2>Do you want to be remembered?</h2><p class="lead">You agreed that you are doing this for the bird. It gets 214 meals either way.</p>
    <table><colgroup><col><col></colgroup><tbody>${row(`Your number, <span>${B.no}</span>`,'Nothing')}${row('Your ticket','')}${row('A drawing you can have tattooed','')}${row('A day in your calendar','')}${row('A place on the board','')}</tbody><tfoot>${row('214 meals for the bird','214 meals for the bird')}</tfoot></table>
    <div class="two"><button type="button" class="b" id="c-yes">Remember me</button><button type="button" class="b" id="c-no">Forget me</button></div>
    <div class="two sub"><p>We keep your number, the time, your station and how your hand moved. We don’t keep your name, your signature or your answers.</p><p>We delete everything and add one to a count. It can’t be undone.</p></div><p class="err" role="alert"></p>`);
@@ -127,13 +130,14 @@ async function forget(){const me=run,t=store.ticket;busy(true);try{const r=await
 
 /* ---------------- remembered ---------------- */
 function kept(now){const phone=matchMedia('(pointer:coarse)').matches,me=run;
-  sheet('kept',`<div class="slot"></div><div class="k-r"><h2>${now?'We will remember you.':'We remember you.'}</h2>
-   <p>${B.long}, ${B.time}. That is ${away()} days from now.</p>
-   <p>In ${away()} days this browser will have forgotten your number. Paper won’t, and neither will your calendar.</p>
-   <div class="f-go">${phone?'<button class="b" data-s type="button">Save the ticket</button>':'<button class="b" data-p type="button">Print the ticket</button>'}<button class="b line" data-c type="button">Put it in my calendar</button></div>
-   <p class="more">${phone?'<button class="link" data-p type="button">Print</button>':'<button class="link" data-s type="button">Save as a picture</button>'}<button class="link" data-g type="button">Google Calendar</button></p>
+  /* before the day, on the day, and after it */const left=until();if(left===0&&store.ticket&&!store.ticket.came)store.keep({...store.ticket,came:true});
+  const[head,text]=left>0?[now?'We will remember you.':'We remember you.',`<p>${B.long}, ${B.time}. That is ${days(left)} from now.${left>400?' By then this browser will have forgotten your number. Paper won’t, and neither will your calendar.':''}</p>`]:left===0?['It is your turn.',`<p>${B.no}. There is no clinic. You remembered.</p>`]:store.ticket&&store.ticket.came?['You came.','<p>There was no clinic. You are still remembered.</p>']:['You didn’t come.','<p>Nothing happened. You are still remembered.</p>'];
+  sheet('kept',`<div class="slot"></div><div class="k-r"><h2>${head}</h2>${text}<p id="k-deep" role="status">${now?'Your ticket is on top of the heap.':'&nbsp;'}</p>
+   <div class="f-go">${phone?'<button class="b" data-s type="button">Save the ticket</button>':'<button class="b" data-p type="button">Print the ticket</button>'}${left>0?'<button class="b line" data-c type="button">Put it in my calendar</button>':''}</div>
+   <p class="more">${phone?'<button class="link" data-p type="button">Print</button>':'<button class="link" data-s type="button">Save as a picture</button>'}${left>0?'<button class="link" data-g type="button">Google Calendar</button>':''}</p>
    <button class="after" type="button"><b>See what you become</b><span>2034 and after.</span></button>
    <p class="sub">Changed your mind? <button class="link" data-f type="button">Forget me</button></p><p class="err" role="alert"></p></div>`);
+  if(!now)store.above().then(r=>{const p=$('#k-deep');if(me!==run||!p)return;p.textContent=!r?'':!r.here?'We can’t find your ticket on the heap any more.':!r.above?'Your ticket is on top of the heap.':`${r.above===1?'One person has':r.above.toLocaleString('en-US')+' people have'} been remembered since. Their ${r.above===1?'ticket lies':'tickets lie'} on top of yours.`});
   use(B);const c=ticket(page.querySelector('.slot'),()=>open&&me===run),on=(q,f)=>page.querySelectorAll(q).forEach(b=>b.onclick=f);
   on('[data-p]',printTicket);on('[data-s]',()=>saveTicket(c));on('[data-c]',calendar);on('[data-g]',()=>window.open(googleDay(),'_blank','noopener'));on('[data-f]',()=>forget());on('.after',()=>closeVisit(()=>host.become()))}
 window.efVisit={get B(){return B},show(n,b){Object.assign(B,b);show(n)},go,chair,choose,kept,forget,get room(){return room}};

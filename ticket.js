@@ -14,7 +14,7 @@ const vec=(la,lo)=>[Math.cos(la*RAD)*Math.cos(lo*RAD),Math.cos(la*RAD)*Math.sin(
   cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const ends=()=>{const a=[B.here.la,B.here.lo],b=B.st?B.st.at:a;return{a,b,d:Math.acos(Math.max(-1,Math.min(1,vdot(vec(...a),vec(...b)))))}};
 const km=()=>Math.max(1,Math.round(ends().d*6371));
-const F=(px,w=400)=>`${Math.max(400,w)} ${px}px "IBM Plex Mono",monospace`;
+const F=(px,w=300)=>`${w} ${px}px "IBM Plex Mono",monospace`;
 /* an orthographic globe, zoomed in when the two places are close together */
 function globe(g,cx,cy,R,pal,t){
   const{a,b,d}=ends(),A=vec(...a),Bv=vec(...b),C=unit([A[0]+Bv[0],A[1]+Bv[1],A[2]+Bv[2]]),E=unit(cross([0,0,1],C)),N=cross(C,E),
@@ -45,11 +45,11 @@ export function fit(g,img,x,y,w,h){const k=Math.min(w/img.width,h/img.height,1.6
 const TEAR=1130,HIGH=1660;
 function card(c,t,print){
   const g=c.getContext('2d'),W=c.width,H=c.height,M=64,paper=print?'#fff':'#0f0f0f',mute=print?'#555':'#a6a6a0',ink=print?'#000':'#f0f0ec',edge=print?'#000':'rgba(240,240,236,.26)',low=print?'#fff':'#f0f0ec';
-  const put=(s,x,y,px,col=ink,align='left',w=400)=>{g.fillStyle=col;g.font=F(px,w);g.textAlign=align;g.fillText(s,x,y);g.textAlign='left'};
+  const put=(s,x,y,px,col=ink,align='left',w=300)=>{g.fillStyle=col;g.font=F(px,print?Math.max(400,w):w);g.textAlign=align;g.fillText(s,x,y);g.textAlign='left'};
   const box=(y,h,r,col)=>{g.beginPath();g.roundRect?g.roundRect(6,y,W-12,h,r):g.rect(6,y,W-12,h);g.fillStyle=col;g.fill();g.strokeStyle=edge;g.lineWidth=2;g.stroke()};
   g.clearRect(0,0,W,H);if(print)box(6,H-12,0,paper);else{box(6,TEAR-6,[14,14,0,0],paper);g.save();box(TEAR,H-TEAR-6,[0,0,14,14],low);g.restore();g.strokeStyle='rgba(15,15,15,.5)';g.beginPath();g.roundRect&&g.roundRect(6,TEAR,W-12,H-TEAR-6,[0,0,14,14]);g.stroke()}
   put('Eternal Flight',M,94,40);put('Ticket',W-M,94,28,mute,'right');
-  globe(g,W/2,268,136,{bg:paper,land:print?'#444':ink,line:print?'#777':'rgba(240,240,236,.3)',ink,accent:'#e0453c'},t);
+  globe(g,W/2,268,136,{bg:paper,land:print?'#444':ink,line:print?'#777':'rgba(240,240,236,.3)',ink,accent:'#ff4032'},t);
   put(`You will travel ${km().toLocaleString('en-US')} km`,W/2,452,27,mute,'center');
   put(B.long,W/2,532,56,ink,'center');put(B.time,W/2,592,44,ink,'center');if(B.name)put(B.name,W/2,640,31,ink,'center');
   g.fillStyle=print?'#aaa':'rgba(240,240,236,.14)';g.fillRect(M,676,W-M*2,2);
@@ -86,7 +86,7 @@ export const googleDay=()=>{const c=day();return'https://calendar.google.com/cal
 function sheet(){
   const c=document.createElement('canvas');c.width=2550;c.height=3300;const g=c.getContext('2d'),X=1490,R=2550-130,CM=118.1;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
   const text=(s,x,y,px,w=400,al='left')=>{g.fillStyle='#000';g.font=F(px,w);g.textAlign=al;g.fillText(s,x,y);g.textAlign='left'};
-  const wrap=(s,x,y,px,max=R-x)=>{g.font=F(px);g.fillStyle='#000';let line='';for(const word of s.split(' ')){const next=line?line+' '+word:word;if(line&&g.measureText(next).width>max){g.fillText(line,x,y);y+=px*1.5;line=word}else line=next}g.fillText(line,x,y);return y+px*1.5};
+  const wrap=(s,x,y,px,max=R-x)=>{g.font=F(px,400);g.fillStyle='#000';let line='';for(const word of s.split(' ')){const next=line?line+' '+word:word;if(line&&g.measureText(next).width>max){g.fillText(line,x,y);y+=px*1.5;line=word}else line=next}g.fillText(line,x,y);return y+px*1.5};
   const k=document.createElement('canvas');k.width=840*1.5;k.height=HIGH*1.5;{const kg=k.getContext('2d');/* drawn at one and a half times the size, so that the lines are sharp on paper */kg.scale(1.5,1.5);card({width:840,height:HIGH,getContext:()=>kg},1.6,true)}
   g.drawImage(k,120,170);text('Cut here',120,140,26);
   let y=230;text('Your ticket',X,y,60);y+=100;

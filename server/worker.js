@@ -17,6 +17,8 @@ export class Bird extends DurableObject{
   total(){return this.sql.exec('SELECT COUNT(*) AS c FROM feathers').one().c}
   gone(){return this.sql.exec('SELECT c FROM forgotten WHERE id=1').one().c}
   bird(){return{seats:SEATS,total:this.total(),forgotten:this.gone(),feathers:this.sql.exec('SELECT n,t,s,r,j,d FROM feathers ORDER BY n DESC LIMIT ?',SEATS).toArray().reverse()}}
+  /** How many people were remembered after this one: their tickets lie on top. */
+  above(n){return{here:this.sql.exec('SELECT COUNT(*) AS c FROM feathers WHERE n=?',n).one().c>0,above:this.sql.exec('SELECT COUNT(*) AS c FROM feathers WHERE n>?',n).one().c}}
   /** The address is only counted in memory, to stop floods, and is never written down. */
   busy(from){const now=Date.now(),hour=36e5,L=(this.seen.get(from)||[]).filter(t=>now-t<hour);if(L.length>=30)return true;L.push(now);if(this.seen.size>5000)this.seen.clear();this.seen.set(from,L);return false}
   remember(o,from){if(this.busy(from))return{busy:true};const now=Date.now(),k=crypto.randomUUID();
@@ -40,6 +42,7 @@ export default{async fetch(req,env){
   const bird=env.BIRD.get(env.BIRD.idFromName('one'));
   try{
     if(u.pathname==='/api/bird'&&req.method==='GET')return json(await bird.bird(),200,{'cache-control':'public, max-age=5'});
+    const m=u.pathname.match(/^\/api\/above\/(\d{1,7})$/);if(m&&req.method==='GET')return json(await bird.above(+m[1]));
     const act={'/api/remember':[read,'remember'],'/api/forget':[readKey,'forget']}[u.pathname];
     if(act&&req.method==='POST'){
       const from=req.headers.get('origin');if(from&&new URL(from).host!==u.host)return json({error:'origin'},403);

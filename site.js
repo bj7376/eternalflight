@@ -10,10 +10,12 @@ const total=()=>store.data?store.data.total:0;
 function dress(){if(!bird)return;const d=store.data;if(d)bird.fill(fresh?d.feathers.filter(f=>f.n!==fresh.n):d.feathers,d.total,store.ticket?store.ticket.no:'');
   /* the tag has the number of somebody who booked. If you did, look again */
   const last=d&&d.feathers.length?numberOf(d.feathers[d.feathers.length-1]):'';bird.number((store.ticket?store.ticket.no:last).slice(-5))}
-import('./heap.js').then(m=>{bird=window.efBirdView=m.heap(nest);bird.onhead=(x,y)=>{if(!says.classList.contains('free'))return;const w=says.offsetWidth;says.style.transform=`translate(${Math.round(x-w-56)}px,${Math.round(y-6)}px)`};
+import('./heap.js').then(m=>{bird=window.efBirdView=m.heap(nest);/* its words stand on the side its head is on. They stay on that side until it has finished speaking */
+  let side=false;bird.onhead=(x,y,right)=>{if(!says.classList.contains('free'))return;if(!says.classList.contains('on'))side=right;const w=says.offsetWidth,W=innerWidth;says.style.textAlign=side?'left':'right';says.style.transform=`translate(${Math.round(side?Math.min(x+56,W-w-24):x-w-60)}px,${Math.round(y-6)}px)`};
   store.on(dress);if(isOpen())toBack();const go=()=>bird.live?nest.classList.add('live'):setTimeout(go,60);go();setTimeout(talk,2600)}).catch(e=>{console.error(e);/* no 3D here: a picture of it */nest.style.background='#000 url(./share.jpg) 78% 50%/cover';nest.classList.add('live')});
 /* what it says. It never explains why it can talk */
-const LINES=()=>{const n=total();return store.ticket?[back?'You came back.':'You are on the board.','Is it 2034 yet?','I used to look up, too.','I stand on your ticket sometimes.']:['Hey. You look healthy.','I have not eaten since Tuesday.',n>1?`${n.toLocaleString('en-US')} people promised me dinner.`:'Somebody promised me dinner.','Is it 2034 yet?','I used to look up, too.']};
+const deep=()=>{const d=store.depth;return d&&d.here&&d.above?`${d.above===1?'One person is':d.above.toLocaleString('en-US')+' people are'} on top of you now.`:'I am standing on you.'};if(store.ticket)store.above();
+const LINES=()=>{const n=total();return store.ticket?[back?'You came back.':'You are on the board.','Is it 2034 yet?','I used to look up, too.',deep()]:['Hey. You look healthy.','I have not eaten since Tuesday.',n>1?`${n.toLocaleString('en-US')} people promised me dinner.`:'Somebody promised me dinner.','Is it 2034 yet?','I can’t read any of these.','I used to look up, too.']};
 back=!!store.ticket;let li=0;
 async function talk(){for(;;){if(document.hidden||document.documentElement.style.overflow==='hidden'||scrollY>innerHeight*.7){await wait(600);continue}const L=LINES();says.textContent=L[li++%L.length];says.classList.add('on');await wait(4600);says.classList.remove('on');await wait(2200)}}
 const fit=()=>says.classList.toggle('free',innerWidth>900);fit();addEventListener('resize',fit);

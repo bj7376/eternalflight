@@ -36,7 +36,7 @@ function frame(now){
     /* the silhouette faces the viewer; wing beats move the tips up and toward you */
     const lift=Math.sin(phase-d.n*1.1)*7*Math.pow(d.n,1.6)+d.n*d.n*2,x=d.x*u,h=(4-d.z)*u*1.08+lift*.75,
       X=x*cy+lift*sy,Z=-x*sy+lift*cy,Y=h*cp-Z*sp,D=h*sp+Z*cp,f=150/(150-D),a=i*2.4,b=burst*(3+i%9);
-    g.fillStyle=red(d,9)?'#e0453c':`rgba(240,240,236,${Math.max(.55,Math.min(1,.82+D/60))})`;
+    g.fillStyle=red(d,9)?'#ff4032':`rgba(240,240,236,${Math.max(.55,Math.min(1,.82+D/60))})`;
     g.beginPath();g.arc(W/2+X*f+Math.cos(a)*b,H/2+1-Y*f+Math.sin(a)*b,1.08*f,0,6.283);g.fill()})}
 requestAnimationFrame(frame);
 
@@ -44,7 +44,7 @@ requestAnimationFrame(frame);
 const ic=document.createElement('canvas');ic.width=ic.height=64;const x=ic.getContext('2d'),link=document.getElementById('favicon');
 window.efIcon=t=>{x.clearRect(0,0,64,64);x.fillStyle='#000';x.beginPath();x.roundRect?x.roundRect(0,0,64,64,12):x.rect(0,0,64,64);x.fill();
   small.forEach(d=>{const lift=Math.sin(t*2.6-d.n)*11*Math.pow(d.n,1.5)+d.n*d.n*5;
-    x.fillStyle=red(d,8)?'#ff4a40':'#f0f0ec';x.beginPath();x.arc(32+d.x*4.1,14+d.z*5.6-lift,2.35,0,6.283);x.fill()});
+    x.fillStyle=red(d,8)?'#ff4032':'#f0f0ec';x.beginPath();x.arc(32+d.x*4.1,14+d.z*5.6-lift,2.35,0,6.283);x.fill()});
   return ic.toDataURL('image/png')};
 let t=0;if(link){link.href=efIcon(.6);setInterval(()=>{if(document.hidden||document.documentElement.classList.contains('light'))return;t+=.2;link.href=efIcon(t)},200)}
 })();
