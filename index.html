@@ -479,7 +479,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
   h2{font-size:24px;margin-bottom:14px}
   .hero{padding:36px 0 12px;gap:28px}
   .hero h1{font-size:34px;margin-bottom:18px}
-  .hero3d{order:-1;aspect-ratio:1/1}
+  .hero3d{order:-1;aspect-ratio:4/3}
   .hero-actions{margin-top:24px}
   .cue{margin:18px 0 40px}
   .pitch{margin-top:60px}
@@ -602,7 +602,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
       <p>Wild vultures are running out of food. <strong>You are made of it.</strong> We take <strong>a piece of muscle the size of a grain of rice</strong> from your arm, grow it into about 160 kg of meat, and leave it on the grass where they land. They eat, and <strong>you become the bird above your head.</strong></p>
       <div class="hero-actions"><button class="btn" data-open><span>Give your flesh</span></button><button class="textlink" data-details>See how it works</button></div>
     </div>
-    <div class="stage3d hero3d" id="hero3d" role="img" aria-label="Animation: a small sample is taken from an arm, its cells are grown in a vessel, packed as food, and eaten by a vulture."><p class="h3-cap" aria-hidden="true"></p></div>
+    <div class="stage3d hero3d" id="hero3d" role="img" aria-label="A board of lamps. A red light leaves your arm, runs along a line to a vulture’s wing and fills the whole bird. Its name changes from Vulture to You, and the two of you raise your arms and wings together."><p class="h3-cap" aria-hidden="true"></p></div>
     <div class="perch-cap" id="perchcap"><p></p><button type="button" class="btn"></button></div>
   </section>
   <button class="cue" id="cue"><i></i><span class="c-page">Scroll down</span><span class="c-game">Scroll down and see why it has to be you</span></button>
@@ -1450,7 +1450,7 @@ items[0].classList.add('on');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 
 <script type="module" src="./site3d.js"></script>
-<script type="module">/* ?board: a wall of lamps in place of the film, to compare */if(new URLSearchParams(location.search).has('board')){const{board}=await import('./board.js');window.efBoard=board(document.getElementById('hero3d'),window.efOne)}</script>
+<script type="module">import {board} from './board.js';if(!new URLSearchParams(location.search).has('film'))window.efBoard=board(document.getElementById('hero3d'));</script>
 <script type="module">import {oneBird} from './onebird.js';import {place} from './plumage.js';import './gift.js';window.efPlace=place;
 const el=document.getElementById('flock'),tk=document.querySelector('#track .track');new IntersectionObserver((e,io)=>{if(e.some(x=>x.isIntersecting)){io.disconnect();window.efFlock=oneBird(el,{words:()=>innerWidth>860?tk.offsetHeight+34:0})}},{rootMargin:'500px 0px'}).observe(el);</script>
 
