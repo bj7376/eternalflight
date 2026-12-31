@@ -10,8 +10,8 @@ const total=()=>store.data?store.data.total:0;
 function dress(){if(!bird)return;const d=store.data;if(d)bird.fill(fresh?d.feathers.filter(f=>f.n!==fresh.n):d.feathers,d.total,store.ticket?store.ticket.no:'');
   /* the tag has the number of somebody who booked. If you did, look again */
   const last=d&&d.feathers.length?numberOf(d.feathers[d.feathers.length-1]):'';bird.number((store.ticket?store.ticket.no:last).slice(-5))}
-import('./heap.js').then(m=>{bird=window.efBirdView=m.heap(nest);bird.onhead=(x,y)=>{if(!says.classList.contains('free'))return;const w=says.offsetWidth;says.style.transform=`translate(${Math.round(x-w-34)}px,${Math.round(y-6)}px)`};
-  store.on(dress);if(isOpen())toBack();const go=()=>bird.live?nest.classList.add('live'):setTimeout(go,60);go();setTimeout(talk,2600)}).catch(e=>{console.error(e)});
+import('./heap.js').then(m=>{bird=window.efBirdView=m.heap(nest);bird.onhead=(x,y)=>{if(!says.classList.contains('free'))return;const w=says.offsetWidth;says.style.transform=`translate(${Math.round(x-w-56)}px,${Math.round(y-6)}px)`};
+  store.on(dress);if(isOpen())toBack();const go=()=>bird.live?nest.classList.add('live'):setTimeout(go,60);go();setTimeout(talk,2600)}).catch(e=>{console.error(e);/* no 3D here: a picture of it */nest.style.background='#000 url(./share.jpg) 78% 50%/cover';nest.classList.add('live')});
 /* what it says. It never explains why it can talk */
 const LINES=()=>{const n=total();return store.ticket?[back?'You came back.':'You are on the board.','Is it 2034 yet?','I used to look up, too.','I stand on your ticket sometimes.']:['Hey. You look healthy.','I have not eaten since Tuesday.',n>1?`${n.toLocaleString('en-US')} people promised me dinner.`:'Somebody promised me dinner.','Is it 2034 yet?','I used to look up, too.']};
 back=!!store.ticket;let li=0;

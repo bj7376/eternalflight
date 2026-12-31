@@ -62,10 +62,10 @@ async function cut(k){const b=host.bird();if(!b||!b.live||k<0||k>3)return;const 
 
 function time(){const days=[9,10,11,12,13],T=['09:20','10:40','13:20','15:40','17:20'],shut={9:[0,3],10:[1],11:[0,2,4],12:[3],13:[1,4]};
   form(1,`<p>The first visits are in January 2034. A visit takes twenty minutes.</p>
-    <p><label for="v-city">Nearest city</label><select id="v-city">${Object.entries(CITY).map(([k,c])=>`<option value="${k}">${c[0]}</option>`).join('')}</select><span id="v-clinic" class="sub"></span></p>`,
+    <p><label for="v-city">Nearest city</label><select id="v-city">${Object.entries(CITY).map(([k,c])=>`<option value="${k}">${c[0]}</option>`).join('')}</select><span id="v-clinic" class="sub"></span></p>
+    <dl class="policy"><dt>No-show policy</dt><dd>If you don’t come, nothing happens. You are still remembered.</dd></dl>`,
    `<fieldset class="when"><legend>Choose a time</legend><table><thead><tr>${days.map(d=>`<th scope="col">${new Date(2034,0,d).toLocaleDateString('en-GB',{weekday:'short'})}<b>${d} Jan</b></th>`).join('')}</tr></thead><tbody>${T.map((t,i)=>`<tr>${days.map(d=>shut[d].includes(i)?'<td><span class="no" aria-label="Not available">–</span></td>':`<td><label><input type="radio" name="t" value="${d}/${t}"><span>${t}</span></label></td>`).join('')}</tr>`).join('')}</tbody></table></fieldset>
-    <p class="field"><label for="v-name">Name on your ticket</label><input id="v-name" maxlength="24" autocomplete="off"><span class="sub">You can leave this empty. It stays in this browser.</span></p>
-    <dl class="policy"><dt>No-show policy</dt><dd>If you don’t come, nothing happens. You are still remembered.</dd></dl>`,!!B.time);
+    <p class="field"><label for="v-name">Name on your ticket</label><input id="v-name" maxlength="24" autocomplete="off"><span class="sub">You can leave this empty. It stays in this browser.</span></p>`,!!B.time);
   const c=$('#v-city'),place=()=>{B.city=c.value;const q=CITY[B.city];B.here={la:q[1],lo:q[2]};B.clinic={n:clinicIn(B.city)};$('#v-clinic').textContent=`Your clinic is ${B.clinic.n}, ${q[0]}.`};c.value=B.city;c.onchange=place;place();
   $('#v-name').value=B.name;$('#v-name').oninput=e=>B.name=e.target.value.trim();
   page.querySelectorAll('[name=t]').forEach(r=>{r.checked=r.value===B.day+'/'+B.time;r.onchange=()=>{const[d,t]=r.value.split('/');B.day=+d;B.time=t;ok(true)}});

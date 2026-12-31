@@ -99,7 +99,7 @@ fieldset{border:0;min-width:0}
 .when label span{display:block;padding:13px 0;font-family:var(--data);font-size:17px}@media(hover:hover){.when label:hover span{background:var(--pale)}}
 .when input:checked+span{background:var(--green);color:#fff}.when input:focus-visible+span{outline:3px solid var(--ink);outline-offset:-3px;position:relative;z-index:1}
 .field{margin-top:28px}.field .sub{display:block;margin-top:8px}
-.policy{margin-top:28px;border:1px solid var(--rule);padding:16px 20px 17px;font-size:16px;line-height:1.45}.policy dt{font-weight:600}
+.policy{margin-top:28px;max-width:360px;border:1px solid var(--rule);padding:16px 20px 17px;font-size:16px;line-height:1.45}.policy dt{font-weight:600}
 .f-go{margin-top:34px;display:flex;gap:14px 24px;align-items:center;flex-wrap:wrap}
 .q{border-top:1px solid var(--rule);padding:18px 0 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 28px}.q:first-child{border-top:0;padding-top:0}.q legend{font-weight:600;float:left;grid-column:1;padding-right:20px}.q>.sub{grid-column:1}.q .yn{grid-column:2;grid-row:1/3;display:flex;align-self:start}
 .yn label{position:relative;cursor:pointer}.yn input{position:absolute;opacity:0;inset:0;width:100%!important;height:100%!important;cursor:pointer}.yn span{display:block;min-width:74px;text-align:center;padding:11px 0 12px;border:2px solid var(--ink);font-weight:600}.yn label:first-child span{border-radius:3px 0 0 3px}.yn label+label span{border-left:0;border-radius:0 3px 3px 0}
@@ -170,7 +170,7 @@ kbd{font:inherit;font-size:13px;display:inline-block;min-width:22px;text-align:c
 @media print{@page{size:letter portrait;margin:0}html.printing,html.printing body{background:#fff;overflow:visible!important;height:auto}html.printing body>*:not(#printsheet){display:none!important}html.printing #printsheet{display:block}#printsheet img{display:block;width:100%;height:99vh;object-fit:contain}}
 
 /* ---------- smaller screens ---------- */
-@media(max-height:760px) and (min-width:901px){#page{padding-top:36px}.pitch h1{font-size:clamp(40px,4.7vw,62px)}.q{padding:13px 0 14px}.agree label>span{padding:15px 10px 16px 52px;font-size:20px}.agree label>span::before{top:15px}.agree input:checked+span::after{top:18px}.field,.policy{margin-top:20px}.when label span,.when .no{padding:9px 0}.f-go{margin-top:24px}}
+@media(max-height:830px) and (min-width:901px){#page{padding-top:36px}.pitch h1{font-size:clamp(40px,4.7vw,62px)}.q{padding:13px 0 14px}.agree label>span{padding:15px 10px 16px 52px;font-size:20px}.agree label>span::before{top:15px}.agree input:checked+span::after{top:18px}.field,.policy{margin-top:20px}.when label span,.when .no{padding:9px 0}.f-go{margin-top:24px}}
 @media(max-width:900px){
   body{font-size:17px}.wrap{padding:0 20px}.bar .wrap{height:58px;gap:14px}.bar nav{display:none}.logo canvas{width:52px;height:28px}
   .hero{height:auto;min-height:0;padding:58px 0 48px}#perch{position:relative;inset:auto;height:min(49svh,104vw)}.hero>.wrap{display:block}.pitch{width:auto;padding-top:6px}.pitch h1{font-size:clamp(36px,10.4vw,54px);margin-bottom:14px}.pitch .go{margin-top:22px}.pitch .b{width:100%;text-align:center}
