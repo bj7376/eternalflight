@@ -176,9 +176,32 @@ export async function printer(G,cast0){
   /** kilograms on a day */const KG=[[1,.00002],[23,.008],[47,30],[68,160],[99,160]],mass=d=>{let i=0;while(i<KG.length-2&&d>KG[i+1][0])i++;const[a,x]=KG[i],[b,y]=KG[i+1];return x*Math.pow(y/x,clamp((d-a)/(b-a)))};
   const WAY=[[1,-1.715,.905,.128,.24,50,8],[9,-1.72,.905,.12,.24,52,2],[18.5,-1.70,.91,.11,.33,42,0],[23,-1.56,.96,.08,.74,24,0],[36,-1.45,.985,.05,.86,16,0],[40.5,-.66,.83,.02,3.35,9,3],[47,-.15,.97,0,4.4,6,4],[66,-.15,.97,0,4.4,6,4],[69.5,.60,.93,0,5.55,6,4],[99,.60,.93,0,5.55,6,4]];
   const way=d=>{let i=0;while(i<WAY.length-2&&d>WAY[i+1][0])i++;const a=WAY[i],b=WAY[i+1],k=smooth(a[0],b[0],d);return[1,2,3,4,5,6].map(j=>j===4?a[4]*Math.pow(b[4]/a[4],k):lerp(a[j],b[j],k))};
-  PAGE.day={len:72,go(d){const O={clean:1,burst:0,ao:.35};
-    if(d>71.5){const t=.30;VU.flying({bank:.12,turn:0,dive:0,flap:.35,phase:1.1,t},pose);setBird(bird,0,.05,0,.55,1.2,pose,t,-.38,-.14);const c=bird.bone(VU.B.body,V(),0);grain.visible=true;look([0,-.95,3.7],[0,.06,0],36);cam.updateMatrixWorld();grain.position.copy(c).addScaledVector(cam.position.clone().sub(c).normalize(),.30);grain.scale.setScalar(.55);grain.rotation.set(0,.5,.4);return O}
-    if(d>70.5){field.visible=true;const P=()=>VU.pose();let p=P();VU.mixPose(VU.GRAB,VU.GRAB,0,p);setBird(more[0],.55,.36,.30,-.95+Math.PI,1.05,VU.resting(1.2,2,P()),1);setBird(more[1],-1.55,.36,-.10,1.0,1.0,VU.resting(4.2,1,P()),4);p=P();VU.mixPose(VU.FLARE,VU.FLARE,0,p);setBird(bird,-.25,1.62,-.35,.35,1.05,p,2,0,.05);p=P();VU.flying({bank:.3,turn:0,dive:0,flap:.2,phase:2,t:3},p);setBird(more[2],1.45,2.45,-1.9,-.8,.95,p,3,.15,.25);look([0,1.55,6.3],[0,1.18,0],30);return O}
+  /* the last day, in fifty pictures: we leave you on the grass, they come down, they eat, one of them goes up */
+  const slabs=field.children.slice(1),SPOT=slabs.map(p=>p.position.clone()),FL=[more[0],bird,more[1],more[2]],BS=1.05,AT={y:(.075-.355*BS)/BS,z:.40},HD=[.95,-1.15,-.75,.10],WHO=[0,1,2,3],LAND=[84,81,90,87],scrap=Array.from({length:14},()=>add(box(.05,.03,.04),red,0,-9,0)),bit=Array.from({length:4},()=>add(box(.05,.09,.04),red,0,-9,0));all.push(...scrap,...bit);
+  const FEET=WHO.map(i=>V(SPOT[i].x-Math.sin(HD[i])*AT.z*BS,.355*BS,SPOT[i].z-Math.cos(HD[i])*AT.z*BS)),SKY=(i,f)=>{const a=i*1.65+f*.16;return V(Math.cos(a)*(1.6+.35*i),3.10+.32*Math.sin(i*2.1)+.10*Math.sin(a),-7.5+Math.sin(a)*1.4)};
+  const fwd=v=>Math.atan2(v.x,v.z);
+  function grass(f,O){field.visible=true;const T=(f-71)*.16;
+    /* whoever put you there walks off, and does not look back */if(f<76.5)who(4,lerp(.55,2.75,(f-71)/5.5),-.38,Math.PI/2,p=>{walk(f*1.05,0,p)},{t:T,smile:.6,brow:.4});
+    const up=clamp((f-107)/13),rise=smooth(108,117.5,f);
+    FL.forEach((b,i)=>{const E=LAND[i],S=FEET[i],P=VU.pose();
+      if(i===1&&f>104.5){/* this one has had enough */
+        if(f<106.5){VU.resting(3.1,2,P);P.headYaw*=.2;P.headPitch+=.10;return setBird(b,S.x,S.y,S.z,HD[1],BS,P,T)}
+        const h=lerp(HD[1],.55,smooth(107,114,f)),fl=VU.pose();if(f<107.5){VU.mixPose(VU.STAND,VU.FLARE,.75,P);P.pitch-=.35;return setBird(b,S.x,S.y-.04,S.z,h,BS,P,T)}
+        VU.flying({bank:.12,turn:0,dive:0,flap:lerp(1,.35,smooth(110,119,f)),phase:1.1+(f-120)*1.32,t:.30},fl);VU.mixPose(VU.FLARE,fl,smooth(107,110,f),P);const k=smooth(0,1,up)*.55+up*.45;return setBird(b,lerp(S.x,0,k),lerp(S.y,5.05,k),lerp(S.z,0,k)+Math.sin(up*Math.PI)*.35,h,lerp(BS,1.2,k),P,.30,lerp(-.15,-.38,rise),lerp(0,-.14,rise))}
+      const q=(f-(E-9))/9;
+      if(q<=0){const c=SKY(i,f),n=SKY(i,f+.3).sub(c);VU.flying({bank:-.25,turn:0,dive:0,flap:0,phase:0,t:T+i},P);return setBird(b,c.x,c.y,c.z,fwd(n),1.0,P,T,0,-.25)}
+      if(q<1){const c=SKY(i,E-9),m=V(lerp(c.x,S.x,.45)-Math.sin(HD[i])*1.3,2.35,lerp(c.z,S.z,.62)),at=k=>c.clone().multiplyScalar((1-k)*(1-k)).addScaledVector(m,2*k*(1-k)).addScaledVector(S,k*k),k=1-Math.pow(1-q,1.35),pos=at(k),n=at(Math.min(1,k+.04)).sub(pos),fl=VU.pose(),w=smooth(.45,.80,q);
+        VU.flying({bank:0,turn:0,dive:.25*(1-w),flap:.55,phase:f*1.5+i,t:T},fl);VU.mixPose(fl,VU.FLARE,w,P);if(q>.75)P.lift+=.22*Math.sin(f*2.1);const h0=fwd(n),d2=((HD[i]-h0+Math.PI*3)%TAU)-Math.PI;return setBird(b,pos.x,pos.y,pos.z,h0+d2*smooth(.5,.95,q),lerp(1,BS,q),P,T,lerp(.12,0,w),0)}
+      if(f<E+1.5&&f<91){VU.mixPose(VU.FLARE,VU.STAND,f<E+.5?.55:.88,P);return setBird(b,S.x,S.y,S.z,HD[i],BS,P,T)}
+      if(f<90.5||f>104.5){VU.resting(T*1.3+i*2.7,i,P);if(f<90.5)P.headPitch-=.25;return setBird(b,S.x,S.y,S.z,HD[i],BS,P,T)}
+      /* eating */const st={},t=(f-91)*.34+[.35,.10,.75,.5][i];VU.feasting(t,0,AT,st,P);if(i===2)VU.mixPose(P,VU.MANTLE,0,P);setBird(b,S.x,S.y,S.z,HD[i],BS,P,t);if(st.have>.3||(st.grip&&st.pull>.35)){const j=b.bone(VU.B.jaw,V(),0),g=V(Math.sin(HD[i]),0,Math.cos(HD[i]));bit[i].visible=true;bit[i].position.copy(j).addScaledVector(g,.085);bit[i].position.y-=.05;bit[i].rotation.set(.3,HD[i],.4*Math.sin(f*3))}
+      if(st.pull>.4||st.torn>.2&&st.c<2.0)for(let k=0;k<3;k++){const o=scrap[i*3+k],a=f*2.3+i*4+k*2.1;o.visible=true;o.position.set(SPOT[i].x+Math.cos(a)*(.16+.10*k),.16+.13*k+.06*Math.sin(a*1.7),SPOT[i].z+Math.sin(a)*.2);o.rotation.set(a,a*1.3,a*.7);o.scale.setScalar(.55+.25*Math.sin(a*2))}});
+    /* what is left of you on the trays */slabs.forEach((p,i)=>{const g=clamp((f-91-[1,0,2,1.5][i])/10.5),m=p.children[1];m.visible=g<.98;m.scale.set(1-g*.55,Math.max(.12,1-g*.6),1-g*.72);m.position.set(-.05*g,.026-.010*g,.03*g)});
+    const e=smooth(107.5,118.5,f),aim=smooth(107,112.5,f),bp=FL[1].position;const cl=smooth(88.5,93.5,f)*(1-smooth(103.5,107,f)),tg=V(0,lerp(1.18,.42,cl),0).lerp(V(bp.x,bp.y+.01,bp.z),f>107?aim:0),cp=V(0,lerp(1.55,1.15,cl),lerp(6.3,5.25,cl)).lerp(V(0,4.05,3.7),e);look([cp.x,cp.y,cp.z],[tg.x,tg.y,tg.z],lerp(30,36,e));
+    if(f>112.5){cam.updateMatrixWorld();const c=FL[1].bone(VU.B.body,V(),0),bt=[0,.55,1,.35,.1,.6,.25,0][Math.round(f)-113]||0;grain.visible=true;grain.position.copy(c).addScaledVector(cam.position.clone().sub(c).normalize(),.30);grain.scale.setScalar(.55*smooth(112,114.5,f)*(1+.35*bt));grain.rotation.set(0,.5,.4)}
+    return O}
+  PAGE.day={len:120,go(d){const O={clean:1,burst:0,ao:.35};
+    if(d>70.5)return grass(d,O);
     lab_.visible=true;const kg=mass(d),area=(r)=>Math.PI*r*r*1000;
     /* the dish: every dot becomes two */const n=d<2?0:Math.min(NC,Math.round(Math.pow(2,(d-2)*.52))),m=new THREE.Matrix4(),z=new THREE.Vector3();for(let i=0;i<NC;i++){const a=i*2.39996,r=.0017*Math.sqrt(i)*1.0,o=i<n?1:0,sz=.00165*(1+.12*Math.sin(i*7.7));m.compose(V(Math.cos(a)*r,0,Math.sin(a)*r),new THREE.Quaternion(),V(sz*o+1e-7,sz*.55*o+1e-7,sz*o+1e-7));dots.setMatrixAt(i,m)}dots.instanceMatrix.needsUpdate=true;
     speck.visible=d<2;speck.position.set(-1.72,.9048,.12);speck.rotation.set(0,.6,0);

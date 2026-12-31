@@ -83,7 +83,7 @@ html:not(.ticketed) .pitch{opacity:0;pointer-events:none;transition:opacity 1.6s
 #g-dial{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:grab;touch-action:pan-y}#g-dial:active{cursor:grabbing}
 #g-dial::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--flesh) var(--p,0%),var(--rule) var(--p,0%))}#g-dial::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--flesh) var(--p,0%),var(--rule) var(--p,0%))}
 #g-dial::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:22px;margin-top:-9px;border-radius:11px;background:var(--flesh);border:0}#g-dial::-moz-range-thumb{width:44px;height:22px;border-radius:11px;background:var(--flesh);border:0}#g-dial:focus-visible{outline:3px solid var(--ink);outline-offset:0;border-radius:3px}
-.l-dial>p{grid-column:2;position:relative;height:1.6em;font-size:13.5px;color:var(--mute);margin:0 22px}.l-dial>p span{position:absolute;left:calc((var(--d) - 1)/71*100%);transform:translateX(-50%)}
+.l-dial>p{grid-column:2;position:relative;height:1.6em;font-size:13.5px;color:var(--mute);margin:0 22px}.l-dial>p span{position:absolute;left:calc((var(--d) - 1)/119*100%);transform:translateX(-50%)}
 details{border-top:1px solid var(--rule)}details:last-child{border-bottom:1px solid var(--rule)}
 summary{font-weight:400;font-size:18px;letter-spacing:-.03em;line-height:1.3;padding:18px 40px 18px 0;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:4px;top:23px;width:15px;height:15px;background:linear-gradient(var(--flesh),var(--flesh)) 50%/100% 2px no-repeat,linear-gradient(var(--flesh),var(--flesh)) 50%/2px 100% no-repeat}details[open] summary::after{background:linear-gradient(var(--flesh),var(--flesh)) 50%/100% 2px no-repeat}
@@ -219,3 +219,4 @@ kbd{font:inherit;font-size:13px;display:inline-block;min-width:22px;text-align:c
 @media(max-width:900px){.plain h1{margin:52px 0 30px}}
 @media(max-width:380px){.bar .wrap{padding:0 14px;gap:10px}.logo span{font-size:12.5px}}
 @media(max-width:340px){.bar .wrap{gap:6px;padding:0 10px}.bar .b.small{padding-left:7px;padding-right:7px}}
+@media(max-width:430px){.l-dial>p span:nth-child(2){display:none}}
