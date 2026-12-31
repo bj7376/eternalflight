@@ -36,7 +36,7 @@ let t=null;try{t=localStorage.getItem('ef-ticket')}catch(e){}if(t){d.classList.a
     <h1>Feed a vulture your flesh. Become one.</h1>
     <p>We take a grain of muscle from your arm and grow it into 214 meals for wild vultures. They eat, and you fly for as long as there are vultures.</p>
     <p>You don’t even have to die.</p>
-    <div class="go"><button type="button" class="b" data-open>Book a visit</button><button type="button" class="link pc" data-fly>See what it’s like</button><button type="button" class="link again" data-again>Play again</button></div>
+    <div class="go"><button type="button" class="b" data-open>Book a visit</button><button type="button" class="link pc" data-fly>See what it’s like</button><a class="link nopc" href="#how">See what happens to you</a><button type="button" class="link again" data-again>Play again</button></div>
   </div><div class="pitch mine" hidden>
     <h1></h1><p></p><p></p>
     <div class="go"><button type="button" class="b" data-open>See my ticket</button><button type="button" class="link pc" data-real>See what you become</button></div>
@@ -44,16 +44,39 @@ let t=null;try{t=localStorage.getItem('ef-ticket')}catch(e){}if(t){d.classList.a
 </section>
 
 <div id="paperpart">
-<section id="how"><div class="wrap two-col">
+<section id="how"><div class="wrap">
   <h2>What happens to you</h2>
-  <table class="days"><thead class="sr"><tr><th>When</th><th>What happens</th><th>How much of you there is</th></tr></thead><tbody>
-    <tr><th scope="row">Day 1</th><td>You sit in a chair. We numb a spot on your arm and take a piece the size of a grain of rice. You are home for dinner.</td><td>20 mg</td></tr>
-    <tr><th scope="row">Day 23</th><td>The cells that can still divide have done so about twenty times.</td><td>8 g</td></tr>
-    <tr><th scope="row">Day 47</th><td>You have a tank of your own. Nobody else is ever in it.</td><td>30 kg</td></tr>
-    <tr><th scope="row">Day 68</th><td>You are meat. We check you for painkillers, antibiotics and lead.</td><td>160 kg</td></tr>
-    <tr><th scope="row">Day 71</th><td>We leave you on the grass, four packs at a time, and go away. Then they come down.</td><td>214 meals</td></tr>
-    <tr><th scope="row">After that</th><td>What they ate becomes muscle and feather. Nobody can say where you end and the bird begins.</td><td>You fly</td></tr>
-  </tbody></table>
+  <div class="leaf" id="mark">
+    <div class="l-say"><h3>First, a ticket you can’t lose</h3>
+      <p>Your visit is in 2034. By then your browser will have forgotten you, and paper gets lost. So you can have your ticket tattooed on your arm.</p>
+      <p>It is a feather, drawn from the way your hand moves. The ring at its foot stays empty. That is where the needle goes in.</p></div>
+    <div class="l-pic"><canvas id="armc" role="img" aria-label="An old printed picture. A person holds up one bare arm and looks at it. An empty ring near the elbow shows where the needle goes in."></canvas></div>
+    <div class="l-do"><div class="try"><canvas id="trypad" tabindex="0" aria-label="Sign here to see your feather. Press Enter to see a sample instead."></canvas><span id="tryhere">Sign here to try it</span></div>
+      <p id="trysay" role="status">You don’t have to book anything to try it. Nothing is sent.</p>
+      <div class="l-go" id="trygo" hidden><button type="button" class="b" data-tprint>Print it</button><button type="button" class="link" data-tsave>Save as a picture</button><button type="button" class="link" data-tagain>Sign again</button></div></div>
+  </div>
+  <div class="leaf" id="grow">
+    <div class="l-say"><h3 class="g-title">Then there is more of you</h3>
+      <dl class="count"><div><dt id="g-day">Day 1</dt><dd id="g-kg">20 mg</dd></div><div><dt>Of that, ever in your arm</dt><dd id="g-part">100%</dd></div></dl>
+      <ol class="steps">
+      <li data-day="1"><span>Day 1</span><h3>This is you.</h3><p>We numb a spot on your arm and take a piece the size of a grain of rice. You are home for dinner.</p></li>
+      <li data-day="2"><span>Day 2</span><h3>Most of it will never divide again.</h3><p>That is normal for muscle. But a muscle keeps a few young cells for repairs, and we look for those.</p></li>
+      <li data-day="5"><span>Day 5</span><h3>They think you are hurt.</h3><p>When a muscle tears, these cells wake up and divide until it is mended. So we keep them warm, feed them sugar, salt and protein, and don’t tell them.</p></li>
+      <li data-day="13"><span>Day 13</span><h3>One becomes two, and two become four.</h3><p>For two weeks there is almost nothing to see. Then there is.</p></li>
+      <li data-day="23"><span>Day 23</span><h3>You would fit on a spoon.</h3><p>Your cells have doubled about twenty times. You move into a bottle.</p></li>
+      <li data-day="38"><span>Day 38</span><h3>You have a tank of your own.</h3><p>Nobody else is ever in it. We keep it at 37 °C, because you do.</p></li>
+      <li data-day="48"><span>Day 48</span><h3>You are what we feed you.</h3><p>Hardly anything in the tank was ever in your arm. But every cell in it comes from one that was.</p></li>
+      <li data-day="58"><span>Day 58</span><h3>There is more of you in the tank than outside it.</h3><p>Some people like to come and wave.</p></li>
+      <li data-day="62"><span>Day 62</span><h3>You twitch.</h3><p>The cells have joined into fibres, and fibres pull. That is what muscle does. It has nothing to lift.</p></li>
+      <li data-day="68"><span>Day 68</span><h3>This is all of you there will ever be.</h3><p>Human cells can only divide so many times. Now we check you for medicine and lead. One painkiller, given to cattle, killed most of South Asia’s vultures.</p></li>
+      <li data-day="70"><span>Day 70</span><h3>You are 214 dinners.</h3><p>You weigh 160 kg, and we pack you cold.</p></li>
+      <li data-day="71"><span>Day 71</span><h3>We leave you on the grass and go away.</h3><p>Four packs at a time. When everyone has gone, they come down.</p></li>
+      <li data-day="72"><span>After</span><h3>You fly.</h3><p>What they ate becomes muscle and feather. Nobody can say where you end and the bird begins.</p></li>
+      </ol>
+      <div class="l-go" id="g-end"><button type="button" class="b pc" data-fly>Fly with them</button><button type="button" class="link" data-open>Book a visit</button></div></div>
+    <div class="l-pic"><canvas id="dayc" role="img" aria-label="Old printed pictures, one for each day: a speck in a dish, a bottle, a tank with a person beside it, a stack of packed meat, and vultures."></canvas></div>
+    <div class="l-dial"><button type="button" class="b line" id="g-play">Let it grow</button><label><span class="sr">Day</span><input type="range" id="g-dial" min="1" max="72" step="1" value="1"></label><p aria-hidden="true"><span style="--d:1">Dish</span><span style="--d:23">Bottle</span><span style="--d:38">Tank</span><span style="--d:71">Dinner</span></p></div>
+  </div>
 </div></section>
 
 <section id="ask"><div class="wrap two-col">
@@ -62,6 +85,8 @@ let t=null;try{t=localStorage.getItem('ef-ticket')}catch(e){}if(t){d.classList.a
     <details open><summary>Is any of this real?</summary><p>The clinic, the lab and the needle are fiction. Eternal Flight is a speculative artwork, and nobody will take anything from you. Some things are real: the people on the board, the drawing on your ticket, which is made from the way you sign, and the day in your calendar. The visits are booked for 2034, so nobody can say yet that they won’t happen.</p></details>
     <details><summary>What do you keep about me?</summary><p>We ask you that at the end. If you want to be remembered, we keep a number, the time you signed, the station you chose, and how fast and how steadily your hand moved. We don’t keep your signature, your name or your answers. If you want to be forgotten, we delete everything and add one to a count. You can ask to be forgotten later too, from your ticket. Your network address is only used to stop floods, and we don’t write it down.</p></details>
     <details><summary>What if I don’t come?</summary><p>Nothing happens. You are still remembered.</p></details>
+    <details><summary>Do I have to get the tattoo?</summary><p>No. You are booked with or without it. But the drawing is real, and any tattooist can use it today. If you are not sure, print it on temporary tattoo paper first.</p></details>
+    <details><summary>Is it still me after it has grown?</summary><p>By weight, hardly. About one part in eight million was ever in your arm, and the rest is sugar, protein and water that we fed it. But every cell carries your DNA, and we write your number on every pack. The bird doesn’t mind either way.</p></details>
     <details><summary>Why vultures?</summary><p>They eat what others leave behind. For thousands of years people left them a great deal: a herder’s dead cattle and, in the Tibetan highlands and among the Parsis of India, the bodies of the dead themselves. That bond broke in the last century. Drugs given to cattle poisoned the birds, and carcasses were cleared from the fields. Today many of them live on what feeding stations put out.</p></details>
     <details><summary>Why not just give meat or money?</summary><p>You can, and feeding stations need both today. But nobody writes down whose meat it was.</p></details>
   </div>

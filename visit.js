@@ -3,7 +3,7 @@
    After the signature you have a body for the first time. Then one question is left: should we remember you? */
 import {STATIONS,CITY,guess,clinicIn,ASK,AGREE} from './data.js';
 import {store} from './store.js';
-import {handOf,numberOf} from './quill.js';
+import {handOf,numberOf,quill} from './quill.js';
 import {sound} from './sound.js';
 import {use,fit,ticket,land,saveTicket,printTicket,calendar,googleDay} from './ticket.js';
 const $=s=>document.querySelector(s),el=$('#visit'),paper=$('#paper'),page=$('#page'),stepNo=$('#v-step'),chairBox=$('#chair'),words=$('#chair-say');
@@ -98,16 +98,17 @@ function agree(){form(4,`<p>Please read each line before you tick it.</p>`,
 /* the signature. How fast and how steadily the hand moves becomes the drawing on the ticket */
 function sign(){const touch=matchMedia('(pointer:coarse)').matches;getRoom();
   sheet('form',`<div class="f-l"><h2>${TITLE[5]}</h2><p>${B.long}, ${B.time}<br>${B.clinic.n}<br>To be served at ${B.st.n}</p><p class="sub">Nothing has been sent. Your signature stays in this browser.</p></div>
-   <div class="f-r"><div class="pad"><canvas id="pad" tabindex="0" aria-label="Signature box. You can also draw with the arrow keys."></canvas></div><p class="sub" id="pad-say">Sign with your ${touch?'finger':'mouse'}. The way your hand moves becomes a drawing on your ticket.</p>
+   <div class="f-r"><div class="pad"><canvas id="pad" tabindex="0" aria-label="Signature box. You can also draw with the arrow keys."></canvas></div><p class="sub" id="pad-say" role="status">Sign with your ${touch?'finger':'mouse'}. The way your hand moves becomes a feather. It goes on your ticket, and on your arm if you like. The ring at its foot stays empty, so that we know where to put the needle.</p><canvas id="s-quill" aria-hidden="true"></canvas>
    <div class="f-go"><button class="b" id="s-ok" type="button" disabled>Sign and sit down</button><button class="link" id="s-clear" type="button">Clear</button><button class="link" id="s-no" type="button">I’d rather not</button></div></div>`,5);
+  const fe=$('#s-quill'),feather=h=>{const k=Math.min(devicePixelRatio||1,2),c=fe.getContext('2d');fe.width=fe.clientWidth*k;fe.height=fe.clientHeight*k;if(!fe.width)return;const L=Math.min(fe.width*.93,fe.height*3.5);c.translate(14*k,fe.height*.42);c.rotate(Math.PI/2);c.strokeStyle='#161514';if(h)quill(c,L,h,{ring:false,bold:1.15});c.strokeStyle='#df2417';c.lineWidth=2*k;c.beginPath();c.arc(0,0,5.5*k,0,7);c.stroke()};
   const cv=$('#pad'),g=cv.getContext('2d'),good=$('#s-ok'),dpr=Math.min(devicePixelRatio||1,2);let last=null,len=0,pen=0,pts=[],box,key=null;
-  const reset=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;g.strokeStyle='#161514';g.lineWidth=2.6*dpr;g.lineCap=g.lineJoin='round';last=null;len=pen=0;pts=[];key=null;box=[1e9,1e9,0,0];good.disabled=true};
+  const reset=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;g.strokeStyle='#161514';g.lineWidth=2.6*dpr;g.lineCap=g.lineJoin='round';last=null;len=pen=0;pts=[];key=null;box=[1e9,1e9,0,0];good.disabled=true;feather(null)};
   const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
   const line=(a,b,t)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();pts.push([b[0]/dpr,b[1]/dpr,t,pen]);for(const[x,y]of[a,b])box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)];const step=Math.hypot(b[0]-a[0],b[1]-a[1])/dpr;len+=step;if(sound.on&&step>.2){const p=pts[pts.length-2],dt=p?Math.max(4,t-p[2]):16;scratch(Math.min(.9,.12+step/dt*.55))}good.disabled=len<60||pts.length<8};
   cv.onpointerdown=e=>{if(B.signed||e.button>0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);pen++;last=at(e);line(last,[last[0]+.1,last[1]],e.timeStamp)};
   cv.onpointermove=e=>{if(!last||B.signed)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of L.length?L:[e]){const p=at(q);line(last,p,q.timeStamp);last=p}};
-  cv.onpointerup=cv.onpointercancel=()=>{last=null;scratch(0)};
-  cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||B.signed)return;e.preventDefault();if(!key){key=[cv.width*.2,cv.height*.5];pen++}const b=[Math.max(8,Math.min(cv.width-8,key[0]+d[0]*9*dpr)),Math.max(8,Math.min(cv.height-8,key[1]+d[1]*9*dpr))];line(key,b,e.timeStamp);key=b};
+  cv.onpointerup=cv.onpointercancel=()=>{last=null;scratch(0);feather(handOf(pts))};
+  cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||B.signed)return;e.preventDefault();if(!key){key=[cv.width*.2,cv.height*.5];pen++}const b=[Math.max(8,Math.min(cv.width-8,key[0]+d[0]*9*dpr)),Math.max(8,Math.min(cv.height-8,key[1]+d[1]*9*dpr))];line(key,b,e.timeStamp);key=b;feather(handOf(pts))};
   good.onclick=()=>{if(B.signed)return;const hand=handOf(pts);if(!hand){$('#pad-say').textContent='That was too quick to read. Clear it and sign a little more slowly.';return}B.signed=true;
     const p=8*dpr,x=Math.max(0,box[0]-p),y=Math.max(0,box[1]-p),w=Math.min(cv.width,box[2]+p)-x,h=Math.min(cv.height,box[3]+p)-y;B.sig=document.createElement('canvas');B.sig.width=w;B.sig.height=h;B.sig.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);B.hand=hand;B.no=numberOf(hand);use(B);
     /* from here Back only closes the window */unwind(depth()-base-1,chair)};
@@ -124,7 +125,7 @@ async function chair(){const me=run;stepNo.textContent='';$('#v-back').hidden=tr
 /* ---------------- the question ---------------- */
 function choose(){const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
   sheet('choose',`<h2>Do you want to be remembered?</h2><p class="lead">You agreed that you are doing this for the bird. It gets 214 meals either way.</p>
-   <table><colgroup><col><col></colgroup><tbody>${row(`Your number, <span>${B.no}</span>`,'Nothing')}${row('Your ticket','')}${row('A drawing you can have tattooed','')}${row('A day in your calendar','')}${row('A place on the board','')}</tbody><tfoot>${row('214 meals for the bird','214 meals for the bird')}</tfoot></table>
+   <table><colgroup><col><col></colgroup><tbody>${row(`Your number, <span>${B.no}</span>`,'Nothing')}${row('Your ticket','')}${row('A feather for your arm','')}${row('A day in your calendar','')}${row('A place on the board','')}</tbody><tfoot>${row('214 meals for the bird','214 meals for the bird')}</tfoot></table>
    <div class="two"><button type="button" class="b" id="c-yes">Remember me</button><button type="button" class="b" id="c-no">Forget me</button></div>
    <div class="two sub"><p>We keep your number, the time, your station and how your hand moved. We don’t keep your name, your signature or your answers.</p><p>We delete everything and add one to a count. It can’t be undone.</p></div><p class="err" role="alert"></p>`);
   $('#c-yes').onclick=remember;$('#c-no').onclick=()=>forget()}
@@ -138,7 +139,7 @@ async function forget(){const me=run,t=store.ticket;busy(true);try{const r=await
 /* ---------------- remembered ---------------- */
 function kept(now){const phone=matchMedia('(pointer:coarse)').matches,me=run;
   /* before the day, on the day, and after it */const left=until();if(left===0&&store.ticket&&!store.ticket.came)store.keep({...store.ticket,came:true});
-  const[head,text]=left>0?[now?'We will remember you.':'We remember you.',`<p>${B.long}, ${B.time}. That is ${days(left)} from now.${left>400?' By then this browser will have forgotten your number. Paper won’t, and neither will your calendar.':''}</p>`]:left===0?['It is your turn.',`<p>${B.no}. There is no clinic. You remembered.</p>`]:store.ticket&&store.ticket.came?['You came.','<p>There was no clinic. You are still remembered.</p>']:['You didn’t come.','<p>Nothing happened. You are still remembered.</p>'];
+  const[head,text]=left>0?[now?'We will remember you.':'We remember you.',`<p>${B.long}, ${B.time}. That is ${days(left)} from now.${left>400?' By then this browser will have forgotten your number. Your calendar won’t. If you have the feather tattooed, neither will your arm.':''}</p>`]:left===0?['It is your turn.',`<p>${B.no}. There is no clinic. You remembered.</p>`]:store.ticket&&store.ticket.came?['You came.','<p>There was no clinic. You are still remembered.</p>']:['You didn’t come.','<p>Nothing happened. You are still remembered.</p>'];
   sheet('kept',`<div class="slot"></div><div class="k-r"><h2>${head}</h2>${text}<p id="k-deep" role="status">${now?'Your ticket is on top of the heap.':'&nbsp;'}</p>
    <div class="f-go">${phone?'<button class="b" data-s type="button">Save the ticket</button>':'<button class="b" data-p type="button">Print the ticket</button>'}${left>0?'<button class="b line" data-c type="button">Put it in my calendar</button>':''}</div>
    <p class="more">${phone?'<button class="link" data-p type="button">Print</button>':'<button class="link" data-s type="button">Save as a picture</button>'}${left>0?'<button class="link" data-g type="button">Google Calendar</button>':''}</p>

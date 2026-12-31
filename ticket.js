@@ -59,7 +59,7 @@ function card(c,t,print){
   code39(g,B.no,(W-code39Width(B.no,3))/2,924,3,84,ink);put(B.no,W/2,1044,27,ink,'center');
   put('Valid only if alive.',W/2,1092,23,mute,'center');
   /* the lower half */
-  put('Yours to keep',M,TEAR+84,46,'#000');g.save();g.strokeStyle='#000';g.translate(M+20,TEAR+222);g.rotate(Math.PI/2);quill(g,W-M*2-24,B.hand);g.restore();
+  put('For your arm',M,TEAR+84,46,'#000');g.save();g.strokeStyle='#000';g.translate(M+20,TEAR+222);g.rotate(Math.PI/2);quill(g,W-M*2-24,B.hand);g.restore();
   put('Any tattooist can use this drawing.',W/2,TEAR+388,30,'#000','center');put('Leave the ring empty for the needle.',W/2,TEAR+428,30,'#000','center');
   put('A speculative artwork. The clinic is fiction, the drawing is real.',W/2,H-36,17.6,'#55554f','center');
   /* the tear line, bitten out at both ends */
@@ -69,8 +69,9 @@ function card(c,t,print){
 export function ticket(slot,alive){const b=B,c=document.createElement('canvas');c.width=840;c.height=HIGH;c.className='ticket';c.setAttribute('role','img');c.setAttribute('aria-label',`Your ticket for ${B.long}, ${B.time}, at ${B.clinic.n}. Number ${B.no}. The lower half is a line drawing of a feather.`);slot.append(c);
   land().catch(()=>{});let last=-99;(function spin(now){if(b!==B||!c.isConnected||!alive())return;if(now-last>60){last=now;card(c,now/1000)}requestAnimationFrame(spin)})(performance.now());return c}
 const give=(blob,name)=>{const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
-export const saveTicket=c=>c.toBlob(blob=>{const name=`eternal-flight-${B.no}.png`,file=new File([blob],name,{type:'image/png'});
+const share=(c,name)=>c.toBlob(blob=>{const file=new File([blob],name,{type:'image/png'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});give(blob,name)},'image/png');
+export const saveTicket=c=>share(c,`eternal-flight-${B.no}.png`);
 
 /* ---------- the day, in the visitor's own calendar. It stays there until 2034, whether or not this site does ---------- */
 const two=n=>String(n).padStart(2,'0'),stamp=(d,t)=>`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}T${t.replace(':','')}00`,home=()=>location.origin+'/';
@@ -95,9 +96,18 @@ function sheet(){
   /* turned over, left for right: temporary tattoo paper goes on face down */g.save();g.translate(X+30,2800);g.rotate(Math.PI/2);g.scale(-1,1);quill(g,7*CM,B.hand);g.restore();text('T: 7 cm, mirrored for temporary tattoo paper',X,2960,28);
   wrap('Eternal Flight is a speculative artwork. There is no clinic, and nobody will come for your arm. The drawing is real. It was made from the way you signed, and it is yours to use.',129,2780,30,1240);
   return c}
-export function printTicket(){
+/* ---------- the feather alone, for somebody who has only tried it ---------- */
+function plate(hand){const c=document.createElement('canvas');c.width=2550;c.height=3300;const g=c.getContext('2d'),CM=118.1,X=190;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);const text=(s,x,y,px,al='left')=>{g.fillStyle='#000';g.font=F(px,400);g.textAlign=al;g.fillText(s,x,y);g.textAlign='left'};
+  text('Your feather',X,290,84);['It was made from the way you signed. Any tattooist can use it.','The ring at its foot stays empty. That is where the needle goes in.','Not sure yet? Print this page on temporary tattoo paper and use the ones marked T.','They are already mirrored.'].forEach((s,i)=>text(s,X,400+i*62,38));
+  g.strokeStyle='#000';let x=X+200;for(const cm of[6,8,10,12]){const L=cm*CM;g.save();g.translate(x+L*.14,2150);quill(g,L,hand);g.restore();text(`${cm} cm`,x+L*.14,2240,34,'center');x+=L*.28+190}
+  x=X+200;for(const cm of[6,8]){const L=cm*CM;g.save();g.translate(X+60+(cm===8?1080:0),2560);g.rotate(Math.PI/2);g.scale(-1,1);quill(g,L,hand);g.restore();text(`T: ${cm} cm`,X+(cm===8?1080:0),2790,34)}
+  text('Eternal Flight is a speculative artwork. There is no clinic, and nothing was booked. The drawing is real.',X,3080,32);return c}
+export const printFeather=hand=>printSheet(plate(hand),'Eternal Flight: your feather in six sizes');
+export function saveFeather(hand){const c=document.createElement('canvas');c.width=1000;c.height=2000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1000,2000);g.strokeStyle='#000';g.translate(480,1850);quill(g,1700,hand);share(c,'eternal-flight-feather.png')}
+export const printTicket=()=>printSheet(sheet(),'Eternal Flight: your ticket to cut out, and the drawing in three sizes');
+function printSheet(page,alt){
   let box=$('#printsheet');if(!box){box=document.createElement('div');box.id='printsheet';document.body.append(box)}
-  const img=new Image();img.alt='Eternal Flight: your ticket to cut out, and the drawing in three sizes';img.src=sheet().toDataURL('image/png');box.replaceChildren(img);
+  const img=new Image();img.alt=alt;img.src=page.toDataURL('image/png');box.replaceChildren(img);
   document.documentElement.classList.add('printing');
   (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>window.print())}
 

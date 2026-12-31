@@ -7,12 +7,12 @@ import {clamp,lerp,smooth,seg} from '../gfx.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),TAU=Math.PI*2;
 /* ---------------------------------------------- ink ---------------------------------------------- */
 const cv=document.createElement('canvas'),gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false}),FS=`#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D t;uniform vec2 R;uniform float S,T,key,burst,spin,mixc;uniform vec2 C;
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D t;uniform vec2 R;uniform float S,T,key,burst,spin,mixc,clean;uniform vec2 C;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 vec4 g(vec2 p){vec3 c=texture(t,p).rgb;float a=1.;if(key>.5){float k=c.g-max(c.r,c.b);a=1.-smoothstep(.10,.34,k);c.g=min(c.g,max(c.r,c.b)*1.02);}return vec4(c,a);}
 float L(vec4 c){return mix(1.,dot(c.rgb,vec3(.30,.56,.14)),c.a);}
-void main(){vec2 px=S/R,jit=(vec2(h(vec2(T,1.)),h(vec2(T,2.)))-.5)*1.6*px,p=u+jit;vec4 c=g(p);
+void main(){vec2 px=S/R,jit=(vec2(h(vec2(T,1.)),h(vec2(T,2.)))-.5)*1.6*px*(1.-clean),p=u+jit;vec4 c=g(p);
   /* outlines: where light or shape jumps */
   float w=1.7,e=0.,ea=0.;vec2 d=px*w;float l00=L(g(p+vec2(-d.x,-d.y))),l10=L(g(p+vec2(0.,-d.y))),l20=L(g(p+vec2(d.x,-d.y))),l01=L(g(p+vec2(-d.x,0.))),l21=L(g(p+vec2(d.x,0.))),l02=L(g(p+vec2(-d.x,d.y))),l12=L(g(p+vec2(0.,d.y))),l22=L(g(p+vec2(d.x,d.y)));
   e=length(vec2(l20+2.*l21+l22-l00-2.*l01-l02,l02+2.*l12+l22-l00-2.*l10-l20));
@@ -23,13 +23,13 @@ void main(){vec2 px=S/R,jit=(vec2(h(vec2(T,1.)),h(vec2(T,2.)))-.5)*1.6*px,p=u+ji
   float tone=clamp((l-.13)/.56,0.,1.),ink=smoothstep(tone-.10,tone+.10,dot_*.92+.04);ink=mix(ink,0.,smoothstep(.86,1.,tone));ink=mix(1.,ink,smoothstep(.0,.10,tone));
   float mx=max(c.r,.001),red=smoothstep(.52,.36,c.g/mx)*smoothstep(.16,.30,c.r)*smoothstep(.62,.40,c.b/mx);
   /* paper */
-  vec2 k=u*R/S;float gr=(n(k*.9)-.5)*.04+(n(k*.045)-.5)*.05+(h(vec2(T,4.))-.5)*.014;vec3 pap=vec3(.945,.914,.842)+gr,plain=pap*1.02;
+  vec2 k=u*R/S;float gr=(n(k*.9)-.5)*.04+(n(k*.045)-.5)*.05+(h(vec2(T,4.))-.5)*.014;vec3 pap=vec3(.945,.914,.842)+gr,plain=pap*1.02;if(clean>.5)pap=plain=vec3(1.);
   if(burst>0.){vec2 v=(u-C)*R/S;float a=atan(v.y,v.x)+spin,r=length(v);float ray=smoothstep(-.06,.06,sin(a*13.));pap=mix(pap,pap*vec3(.905,.885,.845),ray*burst*smoothstep(60.,260.,r));
     float sp=smoothstep(.965,.99,sin(a*61.+sin(a*17.)*3.))*smoothstep(330.,470.,r+120.*n(vec2(a*9.,2.)));pap=mix(pap,vec3(.16,.14,.13),sp*.62*burst);}
-  pap*=1.;vec3 INK=vec3(.095,.085,.08),RED=vec3(.835,.165,.115);vec3 r=mix(plain,INK,ink*(1.-red));r=mix(r,mix(RED,INK,smoothstep(tone*.8-.10,tone*.8+.10,dot_*.55)*.75),red);r=mix(pap,r,c.a);r=mix(r,INK,line*(.92-red*.2));
-  r+=(n(k*2.2)-.5)*.05;float vg=length((u-.5)*vec2(1.,.9));r*=1.-.16*smoothstep(.42,.80,vg);
+  pap*=1.;vec3 INK=vec3(.095,.085,.08),RED=vec3(.835,.165,.115);if(clean>.5){INK=vec3(.086,.082,.078);RED=vec3(.875,.141,.09);}vec3 r=mix(plain,INK,ink*(1.-red));r=mix(r,mix(RED,INK,smoothstep(tone*.8-.10,tone*.8+.10,dot_*.55)*.75),red);r=mix(pap,r,c.a);r=mix(r,INK,line*(.92-red*.2));
+  r+=(n(k*2.2)-.5)*.05*(1.-clean);float vg=length((u-.5)*vec2(1.,.9));r*=1.-.16*smoothstep(.42,.80,vg)*(1.-clean);
   /* dust */
-  float du=step(.9975,n(k*.16+vec2(T*31.,T*17.)));r=mix(r,vec3(.1),du*.7*step(.5,h(vec2(T,9.))));
+  float du=step(.9975,n(k*.16+vec2(T*31.,T*17.)));r=mix(r,vec3(.1),(1.-clean)*du*.7*step(.5,h(vec2(T,9.))));
   o=vec4(mix(r,texture(t,u).rgb,mixc),1.);}`;
 const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
@@ -37,7 +37,7 @@ in vec2 a;out vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}`));gl.att
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
 const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
 const un={};function ink(src,o){const w=src.width,h=src.height;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
-  const s=(n,...v)=>{const l=un[n]??(un[n]=gl.getUniformLocation(pr,n));v.length>1?gl.uniform2f(l,...v):gl.uniform1f(l,v[0])};s('R',w,h);s('S',Math.max(.72,Math.min(w,h)/1080));s('T',o.T);s('key',o.key?1:0);s('burst',o.burst??1);s('spin',o.spin||0);s('mixc',o.mix||0);s('C',...(o.C||[.5,.5]));gl.drawArrays(gl.TRIANGLES,0,3);return cv}
+  const s=(n,...v)=>{const l=un[n]??(un[n]=gl.getUniformLocation(pr,n));v.length>1?gl.uniform2f(l,...v):gl.uniform1f(l,v[0])};s('R',w,h);s('S',Math.max(.72,Math.min(w,h)/1080));s('T',o.T);s('key',o.key?1:0);s('burst',o.burst??1);s('spin',o.spin||0);s('mixc',o.mix||0);s('clean',o.clean?1:0);s('C',...(o.C||[.5,.5]));gl.drawArrays(gl.TRIANGLES,0,3);return cv}
 
 /* ---------------------------------------------- the little stage ---------------------------------------------- */
 export async function printer(G,cast0){
@@ -147,7 +147,7 @@ export async function printer(G,cast0){
    grain:{len:2.4,go(t){const g=smooth(.55,.95,t),b=smooth(.70,1.35,t);
       who(0,-.30,0,.30,p=>{p.arm[0]=[-.95,.25,.30,.55,-.1];p.head=[.10,.35,0]},{t,smile:2.6,brow:1.2});who(1,.56,-.05,-.75,p=>{p.arm[1]=[-1.15,.10,.12,.45,0];p.arm[0]=[-.5,.3,.10,1.2,0];p.head=[.12,.1,0]},{t:t+2,smile:2.2});
       grain.visible=t>.5;const a=[.05,1.30,.34],z=[tall()?0:.10,tall()?1.93:1.72,.62];grain.position.set(lerp(a[0],z[0],b),lerp(a[1],z[1],b)+Math.sin(b*Math.PI)*.12,lerp(a[2],z[2],b));grain.scale.setScalar(lerp(.12,1.05,b)*(1+.04*Math.sin(t*9)));grain.rotation.set(0,.3,.42+Math.sin(t*3)*.08);look([.08,1.62,2.95],[.08,tall()?1.48:1.50,0],27);return{spin:t*.05,C:[.52,tall()?.80:.70],label:t>1.25?['1 grain','20 mg']:null}}},
-   grow:{len:3.6,go(t){tank.visible=true;const k=smooth(.05,1.75,t);tank.position.set(tall()?.42:.62,0,0);liquid.scale.y=.04+1.52*k;liquid.position.y=.20+liquid.scale.y/2;bub.forEach((o,i)=>{const[a,r,f]=bs[i],y=((t*.8+f)%1);o.position.set(Math.cos(a)*r,.24+y*liquid.scale.y*.95,Math.sin(a)*r);o.visible=false});
+   grow:{len:3.6,go(t){tank.visible=true;const k=smooth(.05,1.75,t);tank.scale.setScalar(1);liquid.rotation.z=0;tank.position.set(tall()?.42:.62,0,0);liquid.scale.y=.04+1.52*k;liquid.position.y=.20+liquid.scale.y/2;bub.forEach((o,i)=>{const[a,r,f]=bs[i],y=((t*.8+f)%1);o.position.set(Math.cos(a)*r,.24+y*liquid.scale.y*.95,Math.sin(a)*r);o.visible=false});
       who(0,tall()?-.52:-.55,.25,.75,wave(t),{t,smile:2.8,brow:1.2,jaw:.3});look([.15,1.32,4.5],[.05,1.10,0],30);return{spin:t*.05,C:[.56,.5],count:Math.round(1+213*Math.pow(k,2.2))}}},
    eat:{len:1.2,go(t){table.visible=steak.visible=true;table.position.set(0,0,0);steak.position.set(0,.766,.16);steak.scale.setScalar(.95);const c=t*2.1;VU.mixPose(VU.STAND,VU.GRAB||VU.FEED,.0,pose);const d=.5-.5*Math.cos(c*TAU*.75);stand(t,{});for(let i=0;i<4;i++)pose.neck[i]-=d*[.55,.85,1.05,1.0][i];pose.headPitch-=d*.55;pose.jaw=.35*Math.max(0,Math.sin(c*9));place(0,1.02,-.46,0,1.62,pose,t);nap(true);steak.rotation.set(Math.sin(c*8)*.05*d,.5,Math.sin(c*11)*.06*d);look([.25,1.50,2.2],[0,1.08,-.05],31);return{spin:t*.05,C:[.5,.6]}}},
    fly:{len:1.2,go(t){const k=t/1.2;VU.flying({bank:.18,turn:0,dive:0,flap:.75,phase:t/.6*TAU+1,t},pose);bird.visible=true;bird.scale.setScalar(1.15);bird.position.set(lerp(-.5,.35,k),lerp(-.25,.45,k),0);bird.rotation.set(-.42,.5,-.18,'YXZ');bird.apply(pose,t,.01);bird.sun(key.position.clone().normalize(),cam,new THREE.Color(1,1,1));look([0,-.75,4.1],[0,.10,0],38);return{spin:t*.25,C:[.5,.5]}}},
@@ -159,6 +159,36 @@ export async function printer(G,cast0){
    gone:{len:3.0,go(t){const o=dine(t+4.8,t<GONE?1:0);o.burst=0;return o}},
    notall:{len:2.4,go(t){const k=smooth(0,2.4,t),b=Math.exp(-((t*1.0%.9)*9))+.6*Math.exp(-(((t-.24+.9)%.9)*9));VU.resting(3.1,2,pose);pose.headYaw=0;pose.neckYaw=0;pose.headRoll=0;pose.headPitch=.02;place(0,.60,0,0,1.62,pose,3.1);nap(false);grain.visible=t>.45;const c=bird.bone(VU.B.body,V(),0);grain.position.set(0,c.y+.02,.60);grain.scale.setScalar((.62+.20*b)*smooth(.45,.8,t));grain.rotation.set(0,0,.42);look([0,lerp(1.05,1.05,k),lerp(3.1,2.1,k)],[0,lerp(.86,.92,k),0],30);cam.updateMatrixWorld();const v=grain.position.clone().project(cam);return{spin:.2,burst:0,C:[.5,.5],ring:t>.6?{x:v.x*.5+.5,y:.5-v.y*.5,u:((t-.45)%.9)/.9}:null}}}
   };
+  /* ---- the leaflet on the site: one plate for each day, on plain white paper. The camera backs away as there is more of you ---- */
+  const lab_=grp(),NC=640,dots=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),red,NC),packs=new THREE.InstancedMesh(box(.19,.040,.135),red,214),trays=new THREE.InstancedMesh(box(.205,.012,.150),white,214);{
+    add(box(1.10,.035,.60),white,-1.52,.8825,0,lab_);for(const[x,z]of[[-2.02,-.25],[-2.02,.25],[-1.02,-.25],[-1.02,.25]])add(box(.035,.865,.035),dark,x,.4325,z,lab_);add(box(1.0,.03,.03),dark,-1.52,.16,-.25,lab_);
+    add(lathe([[0,0],[.045,0],[.0475,.002],[.0475,.014],[.0455,.014],[.0452,.003],[0,.003]],64),white,-1.72,.9,.12,lab_);dots.position.set(-1.72,.9032,.12);lab_.add(dots);for(const[r,y,t]of[[.0472,.9142,.00055],[.0455,.9012,.0004]])add(new THREE.TorusGeometry(r,t,6,72).rotateX(Math.PI/2),dark,-1.72,y,.12,lab_);const q=new THREE.Matrix4();
+    /* a layer: twelve packs. Seventeen layers and ten */for(let i=0;i<214;i++){const l=Math.floor(i/12),k=i%12,x=1.95+((k%3)-1)*.215,z=(Math.floor(k/3)-1.5)*.158,y=.16+l*.054;packs.setMatrixAt(i,q.makeTranslation(x,y+.026,z));trays.setMatrixAt(i,q.makeTranslation(x,y,z))}lab_.add(packs,trays);packs.frustumCulled=trays.frustumCulled=dots.frustumCulled=false}
+  const pallet=new THREE.Group();lab_.add(pallet);for(const z of[-.26,0,.26])add(box(.68,.07,.07),dark,1.95,.075,z,pallet);for(const x of[-.27,0,.27])add(box(.12,.025,.68),M(0xb59a72),1.95+x,.125,0,pallet);
+  const speck=new THREE.Group();lab_.add(speck);{const g=new THREE.CapsuleGeometry(.0014,.0048,6,12);g.rotateZ(Math.PI/2);add(g,red,0,0,0,speck)}
+  const needle=new THREE.Group();lab_.add(needle);needle.position.set(-1.655,.905,.165);needle.rotation.set(0,.95,0);{const c=(r,l,m,x)=>{const g=new THREE.CylinderGeometry(r,r,l,16);g.rotateZ(Math.PI/2);add(g,m,x,0,0,needle)};c(.0009,.060,tin,-.045);c(.0050,.075,dark,.022);c(.0062,.006,white,.0);c(.0075,.004,dark,.062)}
+  const jar=new THREE.Group();lab_.add(jar);jar.position.set(-1.40,.9,.05);add(lathe([[0,0],[.054,0],[.058,.004],[.058,.150],[.050,.172],[.026,.188],[.026,.206]],48),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.04,side:THREE.DoubleSide,depthWrite:false}),0,0,0,jar).castShadow=false;add(new THREE.CylinderGeometry(.031,.031,.022,28),dark,0,.214,0,jar);add(new THREE.TorusGeometry(.0575,.0011,6,48).rotateX(Math.PI/2),dark,0,.004,0,jar);const edge=new THREE.Group(),edge2=new THREE.Group();jar.add(edge,edge2);for(const[eg,er]of[[edge,.0011],[edge2,.0042]])for(const s of[-1,1]){const P=[[.0575,.004],[.0585,.06],[.0585,.148],[.0545,.166],[.044,.180],[.030,.189],[.0265,.195],[.0265,.206]].map(p=>V(p[0]*s,p[1],0));add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),48,er,6),dark,0,0,0,eg)}const juice=add(new THREE.CylinderGeometry(.0535,.0535,1,40),red,0,.1,0,jar);for(let i=1;i<6;i++)add(box(.018,.0016,.002),dark,0,.02+i*.022,.0575,jar);
+  const foot=add(new THREE.CylinderGeometry(.36,.40,.22,40),dark,0,.11,0,lab_);
+  const field=grp();{const bl=new THREE.ConeGeometry(.012,.16,4),N=260,I=new THREE.InstancedMesh(bl,dark,N),q=new THREE.Matrix4(),e=new THREE.Euler(),Z=new THREE.Quaternion();for(let i=0;i<N;i++){const a=i*2.39996,r=.25*Math.sqrt(i)*1.05;q.compose(V(Math.cos(a)*r*1.25,.06,Math.sin(a)*r*.8-.6),Z.setFromEuler(e.set(Math.sin(i*3.1)*.35,0,Math.cos(i*5.3)*.35)),V(1,.6+.5*Math.abs(Math.sin(i*1.7)),1));I.setMatrixAt(i,q)}I.frustumCulled=false;field.add(I);
+    for(const[x,z,h]of[[-.95,.55,.3],[.15,.95,-.4],[1.15,.25,.9],[-.10,-.75,.1]]){const p=new THREE.Group();field.add(p);p.position.set(x,.03,z);p.rotation.y=h;p.scale.setScalar(1.7);add(box(.205,.012,.150),white,0,0,0,p);add(box(.19,.040,.135),red,0,.026,0,p)}}
+  const more=[0,1,2].map(()=>{const b=new VU.Vulture(G.bird.kit,{lod:0,shadow:true,a2c:false,env:.5});S.add(b);return b});all.push(lab_,field,...more);
+  const setBird=(b,x,y,z,h,s,p,t,rx=0,rz=0)=>{b.visible=true;b.scale.setScalar(s);b.rotation.set(rx,h,rz,'YXZ');b.position.set(x,y,z);b.apply(p,t,.004);b.updateMatrixWorld(true);b.sun(key.position.clone().normalize(),cam,new THREE.Color(1,1,1))};
+  /** kilograms on a day */const KG=[[1,.00002],[23,.008],[47,30],[68,160],[99,160]],mass=d=>{let i=0;while(i<KG.length-2&&d>KG[i+1][0])i++;const[a,x]=KG[i],[b,y]=KG[i+1];return x*Math.pow(y/x,clamp((d-a)/(b-a)))};
+  const WAY=[[1,-1.715,.905,.128,.24,50,8],[9,-1.72,.905,.12,.24,52,2],[18.5,-1.70,.91,.11,.33,42,0],[23,-1.56,.96,.08,.74,24,0],[36,-1.45,.985,.05,.86,16,0],[40.5,-.66,.83,.02,3.35,9,3],[47,-.15,.97,0,4.4,6,4],[66,-.15,.97,0,4.4,6,4],[69.5,.60,.93,0,5.55,6,4],[99,.60,.93,0,5.55,6,4]];
+  const way=d=>{let i=0;while(i<WAY.length-2&&d>WAY[i+1][0])i++;const a=WAY[i],b=WAY[i+1],k=smooth(a[0],b[0],d);return[1,2,3,4,5,6].map(j=>j===4?a[4]*Math.pow(b[4]/a[4],k):lerp(a[j],b[j],k))};
+  PAGE.day={len:72,go(d){const O={clean:1,burst:0,ao:.35};
+    if(d>71.5){const t=.30;VU.flying({bank:.12,turn:0,dive:0,flap:.35,phase:1.1,t},pose);setBird(bird,0,.05,0,.55,1.2,pose,t,-.38,-.14);const c=bird.bone(VU.B.body,V(),0);grain.visible=true;look([0,-.95,3.7],[0,.06,0],36);cam.updateMatrixWorld();grain.position.copy(c).addScaledVector(cam.position.clone().sub(c).normalize(),.30);grain.scale.setScalar(.55);grain.rotation.set(0,.5,.4);return O}
+    if(d>70.5){field.visible=true;const P=()=>VU.pose();let p=P();VU.mixPose(VU.GRAB,VU.GRAB,0,p);setBird(more[0],.55,.36,.30,-.95+Math.PI,1.05,VU.resting(1.2,2,P()),1);setBird(more[1],-1.55,.36,-.10,1.0,1.0,VU.resting(4.2,1,P()),4);p=P();VU.mixPose(VU.FLARE,VU.FLARE,0,p);setBird(bird,-.25,1.62,-.35,.35,1.05,p,2,0,.05);p=P();VU.flying({bank:.3,turn:0,dive:0,flap:.2,phase:2,t:3},p);setBird(more[2],1.45,2.45,-1.9,-.8,.95,p,3,.15,.25);look([0,1.55,6.3],[0,1.18,0],30);return O}
+    lab_.visible=true;const kg=mass(d),area=(r)=>Math.PI*r*r*1000;
+    /* the dish: every dot becomes two */const n=d<2?0:Math.min(NC,Math.round(Math.pow(2,(d-2)*.52))),m=new THREE.Matrix4(),z=new THREE.Vector3();for(let i=0;i<NC;i++){const a=i*2.39996,r=.0017*Math.sqrt(i)*1.0,o=i<n?1:0,sz=.00165*(1+.12*Math.sin(i*7.7));m.compose(V(Math.cos(a)*r,0,Math.sin(a)*r),new THREE.Quaternion(),V(sz*o+1e-7,sz*.55*o+1e-7,sz*o+1e-7));dots.setMatrixAt(i,m)}dots.instanceMatrix.needsUpdate=true;
+    speck.visible=d<2;speck.position.set(-1.72,.9048,.12);speck.rotation.set(0,.6,0);
+    const jk=smooth(35.5,38.5,d),jl=d<20?0:Math.min(kg,.95)/area(.0535)*(1-jk);juice.visible=jl>.0004;juice.scale.y=Math.max(jl,.001);juice.position.y=.0045+jl/2;
+    const out_=smooth(68,70,d),tk=d<36?0:kg*smooth(35.5,38.5,d)*(1-out_)/area(.415*.62);tank.visible=true;tank.scale.setScalar(.62);tank.position.set(0,.22,0);liquid.visible=tk>.001;liquid.scale.y=Math.max(.002,tk/.62);liquid.position.y=.205+liquid.scale.y/2;bub.forEach(o=>o.visible=false);/* it pulls, now and then */liquid.rotation.z=d>61&&d<68?[.085,-.02,-.075,.03][Math.round(d)%4]:0;
+    const np=Math.round(214*out_);packs.count=trays.count=np;packs.visible=trays.visible=np>0;pallet.visible=d>66.5;foot.visible=true;
+    /* and you, beside yourself */const hi=smooth(56.5,57.6,d)*(1-smooth(61,62.5,d)),t=d*.31;if(d>38)who(0,.86,.12,-.42*(1-hi*.2),p=>{if(hi>.02){const w=wave(t),q=still();w(q);for(let j=0;j<5;j++)p.arm[1][j]=lerp(p.arm[1][j],q.arm[0][j],hi)}p.head[0]=.10;p.head[1]=-.35},{t,smile:lerp(.8,3,hi),brow:lerp(.6,1.6,hi),jaw:.1+.25*hi});
+    edge.visible=way(d)[3]<1.8;edge2.visible=!edge.visible;const[x,y,zz,D,el,az]=way(d),e=el*Math.PI/180,a=az*Math.PI/180;look([x+D*Math.cos(e)*Math.sin(a),y+D*Math.sin(e),zz+D*Math.cos(e)*Math.cos(a)],[x,y,zz],30);O.aoR=Math.min(.12,D*.03);return O}};
+  /* an arm, held out, with nothing on it yet */
+  PAGE.arm={len:9,go(t){const v=window.ARM||{};who(0,0,0,v.h??0,p=>{p.arm[0]=v.a||[-1.50,0,.05,.10,0];p.head=v.n||[0,0,0];if(v.b)p.arm[1]=v.b;if(v.g!=null)p.grip[0]=[v.g,0]},{t:1,smile:v.s??1.6,brow:.6,jaw:.05});look(v.p||[-2.2,1.45,.42],v.q||[0,1.40,.42],v.f||20);return{clean:1,burst:0,ao:.35}}};
   /* numbers and labels are printed on the page itself */
   const top=document.createElement('canvas'),g=top.getContext('2d',{alpha:false});
   function letter(o,w,h){const u=Math.min(w,h)/1080,T2=tall(),red_='#d52a1d';g.textAlign='center';g.textBaseline='middle';
@@ -171,7 +201,7 @@ export async function printer(G,cast0){
   return{PAGE,S,cam,Q,bird,ink,
     /** Draws moment t of a page. */
     page(n,t,T){const r=G.renderer,sz=r.domElement,w=sz.width,h=sz.height;clear();cam.aspect=w/h;const o=PAGE[n].go(t);Q.flush();S.updateMatrixWorld(true);cam.updateMatrixWorld();r.shadowMap.needsUpdate=true;
-      G.post.render(S,cam,w,h,{ao:.5,aoR:.12,bloom:0,expo:1.0,sat:1.05,con:.10,vig:0,rays:0,gain:0xffffff,lift:0,fade:1},'print',[0,0,w,h]);
+      G.post.render(S,cam,w,h,{ao:o.ao??.5,aoR:o.aoR??.12,bloom:0,expo:1.0,sat:1.05,con:.10,vig:0,rays:0,gain:0xffffff,lift:0,fade:1},'print',[0,0,w,h]);
       if(window.RAW)return sz;const c=ink(sz,{T,key:1,...o});if(top.width!==w||top.height!==h){top.width=w;top.height=h}g.drawImage(c,0,0);letter(o,w,h);return top},
     /** (kept from the first version) a still, turned into print */
     freeze(src,t,T){const w=src.width,h=src.height,k=1+.05*smooth(0,1.2,t);if(top.width!==w||top.height!==h){top.width=w;top.height=h}const c=ink(src,{T,key:0,burst:0});g.drawImage(c,-(k-1)*w/2,-(k-1)*h/2,w*k,h*k);const q=clamp((t-.08)/.22);letter({word:'How?',pop:q<=0?.001:1+2.2*Math.pow(q-1,3)+1.2*Math.pow(q-1,2)},w,h);return top}}}

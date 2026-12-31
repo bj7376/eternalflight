@@ -4,6 +4,7 @@ import {numberOf} from './quill.js';
 import {connect,openVisit,stepped,isOpen,unwind} from './visit.js';
 import {sound} from './sound.js';
 import {opening} from './opening.js';
+import './leaflet.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],wait=ms=>new Promise(r=>setTimeout(r,ms)),pcg=document.documentElement.classList.contains('pcgame');
 const nest=$('#bird'),perch=$('#perch'),says=$('#says'),root=document.documentElement;let bird=null,fresh=null,back=false,blank=false;
 

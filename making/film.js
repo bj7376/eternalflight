@@ -133,6 +133,7 @@ window.F={G,film,SC,S0,D,R,K,ready:true,
     for(let j=0;j<n;j++){now.t=t+j/60/n;G.frame(1/30/n);g.globalAlpha=1/(j+1);g.drawImage(c,0,0)}return o.toDataURL('image/jpeg',.95)},
   /* print pages */
   async print(){await getPrint();return Object.fromEntries(Object.entries(PR.PAGE).map(([k,p])=>[k,p.len]))},
+  plate(n,t){now.t=t;Math.random=dice;seed=7;return PR.page(n,t,1).toDataURL('image/png')},
   leaf(n,t,T){now.t=t;Math.random=dice;seed=7;return PR.page(n,t,T).toDataURL('image/jpeg',.95)},
   /* the moment the leap stops */
   stop(t,T){if(!ice){this.scene('shadow');now.t=7.17;G.frame(1/30);G.frame(0);const c=G.renderer.domElement;ice=document.createElement('canvas');ice.width=c.width;ice.height=c.height;ice.getContext('2d').drawImage(c,0,0)}return PR.freeze(ice,t,T).toDataURL('image/jpeg',.95)},
