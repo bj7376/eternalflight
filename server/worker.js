@@ -37,8 +37,16 @@ function read(b){
   return int(b.s,0,5)&&int(b.j,0,100)&&int(b.d,150,600000)?{s:b.s,r:b.r,j:b.j,d:b.d}:null}
 function readKey(b){if(!b||typeof b!=='object')return null;if(b.n===undefined)return{};return int(b.n,1,9999999)&&typeof b.k==='string'&&/^[0-9a-f-]{36}$/.test(b.k)?{n:b.n,k:b.k}:null}
 
+/* The film. Players, Safari above all, ask for a piece of it at a time and refuse the whole. */
+async function film(req,env){
+  const r=await env.ASSETS.fetch(req),m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range')||''),h=new Headers(r.headers);h.set('accept-ranges','bytes');
+  if(r.status!==200||req.method!=='GET'||!m||(!m[1]&&!m[2]))return new Response(r.body,{status:r.status,headers:h});
+  const b=await r.arrayBuffer(),n=b.byteLength,a=m[1]?+m[1]:Math.max(0,n-m[2]),z=m[1]&&m[2]?Math.min(+m[2],n-1):n-1;h.delete('content-length');
+  if(a>z)return new Response(null,{status:416,headers:{'content-range':`bytes */${n}`}});
+  h.set('content-range',`bytes ${a}-${z}/${n}`);return new Response(b.slice(a,z+1),{status:206,headers:h})}
+
 export default{async fetch(req,env){
-  const u=new URL(req.url);if(!u.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
+  const u=new URL(req.url);if(u.pathname.startsWith('/film/'))return film(req,env);if(!u.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
   const bird=env.BIRD.get(env.BIRD.idFromName('one'));
   try{
     if(u.pathname==='/api/bird'&&req.method==='GET')return json(await bird.bird(),200,{'cache-control':'public, max-age=5'});

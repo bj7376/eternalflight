@@ -11,7 +11,8 @@ import {Crowd,walk as walkPose,idle,gaze,smitten,still} from './people.js';
 import * as VU from './vulture.js';
 import {quality,Governor,Post,makeEnv,guard} from './gfx.js';
 
-export async function start({screen,isActive,canFly=()=>true,onBook,onEnd}){
+/* film: a camera operator, used only when the advert is shot (film/). view(cam,dt) moves the camera; nothing is written on the picture */
+export async function start({screen,isActive,canFly=()=>true,onBook,onEnd,film=null,sfx=null}){
 let mode='ad';const real=()=>mode==='real';
 const $q=s=>screen.querySelector(s);
 const view=$q('.g-view'),ov=$q('.g-over'),og=ov.getContext('2d'),note=$q('.g-note');
@@ -391,17 +392,19 @@ let ghost=false,first=true,half=0;const SPOT={x:PLAZA.x,z:PLAZA.z+42,h:2.9};
 let on=false,shake=0,T=0,eatT=0,camSnap=true,bumpCool=0;
 /* each trick is something the bird says, and people answer */
 const TRICKS={roll:{n:'Roll',say:'Look up',v:120,t:.9,cost:1},loop:{n:'Loop',say:'I’m here',v:140,t:1.7,cost:2},spin:{n:'Spiral',say:'I’m hungry',v:130,t:1.5,cost:1.5},circle:{n:'Full circle',say:'Stay with me',v:60,cost:0},low:{n:'Low pass',say:'I see you',v:50,cost:0}};
-const LATER=['See you in 2034!','I have a ticket!','I’m booked!','They will remember me!'],SURE=['Yes! In 2034!','Of course. I’ll book.','I’d love to','Yes! Where do I sign?','Put me down'];
-const REPLY=['It looked at me','I think it’s hungry','I can help','Is it talking to me?','I have something to give','Wait for me'];let reply=0,shrug=0;
+const LATER=['See you in 2034!','I have a ticket!','I’m booked!','They will remember me!'],SURE=['Yes! In 2034!','Which one is that?','Of course. I’ll book.','They all look the same','Who is it?','Put me down'];
+const REPLY=['It’s you!','You look great!','I knew it was you!','You’re hungry, aren’t you?','You haven’t changed a bit!','Take some of me'],VOICE=['you','great','name','hello','bit','wow'];let reply=0,shrug=0;
 /* most people understand; the rest see a bird and go back to what they were doing */
 const MOVED=.85,MISS=['Just a bird','What was that?','Hm.'],moved=p=>{if(real()||Math.random()<MOVED)return true;p.adm=35;p.wait=1.6;return false};
+/* a voice from where it stands: beside you, and further off the further it is */
+function shout(p,n,i=0){if(!sfx)return;const d=Math.hypot(p.x-cam.position.x,p.z-cam.position.z);const a=project(p.x,height(p.x,p.z)+5,p.z);sfx.say(n,clamp(1.05-d/95,.12,.9),a.behind?0:clamp(a.x/W0*2-1,-1,1)*.8,i*.38)}
 function reward(k){
   const t=TRICKS[k],recent=S.tricks.slice(-2),mult=S.tricks.length&&S.tricks[S.tricks.length-1]===k?.8:recent.includes(k)?1:S.tricks.length?1.5:1;
   S.tricks.push(k);if(S.tricks.length>6)S.tricks.shift();
   let seen=0,won=0,lost=0;const hg=B.y-height(B.x,B.z);
   for(const p of people){if(p.donated||(p.state!=='wander'&&p.state!=='watch'))continue;const d=Math.hypot(p.x-B.x,p.z-B.z);if(d>75)continue;
     seen++;p.adm+=t.v*mult*(1-d/170)*(hg<70?1:hg<120?.7:.35);p.wait=1.2;
-    if(p.adm>=100&&won+lost>=6)p.adm=88;else if(p.adm>=100){if(!moved(p)){if(!lost++)float(`“${MISS[shrug++%MISS.length]}”`,p.x,height(p.x,p.z)+12,p.z,'#b9b9b4');continue}p.adm=100;p.state='love';p.path=routeToClinic(p);p.heart=0;if(won++<3)float(`“${(real()?SURE:REPLY)[reply++%(real()?SURE:REPLY).length]}”`,p.x,height(p.x,p.z)+13+won*3,p.z,'#fff',true)}}
+    if(p.adm>=100&&won+lost>=6)p.adm=88;else if(p.adm>=100){if(!moved(p)){if(!lost++)float(`“${MISS[shrug++%MISS.length]}”`,p.x,height(p.x,p.z)+12,p.z,'#b9b9b4');continue}p.adm=100;p.state='love';p.path=routeToClinic(p);p.heart=0;if(won++<3){sfx&&shout(p,real()?(reply%2?'hey':'hello'):VOICE[reply%VOICE.length],won);float(`“${(real()?SURE:REPLY)[reply++%(real()?SURE:REPLY).length]}”`,p.x,height(p.x,p.z)+13+won*3,p.z,'#fff',true)}}}
   S.last={text:`“${t.say}”`,t:2.4,sub:won?`${won} ${won>1?'people':'person'} answered and ${won>1?'are':'is'} going to the clinic`:seen?`${seen} ${seen>1?'people are':'person is'} listening`:'Nobody below to hear it'};
   return won}
 /* Hitting a wall or a person frightens everybody: whatever trust there was is gone, and people on their way to the clinic go home. */
@@ -598,7 +601,7 @@ function animateBird(dt){
   trails.forEach((tr,s)=>{bird.bone(VU.B.fl[s]+7,tip,.60);if(tr.q.length&&Math.hypot(tr.q[0][0]-tip.x,tr.q[0][1]-tip.y,tr.q[0][2]-tip.z)>9)tr.q.length=0;tr.q.unshift([tip.x,tip.y,tip.z,g]);if(tr.q.length>tr.n)tr.q.pop();for(let i=0;i<tr.n;i++){const q=tr.q[Math.min(i,tr.q.length-1)],w=.035+i*.0035;tr.p[i*6]=q[0];tr.p[i*6+1]=q[1]-w;tr.p[i*6+2]=q[2];tr.p[i*6+3]=q[0];tr.p[i*6+4]=q[1]+w;tr.p[i*6+5]=q[2];tr.a[i*2]=tr.a[i*2+1]=q[3]*.5*(1-i/tr.n)*smooth(0,3,i)}tr.g.attributes.position.needsUpdate=tr.g.attributes.al.needsUpdate=true})}
 function frame(dt){
   T+=dt;W.uT.value=T;tone(real()?ease(toned<0?0:toned,1-smooth(15,47,S.energy),1.6,dt):0);
-  if(ghost){B.x=SPOT.x+Math.sin(T*.11)*9;B.z=SPOT.z+Math.sin(T*.17)*3;B.h=SPOT.h+Math.sin(T*.13)*.06;B.y=height(SPOT.x,SPOT.z)+34+Math.sin(T*.3)*.8;B.bank=B.pitch=B.turn=0;folk(dt,T);economy(dt)}else if(on||!calm){fly(dt);economy(dt);folk(dt,T)}
+  if(film){film.move(dt,T);folk(dt,T)}else if(ghost){B.x=SPOT.x+Math.sin(T*.11)*9;B.z=SPOT.z+Math.sin(T*.17)*3;B.h=SPOT.h+Math.sin(T*.13)*.06;B.y=height(SPOT.x,SPOT.z)+34+Math.sin(T*.3)*.8;B.bank=B.pitch=B.turn=0;folk(dt,T);economy(dt)}else if(on||!calm){fly(dt);economy(dt);folk(dt,T)}
   const fx=Math.sin(B.h),fz=Math.cos(B.h);
   rig.position.set(B.x,B.y,B.z);rig.rotation.set(0,B.h,0);
   const grounded=B.landed||B.land;bird.rotation.set(grounded?0:-B.pitch-B.hurt*.35,0,grounded?0:-B.bank+Math.sin(T*24)*B.hurt*.22,'ZXY');trick.position.set(0,0,0);trick.rotation.set(0,0,0);
@@ -618,7 +621,7 @@ function frame(dt){
   puffs.l.forEach((q,i)=>{if(!q)return;q.t+=dt;const k=q.t/q.l;if(k>=1){puffs.p[i*3+1]=-999;puffs.l[i]=null;return}const d=Math.exp(-q.t*2.4);q.x+=q.vx*dt*d;q.y+=q.vy*dt*d;q.z+=q.vz*dt*d;puffs.p[i*3]=q.x;puffs.p[i*3+1]=q.y;puffs.p[i*3+2]=q.z;puffs.s[i*2]=q.s*(1+k*1.8);puffs.s[i*2+1]=(1-k)*.34});puffs.g.attributes.position.needsUpdate=puffs.g.attributes.sz.needsUpdate=true;
   if(frameN%60===0){const d=new Date(),m=d.getMinutes()/60,h=(d.getHours()%12+m)/12;hands.forEach(([a,b])=>{a.rotation.z=-h*6.283;b.rotation.z=-m*6.283})}
   {const q=smooth(22,70,Math.hypot(cam.position.x-STATION.x,cam.position.z-STATION.z));ringM.opacity=(S.meat.length?.95:.55)*(.35+.65*q);beam.material.uniforms.k.value=(S.meat.length?.62+Math.sin(T*3)*.10:.26)*q;beam.visible=q>.01}
-  drift(dt);
+  drift(dt);if(film)film.act(dt,T);
   /* camera: behind and above, so the ground stays readable; it leans and widens with speed */
   camT=camSnap?B.h:camT+angle(B.h-camT)*(1-Math.exp(-(B.hit||B.hurt>.3?3.2:16)*dt));const sit=B.landed||(B.land&&B.land.t>.5),back=sit?14.5:21.5,up=sit?6.4:9.4,h=sit?B.h+.75+Math.sin(T*.12)*.5:camT-B.bank*.18;
   let cx=B.x-Math.sin(h)*back,cz=B.z-Math.cos(h)*back,cy=B.y+up-(sit?0:B.pitch*9);
@@ -627,19 +630,22 @@ function frame(dt){
   if(shake>.01&&!calm){cam.position.x+=(Math.random()-.5)*shake*2;cam.position.y+=(Math.random()-.5)*shake*2}shake*=Math.exp(-dt*5);
   const ahead=sit?0:17;camH=ease(camH,sit?1.1:-2.5,4,dt);cam.lookAt(B.x+Math.sin(camT)*ahead,B.y+camH,B.z+Math.cos(camT)*ahead);if(!calm){cam.rotateZ(sit?0:B.bank*.10)}
   fovK=ease(fovK,clamp((B.v-26)/22,-.2,1),3,dt);const fov=(sit?42:53)+fovK*(calm?0:9);if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}
+  if(film)film.view(cam,dt,T);
   cam.updateMatrixWorld();sky.position.copy(cam.position);W.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);
   for(const b of[bird,...flock.map(f=>f.v),...thermals.filter(t=>t.bird).map(t=>t.bird.v)])if(b.visible)b.sun(SUN,cam,SUNC);
   /* shadows follow the view in whole texels, so they do not shimmer */
-  if(Tq.sh){const st=Tq.sr*2/Tq.sh*4,sx=Math.round((B.x+fx*Tq.sr*.42)/st)*st,sz=Math.round((B.z+fz*Tq.sr*.42)/st)*st,gy=clamp(height(sx,sz),0,60);if(quality.tier>1||frameN%2===0){sun.target.position.set(sx,gy,sz);sun.position.set(sx+SUN.x*320,gy+SUN.y*320,sz+SUN.z*320);sun.target.updateMatrixWorld();sun.updateMatrixWorld();W.uSC.value.set(sx,sz);renderer.shadowMap.needsUpdate=true}}
+  if(film)film.shade(sun,W,renderer);else if(Tq.sh){const st=Tq.sr*2/Tq.sh*4,sx=Math.round((B.x+fx*Tq.sr*.42)/st)*st,sz=Math.round((B.z+fz*Tq.sr*.42)/st)*st,gy=clamp(height(sx,sz),0,60);if(quality.tier>1||frameN%2===0){sun.target.position.set(sx,gy,sz);sun.position.set(sx+SUN.x*320,gy+SUN.y*320,sz+SUN.z*320);sun.target.updateMatrixWorld();sun.updateMatrixWorld();W.uSC.value.set(sx,sz);renderer.shadowMap.needsUpdate=true}}
   flora.update(cam,Tq.near,Tq.far,Tq.dens);
   GU.uGC.value.set(cam.position.x+fx*Tq.gr*.62,cam.position.z+fz*Tq.gr*.62);
   if(!calm||on||frameN<4)draw();
+  if(film){frameN++;return}
+  if(sfx){const n=Math.floor((B.ph+1.2)/6.2832);if(n!==flapN){flapN=n;if(on&&!B.landed&&B.flapA>.25)sfx.flap(clamp(B.flapA,0,1))}sfx.frame({real:real(),on,grey:clamp(toned,0,1),v:B.landed?0:B.v,won:S.won,tired:B.tired})}
   overlay(dt);
   if(noteT>0){noteT-=dt;if(noteT<=0)hush()}
   if((hudT-=dt)<=0){hudT=.12;hudUpdate();minimap()}
   frameN++;
   if(on&&!S.won){if(real()){if(B.tired&&(B.landed||B.y-height(B.x,B.z)<9)&&(S.fedT+=dt)>.9){S.won=true;end()}}else if(S.delivered>=GOAL&&(S.fedT+=dt)>3&&(S.ate&&!(B.landed&&eatT>.05&&S.meat.length)||S.fedT>40)){S.won=true;end()}}}
-let frameN=0;
+let frameN=0,flapN=0;
 const PO={aoR:2.1,ao:.85,bloom:.22,threshold:1.25,rays:.42,sun:SUN,expo:.98,vig:.26,sat:1.04,con:.16,ca:0,lift:0x050505,gain:0xffffff,aoc:0x181818};
 function draw(){post.render(scene,cam,pw,ph,PO,'game',[0,0,pw,ph])}
 let pw=2,ph=2;
@@ -686,7 +692,7 @@ folk(0,0);economy(0);
 flora.update(cam,Tq.near,Tq.far,Tq.dens,true);
 try{await Promise.race([renderer.compileAsync(scene,cam),new Promise(r=>setTimeout(r,6000))])}catch(e){}
 let last=performance.now();
-(function loop(now){requestAnimationFrame(loop);
+if(!film)(function loop(now){requestAnimationFrame(loop);
   if(!canFly()&&quality.tier<3&&(half^=1))return;
   const dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;
   if(!isActive()){leave();if(post.sets.size)post.sweep(2500);return}
@@ -694,7 +700,7 @@ let last=performance.now();
   if(!W0)size();
   blob.position.set(B.x,Math.max(height(B.x,B.z),WATER)+.35,B.z);frame(dt);gov.tick(now)})(last);
 screen.classList.add('ready');
-window.efGame={sim(sec){for(let t=0;t<sec;t+=.05){T+=.05;fly(.05);economy(.05);folk(.05,T)}camSnap=true},frame,S,B,keys,people,setMode(m){mode=m},doTrick,reward,routeToClinic,height,roofAt,HIT,take,leave,reset,quality,places:{STATION,CLINIC,LAB,PLAZA,STUDIO},get on(){return on},renderer,scene,cam,PO,draw,flora};
+window.efGame={sim(sec){for(let t=0;t<sec;t+=.05){T+=.05;fly(.05);economy(.05);folk(.05,T)}camSnap=true},frame,bird,rig,crowd,sun,W,size,apply,VU,THREE,flock,world,scene,post,trails,SUNC,hemi,clouds,thermals,traffic,GU,PS,BS,S,B,keys,people,setMode(m){mode=m},doTrick,reward,routeToClinic,height,roofAt,roadAt,HIT,take,leave,reset,quality,places:{STATION,CLINIC,LAB,PLAZA,STUDIO},get on(){return on},renderer,scene,cam,PO,draw,flora};
 return{ok:()=>frameN>2,leave,
   /** Start again from the beginning. m: 'ad' or 'real'. */
   play(m){mode=m;screen.dataset.mode=m;B.hits=0;reply=0;reset();on=false;take();S.warned=real();say(real()?'Same town. Real time.':'You are the vulture now. Fly low over people and press Z to say “look up”.',real()?5:7);note.classList.toggle('big',real())}};

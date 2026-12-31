@@ -1,9 +1,9 @@
-/* Cloudflare settings. The site is served as plain files; only /api/ runs server/worker.js. */
+/* Cloudflare settings. The site is served as plain files; only /api/ and /film/ run server/worker.js. */
 {
   "name": "eternalflight",
   "main": "server/worker.js",
   "compatibility_date": "2025-10-01",
-  "assets": {"directory": "./", "binding": "ASSETS", "run_worker_first": ["/api/*"]},
+  "assets": {"directory": "./", "binding": "ASSETS", "run_worker_first": ["/api/*", "/film/*"]},
   "durable_objects": {"bindings": [{"name": "BIRD", "class_name": "Bird"}]},
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["Bird"]}],
   "observability": {"enabled": false}

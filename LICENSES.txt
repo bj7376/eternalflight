@@ -119,3 +119,10 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+----
+Sound in snd/ and film/
+Orchestra: VSCO 2 Community Edition by Versilian Studios, CC0 1.0. https://github.com/sgossner/VSCO-2-CE
+Voices: synthesised with Piper (libritts_r, medium), trained on LibriTTS-R, CC BY 4.0. https://www.openslr.org/141/
+  Changes: pitch, tone and room added.
+Everything else (wind, wings, paper, pen, heart, board) was made for this work.

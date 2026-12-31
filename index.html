@@ -11,40 +11,35 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Eternal Flight">
 <meta property="og:url" content="https://eternalflight.bj7376.workers.dev/"><link rel="canonical" href="https://eternalflight.bj7376.workers.dev/">
 <meta property="og:title" content="Feed a vulture your flesh. Become one."><meta property="og:description" content="Fly for as long as there are vultures. You don’t even have to die. Book a visit for January 2034. A speculative artwork.">
-<meta property="og:image" content="https://eternalflight.bj7376.workers.dev/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A vulture stands on a heap of paper tickets under a board of lamps that says: remembered, a number, and fed, zero.">
+<meta property="og:image" content="https://eternalflight.bj7376.workers.dev/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The shadow of a person on paving stones, with the wings of a vulture. It says: This could be you.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="./fonts/mono-300.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./site.css">
-<link rel="preload" href="./vulture.bin" as="fetch" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
-<script>if(matchMedia('(min-width:900px) and (pointer:fine)').matches)document.documentElement.classList.add('pcgame')</script>
+<script>(d=>{if(matchMedia('(min-width:900px) and (pointer:fine)').matches)d.classList.add('pcgame');
+/* no ticket: the advert. A ticket: the heap it lies on */
+let t=null;try{t=localStorage.getItem('ef-ticket')}catch(e){}if(t){d.classList.add('ticketed');for(const[h,r,a]of[['./vulture.bin','preload','fetch'],['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js','modulepreload','']]){const l=document.createElement('link');l.rel=r;if(a)l.as=a;l.crossOrigin='';l.href=h;document.head.append(l)}}})(document.documentElement)</script>
 </head>
 <body>
 <header class="bar"><div class="wrap">
   <a class="logo" href="#top" aria-label="Eternal Flight, to the top"><canvas id="logoc" aria-hidden="true"></canvas><span>Eternal Flight</span></a>
   <nav><a href="#how">What happens to you</a><a href="#ask">Questions</a></nav>
-  <button type="button" class="b small" data-open>Book a visit</button>
+  <button type="button" class="link" data-sound aria-pressed="false">Sound: off</button><button type="button" class="b small" data-open>Book a visit</button>
 </div></header>
 
 <main id="top">
 <section class="hero">
+  <div id="film"><video muted playsinline disablepictureinpicture preload="auto" aria-label="An advert. A person’s shadow grows feathers and flies up over a small town. People wave. A vulture crosses the setting sun."></video><p class="cap" aria-hidden="true"></p>
+    <div class="f-ctl"><button type="button" class="b" data-loud>Play with sound</button><button type="button" class="link" data-skip>Skip</button></div></div>
   <div id="perch"><div id="bird" role="img" aria-label="A vulture stands on a heap of tickets. A number tag is fixed to its wing. The board behind it counts the people who are remembered, and says that the bird has been fed zero times."></div></div>
   <p id="says" aria-hidden="true"></p>
   <div class="wrap"><div class="pitch">
     <h1>Feed a vulture your flesh. Become one.</h1>
     <p>We take a grain of muscle from your arm and grow it into 214 meals for wild vultures. They eat, and you fly for as long as there are vultures.</p>
     <p>You don’t even have to die.</p>
-    <div class="go"><button type="button" class="b" data-open>Book a visit</button><button type="button" class="link pc" data-fly>See what it’s like</button></div>
-  </div></div>
-</section>
-
-<section class="ad" aria-label="A short flight">
-  <div class="wrap"><div>
-    <h2>This could be you.</h2>
-    <p class="pc">Be a vulture for a minute. Do a trick over someone’s head, and watch them give.</p>
-    <p class="nopc">On a computer you can fly here, as a vulture, and ask people for food.</p>
-    <button type="button" class="b pc" data-fly>Fly</button>
-    <p class="fine pc">A made-up town, with time sped up.</p>
+    <div class="go"><button type="button" class="b" data-open>Book a visit</button><button type="button" class="link pc" data-fly>See what it’s like</button><button type="button" class="link again" data-again>Play again</button></div>
+  </div><div class="pitch mine" hidden>
+    <h1></h1><p></p><p></p>
+    <div class="go"><button type="button" class="b" data-open>See my ticket</button><button type="button" class="link pc" data-real>See what you become</button></div>
   </div></div>
 </section>
 
@@ -77,7 +72,7 @@
 <footer><div class="wrap two-col">
   <p><a href="./statement.html">Artist’s statement</a></p>
   <div><p>Eternal Flight is a speculative artwork by <span class="by">Byoungjae Kim</span>. It is not a real service, and no tissue is collected. The clinics, the lab and the meals are invented. The stations are named after places where wild vultures really live, and the background on their decline refers to real events.</p>
-  <p>The people in the clinic are 3D models from the <a href="https://github.com/microsoft/Microsoft-Rocketbox" rel="noopener" target="_blank">Microsoft Rocketbox library</a>, not real patients or staff. Some of the models in the town are by <a href="https://kenney.nl" rel="noopener" target="_blank">Kenney</a>.</p></div>
+  <p>The people in the advert and the clinic are 3D models from the <a href="https://github.com/microsoft/Microsoft-Rocketbox" rel="noopener" target="_blank">Microsoft Rocketbox library</a>, not real patients or staff. Some of the models in the town are by <a href="https://kenney.nl" rel="noopener" target="_blank">Kenney</a>. The orchestra is <a href="https://versilian-studios.com/vsco-community/" rel="noopener" target="_blank">VSCO 2</a>, played by a computer, and the voices are made by a computer from the <a href="https://www.openslr.org/141/" rel="noopener" target="_blank">LibriTTS-R</a> recordings.</p></div>
 </div></footer>
 </div>
 </main>
