@@ -85,4 +85,4 @@ if do('small'):
 if do('say'):
     L={'ad':[('you',1,1.10),('great',0,1.05),('name',4,1.08),('bit',1,1.08),('hello',2,1.05),('hey',0,1.06),('look',5,1.05),('wow',0,1.04)]}
     for k,i,up in L['ad']:
-        p=sorted(glob.glob(f'/tmp/snd/say2/{k}_{i}_*'))[0];x,sr=sf.read(p);x=np.interp(np.arange(0,len(x)-1,sr*up/SR),np.arange(len(x)),x).astype(np.float32);x=x[max(0,int(np.argmax(np.abs(x)>.05))-200):];y=bp(x,190,9000,1);y=y+bp(y,1500,4200,1)*1.0;y=np.tanh(y/np.abs(y).max()*1.6)*.8;y=np.concatenate([y,np.zeros(int(.5*SR))]);y=np.stack([y,y],1);save('say_'+k,y+rev(y,ir(.9,300,5000,.03,3),.10),56,True,peak=.8)
+        p=f'/tmp/snd/say3/{k}.wav' if os.path.exists(f'/tmp/snd/say3/{k}.wav') else sorted(glob.glob(f'/tmp/snd/say2/{k}_{i}_*'))[0];x,sr=sf.read(p);x=np.interp(np.arange(0,len(x)-1,sr*up/SR),np.arange(len(x)),x).astype(np.float32);x=x[max(0,int(np.argmax(np.abs(x)>.05))-200):];y=bp(x,190,9000,1);y=y+bp(y,1500,4200,1)*1.0;y=np.tanh(y/np.abs(y).max()*1.6)*.8;y=np.concatenate([y,np.zeros(int(.5*SR))]);y=np.stack([y,y],1);save('say_'+k,y+rev(y,ir(.9,300,5000,.03,3),.10),56,True,peak=.8)

@@ -59,9 +59,10 @@ html:not(.pcgame) .pc,.pcgame .nopc{display:none!important}
 #film::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.6s;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.42) 42%,transparent 68%);pointer-events:none}.ended #film::after{opacity:1}
 html:not(.ticketed) .pitch{opacity:0;pointer-events:none;transition:opacity 1.6s}html:not(.ticketed) .ended .pitch{opacity:1;pointer-events:auto}html:not(.ticketed) .still .pitch,html:not(.ticketed) .still #film::after{transition:none}
 .cap{position:absolute;left:0;right:0;bottom:15%;padding:0 24px;text-align:center;font-weight:500;font-size:clamp(26px,3.5vw,58px);line-height:1.2;color:#fff;text-shadow:0 0 28px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.55);opacity:0;pointer-events:none}.cap.on{opacity:1}
+.cap.p span{background:#d52a1d;color:#fff;padding:.28em .62em .32em;box-decoration-break:clone;-webkit-box-decoration-break:clone}.cap.p{text-shadow:none;font-size:clamp(22px,2.7vw,44px);line-height:1.62;bottom:4.5%}
 .cap.l,.cap.r{bottom:auto;top:15%;font-size:clamp(24px,3vw,50px)}.cap.l{text-align:left;padding-left:9%}.cap.r{text-align:right;padding-right:9%}
-#film::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;z-index:1;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.34) 45%,transparent);pointer-events:none}
-.f-ctl{position:absolute;right:max(40px,calc(50vw - 780px));bottom:34px;z-index:3;display:flex;gap:26px;align-items:center;transition:opacity .4s}.f-ctl .link{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}.loud .f-ctl [data-loud]{display:none}.ended .f-ctl{opacity:0;visibility:hidden}
+#film::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;z-index:1;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.52) 50%,transparent);pointer-events:none}
+.f-ctl{position:absolute;right:max(40px,calc(50vw - 780px));bottom:34px;z-index:3;display:flex;gap:26px;align-items:center;transition:opacity .4s}.f-ctl .link{color:#fff;background:rgba(10,9,8,.72);padding:13px 16px;border-radius:3px}.loud .f-ctl [data-loud]{display:none}.ended .f-ctl{opacity:0;visibility:hidden}
 .hero .b{white-space:nowrap}
 
 /* ---------- paper ---------- */
@@ -180,7 +181,7 @@ kbd{font:inherit;font-size:13px;display:inline-block;min-width:22px;text-align:c
   .hero{height:auto;min-height:0;padding:58px 0 48px}#perch{position:relative;inset:auto;height:min(49svh,104vw)}.hero>.wrap{display:block}.pitch{width:auto;padding-top:6px}.pitch.mine{padding:6px 0 0}.pitch h1{font-size:clamp(31px,8.9vw,50px);margin-bottom:14px}.pitch .go{margin-top:22px}.pitch .b{width:100%;text-align:center}
   #says{position:relative;max-width:none;text-align:left;padding:0 20px;min-height:1.4em;margin:10px 0 12px;color:var(--grey);transform:none!important}
   html:not(.ticketed) .hero{height:100svh;min-height:540px;padding:0}html:not(.ticketed) .hero>.wrap{display:flex;align-items:flex-end;padding-bottom:34px}html:not(.ticketed) .pitch h1{font-size:clamp(29px,8.2vw,46px)}
-  #film::after{background:linear-gradient(transparent 34%,rgba(0,0,0,.55) 58%,rgba(0,0,0,.86))}.f-ctl{left:20px;right:20px;bottom:26px;justify-content:center}.cap{bottom:17%;font-size:clamp(25px,7.4vw,40px)}.cap.l,.cap.r{top:12%;font-size:clamp(24px,7vw,38px);text-align:center;padding:0 20px}.pitch .again{margin:0 auto}
+  #film::after{background:linear-gradient(transparent 34%,rgba(0,0,0,.55) 58%,rgba(0,0,0,.86))}.f-ctl{left:20px;right:20px;bottom:26px;justify-content:center}.cap{bottom:17%;font-size:clamp(25px,7.4vw,40px)}.cap.p{bottom:16%;font-size:clamp(20px,5.7vw,32px)}.cap.l,.cap.r{top:12%;font-size:clamp(24px,7vw,38px);text-align:center;padding:0 20px}.pitch .again{margin:0 auto}
   .two-col,.form{grid-template-columns:minmax(0,1fr);gap:20px}#how,#ask{padding-top:64px}
   .days tr{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--rule);padding:14px 0 15px}.days tr:last-child{border-bottom:1px solid var(--rule)}.days tr>*{border:0!important;padding:0!important}.days tbody th{width:auto}.days td:nth-child(2){grid-column:1/-1;order:3;margin-top:5px}
   .last{padding:60px 0 68px}.last .b{width:100%}

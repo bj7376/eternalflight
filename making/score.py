@@ -1,7 +1,7 @@
 """The sound of the advert, 26.4 s, in stems. 100 beats a minute: a beat is .6 s, and every cut falls on one."""
 import sys;sys.path.insert(0,'/home/claude/eternalflight/making')
 from kit import *
-END=26.4;M=Mix(END);b=.6;OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/snd/w';os.makedirs(OUT,exist_ok=True)
+END=28.6;M=Mix(END);b=.6;OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/snd/w';os.makedirs(OUT,exist_ok=True)
 vl=Inst('Strings/Violin Section/susVib/*','_v2');vlp=Inst('Strings/Violin Section/susVib/*','_v1');tr=Inst('Strings/Violin Section/Trem/*','_v1');va=Inst('Strings/Viola Section/susvib/*','_v2');vc=Inst('Strings/Cello Section/susvib/*','_v3');vcp=Inst('Strings/Cello Section/susvib/*','_v1');cb=Inst('Strings/Solo Contrabass/SusVib/*','_v3')
 sv=Inst('Strings/Violin Section/Spic/*','_v2');sa=Inst('Strings/Viola Section/spic/*','_v2');sc=Inst('Strings/Cello Section/spic/*','_v2');hn=Inst('Brass/F Horn/sus/*','_v3');tb=Inst('Brass/Tenor Trombone/sus/*','_v3');tu=Inst('Brass/Tuba/sus/*','_v3');tp=Inst('Brass/Trumpet/sus/*','_v3');hp=Inst('Strings/Harp/*',shift=0);fl=Inst('Woodwinds/Flute/susvib/*');gl=Inst('Percussion/Glock/*')
 def one(p,sec=None):
@@ -70,8 +70,8 @@ for t1,d in((7.2,.9),(9.6,.9),(12.,.7),(15.6,1.8),(18.,.8),(20.4,1.6)): swell(t1
 # ---------------------------------------------------------------- the world
 W=pink(END);town=bp(W,250,1900,1)*curve(END,[(0,0),(.9,.055),(4.5,.05),(4.75,.0),(9.6,.0),(9.7,.05),(15.5,.03),(15.8,0)]);M.add('air',town,0)
 W2=pink(END);gust=1+.35*np.interp(np.arange(len(W2))/SR,np.arange(0,END+1,.7),rng.uniform(-1,1,int((END+1)/.7)+1))[:,None]
-M.add('air',bp(W2,130,900,1)*gust*curve(END,[(0,.02),(4.6,.03),(4.8,.0),(4.95,.34),(7.2,.42),(7.25,.55),(9.55,.46),(9.62,.10),(10.6,.14),(10.85,.5),(11.3,.2),(12.,.44),(15.55,.5),(15.65,.26),(20.4,.20),(23.,.15),(26.4,0)]),0)
-M.add('air',bp(pink(END),900,5200,1)*gust*curve(END,[(0,0),(4.8,0),(5.,.10),(9.55,.16),(9.62,.02),(10.7,.03),(10.88,.22),(11.2,.04),(12.,.13),(15.55,.14),(15.65,.05),(23,.03),(26.4,0)]),0)
+M.add('air',bp(W2,130,900,1)*gust*curve(END,[(0,.02),(4.6,.03),(4.8,.0),(4.95,.34),(7.2,.42),(7.25,.55),(9.55,.46),(9.62,.10),(10.6,.14),(10.85,.5),(11.3,.2),(12.,.44),(15.55,.5),(15.65,.26),(20.4,.20),(23.,.15),(28.4,.02),(28.6,0)]),0)
+M.add('air',bp(pink(END),900,5200,1)*gust*curve(END,[(0,0),(4.8,0),(5.,.10),(9.55,.16),(9.62,.02),(10.7,.03),(10.88,.22),(11.2,.04),(12.,.13),(15.55,.14),(15.65,.05),(23,.03),(28.6,0)]),0)
 def chirp(t,g,p,k=3):
     for i in range(k):
         n=int(.07*SR);q=np.arange(n)/SR;f=3600+900*np.sin(q*70+i)+rng.uniform(-300,300);M.add('air',np.sin(2*np.pi*np.cumsum(f)/SR)*np.hanning(n),t+i*rng.uniform(.10,.16),g,p)
@@ -82,10 +82,10 @@ n=int(.9*SR);q=np.linspace(0,1,n);wh=bp(noise(.9),220,2400,1)*(np.exp(-((q-.5)/.
 wh=bp(noise(1.5),260,3000,1)*(np.exp(-((np.linspace(0,1,int(1.5*SR))-.5)/.2)**2)*(1+.5*np.sin(np.linspace(0,1,int(1.5*SR))*2*np.pi*3)))[:,None];M.add('fx',wh,12.75,.30)
 # ---------------------------------------------------------------- the people
 def say(k,i,up=1.05):
-    p=sorted(glob.glob(f'/tmp/snd/say2/{k}_{i}_*'))[0];x,sr=sf.read(p);x=np.interp(np.arange(0,len(x)-1,sr*up/SR),np.arange(len(x)),x).astype(np.float32);e=np.abs(x);i0=int(np.argmax(e>.05));x=x[max(0,i0-200):]
+    p=f'/tmp/snd/say3/{k}.wav' if i=='lead' else sorted(glob.glob(f'/tmp/snd/say2/{k}_{i}_*'))[0];x,sr=sf.read(p);x=np.interp(np.arange(0,len(x)-1,sr*up/SR),np.arange(len(x)),x).astype(np.float32);e=np.abs(x);i0=int(np.argmax(e>.05));x=x[max(0,i0-200):]
     y=bp(x,190,9000,1);y=y+bp(y,1500,4200,1)*1.25;y=np.tanh(y/np.abs(y).max()*1.7)*.8;w=int(.05*SR);y[-w:]*=np.linspace(1,0,w);return y
 def far(k,i,t,g,p,up=1.06): M.add('crowd',say(k,i,up),t,g,p)
-M.add('vox',say('you',1,1.10),9.78,.62,-.35);M.add('vox',say('great',0,1.05),10.86,.80,.30);M.add('vox',say('bit',1,1.08),13.05,.80,-.15)
+M.add('vox',say('you','lead',1.09),9.78,.80,-.35);M.add('vox',say('great','lead',1.08),10.86,1.0,.30);M.add('vox',say('bit','lead',1.07),13.05,.80,-.15)
 for k,i,t,g,p in(('hey',0,9.68,.22,.6),('wow',0,10.25,.20,-.7),('you',0,10.35,.20,.75),('hello',2,10.55,.16,-.5),('hey',5,11.3,.17,.5),('wow',4,11.55,.15,-.6),('look',5,5.55,.15,.6),('wow',2,5.95,.16,-.5),('look',0,6.35,.11,.3),('hey',2,6.75,.10,-.4),
     ('hello',0,12.1,.24,-.7),('hey',1,12.35,.25,.7),('here',0,12.6,.22,.5),('name',4,12.75,.16,-.6),('wow',1,13.15,.18,.7),('hey',3,13.5,.2,-.8),('hello',4,13.8,.18,.6),('here',5,14.15,.15,-.5),('you',2,14.45,.15,.4),('great',2,14.7,.12,-.4),('wow',3,14.95,.10,.5),('hey',4,15.2,.09,-.2)): far(k,i,t,g,p,rng.uniform(.98,1.12))
 def cheer(t,d,g):
@@ -99,12 +99,20 @@ def cheer(t,d,g):
     M.add('crowd',y/np.abs(y).max(),t,g)
 cheer(9.65,2.6,.15);cheer(5.35,1.7,.055);cheer(12.0,3.5,.13)
 # after the light goes: the last chord has no third, and the heart is back
-M.add('fx',heart(),22.95,.42);M.add('fx',heart(),24.3,.30);M.add('fx',heart(),25.45,.15)
+M.add('fx',heart(),22.80,.40);M.add('fx',heart(),24.42,.42);M.add('fx',heart(),27.05,.60)
 # ---------------------------------------------------------------- the room
 hall=ir(2.6);plate=ir(1.1,300,8000,.008,2);open_=ir(.9,300,5000,.03,3)
 G={'str':.37,'brass':.36,'tune':.60,'eng':1.45,'keys':1.1,'perc':1.45,'fx':.80,'air':.95,'vox':1.25,'crowd':1.0};WET={'str':.42,'brass':.50,'tune':.42,'eng':.26,'keys':.55,'perc':.24,'fx':.12,'air':0,'vox':.16,'crowd':.55}
 duck=np.ones((M.L,1),np.float32)
 for t,d in((9.78,.62),(10.86,.95),(13.05,1.4)): duck*=1-.55*np.clip(np.minimum((np.arange(M.L)/SR-t+.08)/.1,(t+d+.2-np.arange(M.L)/SR)/.25),0,1).astype(np.float32)[:,None]
+# ---------------------------------------------------------------- the voice of the advert: when it speaks, everything else steps back
+NAR=[('1',.75,.105),('2',2.62,.115),('3',7.45,.185),('4',16.30,.200),('5',21.05,.215),('6',23.25,.165),('7',25.05,.150)]
+nar=np.zeros((M.L,2),np.float32);step=np.ones((M.L,1),np.float32);T_=np.arange(M.L)/SR
+for n,t,lv in NAR:
+    x=load(f'/tmp/snd/nar/{n}.wav')[:,0];x=bp(x,75,None,2);x=x+bp(x,2600,7000,1)*.35+bp(x,110,230,1)*.25
+    e=np.sqrt(np.convolve(x**2,np.ones(int(.05*SR))/int(.05*SR),'same'));k=np.clip(e/np.percentile(e[e>e.max()*.1],60),.25,4);x=x/k**.45;act=np.sqrt((x[e>e.max()*.12]**2).mean());x=x/act*lv
+    d=len(x)/SR;i=int(t*SR);nar[i:i+len(x)]+=x[:,None][:M.L-i];step*=1-(.58 if 7<t<20 else .72 if 20<t<24.5 else .40)*np.clip(np.minimum((T_-t+.22)/.22,(t+d+.42-T_)/.42),0,1).astype(np.float32)[:,None];print('voice',n,t,round(t+d,2))
+nar=nar+rev(nar,ir(1.3,260,6500,.014,7),.055)
 # the breath before the leap
 gate=curve(END,[(0,1),(CUT-.02,1),(CUT+.04,.10),(4.77,.0),(4.79,1),(END,1)])
 stems={};tot=0
@@ -112,6 +120,7 @@ for k,x in M.b.items():
     h=open_ if k in('crowd','vox') else plate if k in('eng','fx') else hall;y=x*G[k];w=rev(x*G[k],h,WET[k]*.55) if WET[k] else 0
     y=y+w
     if k in('str','brass','tune','eng','keys','perc'): y=y*duck
+    if k not in('fx','vox'): y=y*step
     if k!='fx': y=y*gate[:len(y)]
     stems[k]=y;tot=tot+y
     print(k,'rms %.3f peak %.2f'%(np.sqrt((y**2).mean()),np.abs(y).max()))
@@ -120,9 +129,18 @@ def tab(X,name):
 if 'TAB' in os.environ:
     for k in stems: tab(stems[k],k)
     tab(tot,'all')
+    for (n,t,_),d in zip(NAR,(.8,1.3,1.4,1.7,1.4,.8,1.3)):
+        i,j=int(t*SR),int((t+d)*SR);rat=lambda a,b:20*np.log10(np.sqrt((a**2).mean())/np.sqrt((b**2).mean()));f=curve(END,[(0,.42),(2.4,.40),(4.4,.62),(4.7,.62),(4.79,1),(9.55,.92),(9.62,.80),(12.0,.80),(15.5,.92),(15.6,1.06),(END,1.06)]);print('narrator',n,'over the rest, 300-5000 Hz: %.1f dB'%rat(bp(nar,300,5000)[i:j],bp(tot*f[:len(tot)],300,5000)[i:j]))
     for t,d in((9.80,.5),(10.88,.8),(13.07,1.2)):
         i,j=int(t*SR),int((t+d)*SR);v=bp(stems['vox'],1000,4000)[i:j];r=bp(tot-stems['vox'],1000,4000)[i:j];print('voice over the rest, 1-4 kHz: %.1f dB'%(20*np.log10(np.sqrt((v**2).mean())/np.sqrt((r**2).mean()))))
 tot=tot*curve(END,[(0,.42),(2.4,.40),(4.4,.62),(4.7,.62),(4.79,1),(9.55,.92),(9.62,.80),(12.0,.80),(15.5,.92),(15.6,1.06),(END,1.06)])
-tot=tot*curve(END,[(0,1),(25.2,1),(26.35,0),(26.4,0)])
-out=master(tot,.89,float(os.environ.get('DRIVE','.80')));sf.write(OUT+'/film.wav',out,SR,subtype='PCM_16')
+tot=tot*curve(END,[(0,1),(27.6,1),(28.5,0),(28.6,0)])+nar
+out=master(tot,.89,float(os.environ.get('DRIVE','.80')));sf.write(OUT+'/score.wav',out,SR,subtype='PCM_16')
+# the printed middle goes in at 7.2 s: the big music is stopped by hand, and comes back 21.6 s later
+if os.path.exists(OUT+'/print.wav'):
+    AT,LONG=7.2,21.6;pr=load(OUT+'/print.wav')[:int(LONG*SR)]*.62;head=out[:int(AT*SR)].copy();n=int(.62*SR);u=np.arange(n)/n;pos=(len(head)-n)+n*(u-.5*u**2.2)*.92;j=pos.astype(int);f=(pos-j)[:,None];head[-n:]=(out[j]*(1-f)+out[j+1]*f)*np.linspace(1,.55,n)[:,None]
+    k=int(1.25*SR);t=np.arange(k)/k;w=bp(noise(1.25),1800,None,1)*(t**3)[:,None]*.30+bp(noise(1.25),200,1200,1)*(t**2.6)[:,None]*.30;pr=pr.copy();pr[-k:]+=w[:k]
+    out=np.clip(np.concatenate([head,pr,out[int(AT*SR):]]),-.86,.86)
+out=out*.90
+sf.write(OUT+'/film.wav',out,SR,subtype='PCM_16');print('film',round(len(out)/SR,2),'s')
 for k in stems: sf.write(f'{OUT}/stem_{k}.wav',np.clip(stems[k],-1,1),SR,subtype='PCM_16')

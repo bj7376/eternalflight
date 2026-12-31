@@ -126,3 +126,7 @@ Orchestra: VSCO 2 Community Edition by Versilian Studios, CC0 1.0. https://githu
 Voices: synthesised with Piper (libritts_r, medium), trained on LibriTTS-R, CC BY 4.0. https://www.openslr.org/141/
   Changes: pitch, tone and room added.
 Everything else (wind, wings, paper, pen, heart, board) was made for this work.
+Announcer and three people in the square: synthesised with Kokoro-82M, Apache 2.0. https://huggingface.co/hexgrad/Kokoro-82M
+
+----
+Some of the models in the town (kit.bin): Kenney, CC0 1.0. https://kenney.nl

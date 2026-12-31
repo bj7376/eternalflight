@@ -121,6 +121,9 @@ const ease=k=>{const c=1.4;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
 film.move=dt=>{B.x=rig.position.x||S0.x;B.z=rig.position.z||S0.z;B.y=rig.position.y;B.bank=B.pitch=B.turn=0};
 film.act=()=>{if(cur){cur.act(now.t);rig.updateMatrixWorld(true);G.trails.forEach(t=>{t.a.fill(0);t.g.attributes.al.needsUpdate=true})}};
 film.view=c=>{if(cur)cur.view(c,now.t)};
+/* ================================ the middle: how it works, in print, twelve pictures a second ================================ */
+import {printer} from './print.js';
+let PR=null,ice=null;const getPrint=async()=>PR||(await document.fonts.load('500 60px "IBM Plex Mono"'),PR=await printer(G,cast));
 const now0=performance.now.bind(performance);
 window.F={G,film,SC,S0,D,R,K,ready:true,
   scene(n){seed=7;cur=SC[n];now={name:n,t:0};performance.now=()=>4e3+now.t*1000;SUN.set(-.62,.335,.38).normalize();G.SUNC.setRGB(1,.80,.55);G.sun.color.copy(G.SUNC);cur.init&&cur.init();for(let i=0;i<2;i++)G.frame(1/30);return cur.len},
@@ -128,4 +131,9 @@ window.F={G,film,SC,S0,D,R,K,ready:true,
   /* one picture of the film: n moments while the shutter is open, laid over each other */
   shoot(t,n=1){const c=G.renderer.domElement,o=this.film2||(this.film2=document.createElement('canvas'));if(o.width!==c.width||o.height!==c.height){o.width=c.width;o.height=c.height}const g=o.getContext('2d',{alpha:false});
     for(let j=0;j<n;j++){now.t=t+j/60/n;G.frame(1/30/n);g.globalAlpha=1/(j+1);g.drawImage(c,0,0)}return o.toDataURL('image/jpeg',.95)},
+  /* print pages */
+  async print(){await getPrint();return Object.fromEntries(Object.entries(PR.PAGE).map(([k,p])=>[k,p.len]))},
+  leaf(n,t,T){now.t=t;Math.random=dice;seed=7;return PR.page(n,t,T).toDataURL('image/jpeg',.95)},
+  /* the moment the leap stops */
+  stop(t,T){if(!ice){this.scene('shadow');now.t=7.17;G.frame(1/30);G.frame(0);const c=G.renderer.domElement;ice=document.createElement('canvas');ice.width=c.width;ice.height=c.height;ice.getContext('2d').drawImage(c,0,0)}return PR.freeze(ice,t,T).toDataURL('image/jpeg',.95)},
   jpg(q=.92){return G.renderer.domElement.toDataURL('image/jpeg',q)}};
